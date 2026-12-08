@@ -98,8 +98,9 @@ Export/import uses the system file picker (`CreateDocument` /
   private repo would need an extra CI token. `assets/.upstream-commit` and
   `scripts/sync-assets.sh` keep the copy honest.
 - **Work happens on the `android` branch**; nothing is pushed to `main`.
-- **Package name `dev.thaumiel.catcompanion`**, to be confirmed before the
-  first release build.
+- **Package name `dev.thaumiel.catcompanion`**, confirmed by the owner on
+  2026-12-08. It can never change once released; debug builds use
+  `dev.thaumiel.catcompanion.debug`.
 - **Quitting** is not a thing on Android. Swiping the app away or the system
   killing it does not abandon the session (on the desktop, quitting
   mid-focus abandons). Leaving for another app does, after the grace period.
