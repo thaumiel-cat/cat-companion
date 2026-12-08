@@ -4,4 +4,6 @@ description = "Three colours, one personality: chaos."
 price = 300
 tier = 2
 base = "shorthair"
-subst = { F = "%", G = "#" }
+pattern = "calico"
+subst = { F = " " }
+colors = { body = "#f4efe6", patch = "#e8873a", patch2 = "#2a2522", outline = "#5a4a40", eyes = "#d8a030" }

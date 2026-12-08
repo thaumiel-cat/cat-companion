@@ -3,8 +3,10 @@ name = "Black Cat"
 description = "Lucky, whatever anyone says."
 price = 110
 base = "shorthair"
-subst = { F = "#", C = "#", P = "#", N = "v" }
+subst = { N = "v" }
+colors = { body = "#1e1e24", outline = "#a8a8b8", eyes = "#f0b030", nose = "#4a4450", inner_ear = "#3a3040" }
 [variant]
 name = "Witch's Familiar"
+colors = { eyes = "#b070ff" }
 subst = { E = "*" }
 extras = ["wizard_hat"]

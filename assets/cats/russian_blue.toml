@@ -4,4 +4,5 @@ description = "Velvet-grey and quietly judging."
 price = 360
 tier = 2
 base = "shorthair"
-subst = { F = ":", G = ":", C = ":", P = ":" }
+subst = { }
+colors = { body = "#7d8da0", chest = "#8e9db0", outline = "#2e3640", eyes = "#5fcf6f", nose = "#5a6070" }

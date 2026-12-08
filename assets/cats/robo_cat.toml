@@ -4,8 +4,11 @@ description = "Runs on purrs and lithium. Beep."
 price = 600
 tier = 2
 base = "shorthair"
+pattern = "robo"
 subst = { E = "#", N = "=", F = "+", G = "+", C = ":", P = "o" }
+colors = { body = "#9aa4ae", chest = "#c0c8d0", points = "#6a747e", outline = "#2e3640", eyes = "#40e0ff", nose = "#ff5050" }
 extras = ["antenna"]
 [variant]
 name = "Mecha-Cat"
+colors = { eyes = "#ff4040" }
 subst = { E = "@", F = "#" }

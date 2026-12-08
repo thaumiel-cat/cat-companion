@@ -26,4 +26,9 @@ tasks.test {
     // Tests read the game content straight from the repo's assets/ folder.
     systemProperty("cc.assets", rootProject.file("assets").absolutePath)
     inputs.dir(rootProject.file("assets"))
+    // `-PpreviewCats=tabby,calico` limits build/cat-preview.html to those cats.
+    (findProperty("previewCats") as String?)?.let {
+        systemProperty("cc.preview.cats", it)
+        inputs.property("previewCats", it)
+    }
 }

@@ -2,8 +2,6 @@ package dev.thaumiel.catcompanion.core.render
 
 import dev.thaumiel.catcompanion.core.content.AccessoryDef
 import dev.thaumiel.catcompanion.core.content.Anchor
-import dev.thaumiel.catcompanion.core.content.CamoEffect
-import dev.thaumiel.catcompanion.core.content.CatStyle
 import dev.thaumiel.catcompanion.core.content.Layer
 import dev.thaumiel.catcompanion.core.content.Placement
 import dev.thaumiel.catcompanion.core.content.Pose
@@ -14,6 +12,8 @@ import dev.thaumiel.catcompanion.core.content.SceneDef
 import dev.thaumiel.catcompanion.core.content.Size
 import dev.thaumiel.catcompanion.core.content.Slot
 import dev.thaumiel.catcompanion.core.persist.Save
+import dev.thaumiel.catcompanion.core.render.cat.PlacedAcc
+import dev.thaumiel.catcompanion.core.render.cat.PoseSpec
 import java.time.LocalTime
 
 /*
@@ -41,6 +41,8 @@ data class View(
     val romp: Romp? = null,
     val toyRest: Double = DEFAULT_REST,
     val sizePref: Size?,
+    /** When [pose] began, so one-off poses (a yawn) play from their first frame. */
+    val poseStart: Double = 0.0,
 ) {
     companion object {
         /** The player's own room as it is now. */
@@ -93,6 +95,7 @@ private fun inside(area: Rect, x: Int, y: Int, w: Int, h: Int) =
 fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoColors) Fx.Rgb else Fx.Mono): Drawn {
     if (area.width < 6 || area.height < 4) return Drawn()
     grid.fill(area, Style.BASE)
+    grid.fine = null
     val scene = v.reg.scene(v.scene) ?: v.reg.scenes.firstOrNull() ?: return Drawn()
 
     val floorH = scene.floor.height.coerceIn(1, maxOf(area.height / 4, 1))
@@ -108,13 +111,14 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
     val cat = v.reg.cat(v.cat) ?: v.reg.cats.firstOrNull() ?: return Drawn()
     val camo = v.camo?.let { v.reg.camo(it) }
     val look = cat.lookFor(v.variant, camo?.id)
-    val (size, tier) = look.tier(chooseSize(look, area.width, wall.height, v.sizePref))
-    val sit = tier.pose(Pose.Sit)
+    val size = chooseSize(look, area.width, wall.height, v.sizePref)
+    val sitC = catCanvas(look, PoseSpec(), size)
+    val (sitW, sitH) = cellsOf(sitC)
 
     val toy = v.toy?.let { v.reg.toy(it) }
     val besideW = if (toy?.placement == Placement.Beside) toy.maxWidth + 2 else 0
-    val catX0 = area.x + (area.width - sit.width - besideW) / 2
-    val catRect = rectOf(catX0, floorY - sit.height, sit.width, sit.height)
+    val catX0 = area.x + (area.width - sitW - besideW) / 2
+    val catRect = rectOf(catX0, floorY - sitH, sitW, sitH)
     val drawn = Drawn(size, catRect)
     val headRoom = Rect(catRect.x, maxOf(catRect.y - 4, 0), catRect.width, catRect.height + 4)
     val occupied = mutableListOf(headRoom)
@@ -123,24 +127,19 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
     val toyH = toy?.let { t -> t.frames.maxOfOrNull { it.height } ?: 1 } ?: 0
     val fixedToy = when (toy?.placement) {
         Placement.Beside -> rectOf(catRect.right + 2, floorY - toyH, toyW, toyH)
-        Placement.Front -> rectOf(catX0 + (sit.width - toyW) / 2, floorY - toyH, toyW, toyH)
+        Placement.Front -> rectOf(catX0 + (sitW - toyW) / 2, floorY - toyH, toyW, toyH)
         else -> null
     }
     if (fixedToy != null) occupied += fixedToy
 
     if (v.room) drawRoom(grid, area, wall, floorY, scene, catRect, occupied, v)
 
-    val sleep = tier.pose(Pose.Sleep)
-    val napY = floorY - sleep.height
-    val nap = napX(area, catX0, sit.width, sleep.width) { x ->
-        val r = rectOf(x, napY, sleep.width, sleep.height)
-        occupied.drop(1).sumOf { it.intersection(r).area }
-    }
-
-    val head = tier.anchor(Pose.Sit, Slot.Hat)?.first ?: (sit.width / 2)
+    // The face is the cat's centre: poses keep it in place, and mirroring turns about it.
+    val faceX = sitC.anchors["face"]?.first ?: (sitC.w / 2.0)
+    val head = (faceX / 2).toInt()
     val g = Geometry(
         left = area.left, right = area.right, top = area.top, floor = floorY,
-        home = catX0 + head, catHw = maxOf(head, sit.width - head), catTop = catRect.y,
+        home = catX0 + head, catHw = maxOf(head, sitW - head), catTop = catRect.y,
         toyW = toyW, toyH = toyH,
     )
     val kind = toy?.let { RompKind.forToy(it.placement, it.play) }
@@ -150,10 +149,6 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
         kind == RompKind.Dangle && romp != null -> romp.dangleFrame(v.t, g)
         else -> Frame.resting(g, v.pose, v.toyRest)
     }
-    val art = tier.pose(frame.pose)
-    val catX = if (frame.pose == Pose.Sleep) nap else catX0 + frame.cat - g.home
-    val catY = floorY - art.height - frame.hop
-    val flip = if (frame.facingLeft) frame.cat else null
 
     val accs = mutableListOf<AccessoryDef>()
     for (id in look.extras + v.accessories) {
@@ -161,33 +156,27 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
         accs.removeAll { it.slot == a.slot }
         accs += a
     }
-    var catStyle = when (look.style) {
-        CatStyle.Normal -> Style.ACCENT
-        CatStyle.Bold -> Style.ACCENT.bold()
-        CatStyle.Dim -> Style.DIM
+    val placed = accs.mapNotNull { a -> a.fine?.let { PlacedAcc(it, a.slot.key, a.layer == Layer.Behind) } }
+    val spec = poseSpec(frame.pose, v.t, v.t - v.poseStart)
+    val c = catCanvas(look, spec, size, frame.facingLeft, placed)
+    val floorAt = c.anchors["floor"]?.second ?: c.h.toDouble()
+    val fy = floorY * 2 - rnd(floorAt) - frame.hop * 2
+    val fx0 = if (spec.sleep) {
+        // Napping: centred where it sits, moved to the least-covered spot inside the room.
+        val (sleepW, sleepH) = cellsOf(c)
+        val napY = floorY - sleepH
+        napX(area, catX0, sitW, sleepW) { x ->
+            val r = rectOf(x, napY, sleepW, sleepH)
+            occupied.drop(1).sumOf { it.intersection(r).area }
+        } * 2
+    } else {
+        frame.cat * 2 + 1 - rnd(c.anchors["face"]?.first ?: (c.w / 2.0))
     }
-    fun drawAccs(layer: Layer) {
-        for (a in accs.filter { it.layer == layer }) {
-            val (ax, ay) = tier.anchor(frame.pose, a.slot) ?: continue
-            val (aart, off) = a.artFor(size) ?: continue
-            grid.blitFlipped(area, catX + ax - off.first, catY + ay - off.second, aart, flip) { _, _, _ -> Style.BASE }
-        }
-    }
-    drawAccs(Layer.Behind)
+
     val lure = if (toy?.placement == Placement.Dangle) lureAt(v.t, romp, g) else null
     if (lure != null) drawRodAndString(grid, area, g, lure)
-    val effect = camo?.effect ?: CamoEffect.None
-    look.colors.fur?.let { fx.color(it) }?.let { catStyle = catStyle.fg(it) }
-    val eyeStyle = look.colors.eyes?.let { fx.color(it) }?.let { catStyle.fg(it).bold() }
-    val base = catStyle
-    grid.blitFlipped(area, catX, catY, art, flip) { x, y, ch ->
-        when {
-            eyeStyle != null && tier.isEye(frame.pose, x, y) -> eyeStyle
-            effect == CamoEffect.None -> base
-            else -> fxStyle(effect, base, fx, x, y, v.t, ch)
-        }
-    }
-    drawAccs(Layer.Front)
+    val img = paintLook(c, look, v.t, fx)
+    placeFine(grid, area, FineLayer(fx0, fy, img))
 
     if (toy != null) {
         val tart = toy.artAt(v.t)
@@ -201,11 +190,33 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
         }
     }
 
-    if (frame.pose == Pose.Sleep) {
+    if (spec.sleep) {
         val z = listOf("z", "zZ", "zZz", " Zz", "  z")[(v.t * 1.5).toLong().toInt() % 5]
-        grid.text(area, catX + art.width - 1, catY - 1, z, Style.DIM)
+        val b = c.bounds()
+        grid.text(area, (fx0 + b[2]) / 2 - 1, (fy + b[1]) / 2 - 1, z, Style.DIM)
     }
     return drawn
+}
+
+/**
+ * Put the cat's fine layer on the grid, trimmed to [area]: room cells under
+ * any of its characters are cleared so the two layers don't mix.
+ */
+private fun placeFine(grid: Grid, area: Rect, layer: FineLayer) {
+    val img = layer.img
+    val chars = img.chars.copyOf()
+    for (y in 0 until img.h) for (x in 0 until img.w) {
+        val i = y * img.w + x
+        if (chars[i] == ' ') continue
+        val gx = layer.x + x
+        val gy = layer.y + y
+        if (gx < area.left * 2 || gx >= area.right * 2 || gy < area.top * 2 || gy >= area.bottom * 2) {
+            chars[i] = ' '
+            continue
+        }
+        grid.put(area, gx / 2, gy / 2, ' ', Style.BASE)
+    }
+    grid.fine = FineLayer(layer.x, layer.y, dev.thaumiel.catcompanion.core.render.cat.CatImage(img.w, img.h, chars, img.styles))
 }
 
 private fun drawFeatures(grid: Grid, area: Rect, wall: Rect, floorY: Int, scene: SceneDef, v: View): List<Rect> =

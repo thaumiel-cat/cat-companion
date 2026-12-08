@@ -16,7 +16,15 @@ data class AnimCtx(
 
 class Animator(private val rng: Rng) {
     var pose: Pose = Pose.Sit
+        private set(v) {
+            if (v != field) poseStart = lastT
+            field = v
+        }
+
+    /** When the current pose began, for playing its frames from the start. */
+    var poseStart = 0.0
         private set
+    private var lastT = 0.0
     private var until = 0.0
     var romp: Romp? = null
         private set
@@ -31,6 +39,7 @@ class Animator(private val rng: Rng) {
     fun startRomp(t: Double, ctx: AnimCtx): Boolean {
         val kind = ctx.romp ?: return false
         if (ctx.onBreak) return false
+        lastT = t
         stopRomp(t)
         val r = Romp.new(kind, t, toyRest, rng)
         pose = Pose.Sit
@@ -49,6 +58,7 @@ class Animator(private val rng: Rng) {
 
     /** The cat reacts: shows [text] in a bubble and holds [pose] for [secs]. */
     fun react(t: Double, text: String, pose: Pose, secs: Double = 2.5) {
+        lastT = t
         stopRomp(t)
         bubble = text
         this.pose = pose
@@ -57,6 +67,7 @@ class Animator(private val rng: Rng) {
     }
 
     fun update(t: Double, ctx: AnimCtx) {
+        lastT = t
         if (bubble != null && t >= reactionUntil) bubble = null
         if (bubble != null) return
         if (ctx.onBreak) {
@@ -82,6 +93,8 @@ class Animator(private val rng: Rng) {
             if (ctx.tailUnlocked) 3 else 0,
             if (ctx.toyPlay || ctx.romp != null) (if (ctx.focusing) 1 else 2) else 0,
             if (ctx.napSpot && !ctx.focusing) 1 else 0,
+            1,
+            1,
         )
         val (next, dur) = when (rng.weighted(weights)) {
             0 -> Pose.Sit to rng.rangeF32(2f, 5f)
@@ -91,11 +104,16 @@ class Animator(private val rng: Rng) {
                 startRomp(t, ctx)
                 return
             } else Pose.Play to rng.rangeF32(2f, 3.5f)
-            else -> Pose.Sleep to rng.rangeF32(6f, 12f)
+            4 -> Pose.Sleep to rng.rangeF32(6f, 12f)
+            5 -> Pose.Yawn to 2.6f
+            else -> Pose.Groom to rng.rangeF32(2f, 3.5f)
         }
         pose = if (next == pose && next != Pose.Sit) Pose.Sit else next
         until = t + dur
     }
 
-    fun displayPose(t: Double): Pose = if (pose == Pose.Play && (t * 3.0).toLong() % 2 == 1L) Pose.Tail else pose
+    /** Poses that animate: the app redraws faster while one is showing. */
+    fun busy(): Boolean = romp != null || pose in setOf(Pose.Tail, Pose.Play, Pose.Yawn, Pose.Groom, Pose.Sleep)
+
+    fun displayPose(@Suppress("UNUSED_PARAMETER") t: Double): Pose = pose
 }

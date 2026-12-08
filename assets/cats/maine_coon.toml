@@ -4,4 +4,9 @@ description = "A gentle giant with a magnificent ruff."
 price = 700
 tier = 3
 base = "fluffy"
+ears = "tufted"
+tail = "plume"
+size = 1.15
+pattern = "tabby"
 subst = { F = "~", G = "=" }
+colors = { body = "#8a6440", chest = "#e8dcc4", outline = "#2e1a08", eyes = "#c8a030" }

@@ -3,5 +3,7 @@ name = "Moon Cat"
 description = "Appeared the night you first prestiged twice."
 prestige_req = 2
 base = "fluffy"
+pattern = "stars"
 subst = { F = ".", G = "*", C = "." }
+colors = { body = "#c8d4ec", chest = "#e8eefa", outline = "#4a5a80", eyes = "#fff4b0" }
 extras = ["halo"]

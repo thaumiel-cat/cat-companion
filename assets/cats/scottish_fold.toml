@@ -4,7 +4,10 @@ description = "Ears folded like a little hat."
 price = 450
 tier = 2
 base = "shorthair"
+ears = "folded"
+pattern = "tabby"
 subst = { F = "~" }
+colors = { body = "#b9b1a6", chest = "#e2dcd4", outline = "#4a443c", eyes = "#e0a030" }
 
 [[patch]]
 tier = "small"

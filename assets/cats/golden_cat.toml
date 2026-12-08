@@ -3,6 +3,8 @@ name = "Golden Cat"
 description = "A gift for the truly devoted. Worth its weight."
 prestige_req = 4
 base = "shorthair"
+pattern = "stars"
 style = "bold"
 subst = { F = "$", G = "$", E = "*" }
+colors = { body = "#e8b830", chest = "#f8e080", outline = "#6a4a00", eyes = "#fff4b0" }
 extras = ["crown"]

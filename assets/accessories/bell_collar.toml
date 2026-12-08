@@ -9,3 +9,14 @@ text = "-@-"
 text = "==@=="
 [art.large]
 text = "====(@)===="
+
+# Android: art for the fine-text cat, one palette letter per fine cell
+# (half a room cell each way) at the large size; `anchor` lands on the cat.
+[fine]
+palette = { r = "#c8283a", d = "#8a1828", y = "#f0c030", o = "#a87412", k = "#4a3008" }
+anchor = [7, 0]
+art = '''
+rrrrrrrrrrrrrrr
+.....yyyyy.....
+.....yyyyy.....
+'''

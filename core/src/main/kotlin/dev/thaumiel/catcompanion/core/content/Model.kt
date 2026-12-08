@@ -1,5 +1,9 @@
 package dev.thaumiel.catcompanion.core.content
 
+import dev.thaumiel.catcompanion.core.render.cat.CatArt
+import dev.thaumiel.catcompanion.core.render.cat.CatPaint
+import dev.thaumiel.catcompanion.core.render.cat.FineArt
+
 /*
  * Content types, ported from src/content/{mod,cat,items,scene,camo,meta}.rs.
  * Everything here is built from the TOML files in assets/ by Registry.
@@ -42,7 +46,14 @@ enum class Size(val key: String) {
     }
 }
 
-enum class Pose(val key: String) { Sit("sit"), Blink("blink"), Tail("tail"), Play("play"), Sleep("sleep") }
+/**
+ * Cat poses. [loops] poses cycle their frames for as long as they are held;
+ * the others play once and hold their last frame.
+ */
+enum class Pose(val key: String, val loops: Boolean = true) {
+    Sit("sit"), Blink("blink"), Tail("tail"), Play("play"), Sleep("sleep"),
+    Yawn("yawn", loops = false), Groom("groom");
+}
 
 /** Accessory slots. Declaration order is the save file's key order (Rust's derived Ord). */
 enum class Slot(val key: String) {
@@ -59,41 +70,81 @@ enum class CatStyle { Normal, Dim, Bold }
 
 data class Rgb(val r: Int, val g: Int, val b: Int) {
     val argb: Long get() = 0xFF000000L or (r.toLong() shl 16) or (g.toLong() shl 8) or b.toLong()
+
+    /** Relative luminance, 0 (black) to 1 (white). */
+    val luminance: Double
+        get() {
+            fun ch(v: Int): Double { val x = v / 255.0; return if (x <= 0.03928) x / 12.92 else Math.pow((x + 0.055) / 1.055, 2.4) }
+            return 0.2126 * ch(r) + 0.7152 * ch(g) + 0.0722 * ch(b)
+        }
+
+    /** Move toward [o] by [k] (0..1). */
+    fun mix(o: Rgb, k: Double): Rgb {
+        fun m(a: Int, b: Int) = (a + (b - a) * k).toInt().coerceIn(0, 255)
+        return Rgb(m(r, o.r), m(g, o.g), m(b, o.b))
+    }
+
+    companion object {
+        val BLACK = Rgb(0, 0, 0)
+        val WHITE = Rgb(255, 255, 255)
+    }
 }
 
-/** A cat's own colours. null keeps the theme's. */
-data class CatColors(val fur: Rgb? = null, val eyes: Rgb? = null)
+/** Colour regions of a cat, named by the keys of a cat's `colors` table. */
+enum class Region(val key: String) {
+    Body("body"), Patch("patch"), Patch2("patch2"), Patch3("patch3"),
+    Chest("chest"), Points("points"), InnerEar("inner_ear"), Eye("eyes"), Nose("nose");
+
+    companion object {
+        fun ofKey(k: String): Region? = entries.firstOrNull { it.key == k }
+    }
+}
+
+/**
+ * A cat's own colours: a fill per region and the colour its lines are drawn in.
+ * Regions without a colour fall back to the body; with no colours at all the
+ * cat is a light grey.
+ */
+data class CatColors(val fills: Map<Region, Rgb> = emptyMap(), val outline: Rgb? = null) {
+    val fur: Rgb? get() = fills[Region.Body]
+    val eyes: Rgb? get() = fills[Region.Eye]
+    val body: Rgb get() = fills[Region.Body] ?: DEFAULT_BODY
+
+    fun fill(r: Region): Rgb = fills[r] ?: when (r) {
+        Region.Eye -> DEFAULT_EYES
+        Region.Nose -> DEFAULT_NOSE
+        Region.InnerEar -> fills[Region.Points]?.mix(DEFAULT_NOSE, 0.4) ?: body.mix(DEFAULT_NOSE, 0.55)
+        Region.Patch2, Region.Patch3 -> fills[Region.Patch] ?: body
+        else -> body
+    }
+
+    /** Lines: the outline colour, or the body shaded away from itself so they show on the fill. */
+    fun line(): Rgb = outline ?: shade(body, 0.55)
+
+    companion object {
+        val DEFAULT_BODY = Rgb(0xb4, 0xae, 0xa4)
+        val DEFAULT_EYES = Rgb(0xd8, 0xc0, 0x3c)
+        val DEFAULT_NOSE = Rgb(0xe0, 0x8c, 0x96)
+        val PUPIL = Rgb(0x14, 0x12, 0x10)
+
+        /** Darker for light colours, lighter for dark ones. */
+        fun shade(c: Rgb, k: Double): Rgb = if (c.luminance > 0.12) c.mix(Rgb.BLACK, k) else c.mix(Rgb.WHITE, k)
+    }
+}
 
 typealias Cell = Pair<Int, Int>
 
-class TierArt(
-    val poses: Map<Pose, Art>,
-    /** Cells drawn from the E placeholder in each pose (open eyes only). */
-    val eyes: Map<Pose, Set<Cell>>,
-    val anchors: Map<Slot, Cell>,
-    val sleepAnchors: Map<Slot, Cell>,
-) {
-    fun pose(pose: Pose): Art = poses[pose] ?: poses.getValue(Pose.Sit)
-
-    fun isEye(pose: Pose, x: Int, y: Int): Boolean {
-        val p = if (poses.containsKey(pose)) pose else Pose.Sit
-        return eyes[p]?.contains(x to y) == true
-    }
-
-    fun anchor(pose: Pose, slot: Slot): Cell? = if (pose == Pose.Sleep) sleepAnchors[slot] else anchors[slot]
-}
-
+/**
+ * How a cat looks: the parts it is drawn from (render/cat), its coat and
+ * colours.
+ */
 class CatLook(
-    val tiers: java.util.TreeMap<Size, TierArt>,
+    val art: CatArt,
+    val paint: CatPaint,
     val extras: List<String>,
     val style: CatStyle,
-    val colors: CatColors,
 ) {
-    /** The requested tier, or the nearest one this look has. */
-    fun tier(size: Size): Pair<Size, TierArt> {
-        for (s in size.nearest()) tiers[s]?.let { return s to it }
-        return tiers.firstEntry().let { it.key to it.value }
-    }
+    val colors: CatColors get() = paint.colors
 }
 
 class CatDef(
@@ -128,6 +179,8 @@ class AccessoryDef(
     val layer: Layer,
     /** Art per tier plus the cell of the art that lands on the cat's anchor. */
     val art: Map<Size, Pair<Art, Cell>>,
+    /** Art for the fine-text cat (Android). */
+    val fine: FineArt? = null,
 ) {
     fun artFor(size: Size): Pair<Art, Cell>? = size.nearest().firstNotNullOfOrNull { art[it] }
 }
@@ -338,6 +391,8 @@ data class CamoDef(
     val requiresCats: RequiresCats?,
     /** Player XP paid when unlocked; defaults by category. */
     val xp: Long?,
+    /** The coat pattern it puts on the cat; null picks one from [subst]. */
+    val pattern: dev.thaumiel.catcompanion.core.render.cat.Pattern? = null,
 ) {
     fun xpReward(): Long = xp ?: when (category) {
         CamoCategory.Base -> 300

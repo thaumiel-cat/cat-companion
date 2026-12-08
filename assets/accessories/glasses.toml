@@ -9,3 +9,16 @@ text = "o-o"
 text = "O-----O"
 [art.large]
 text = "(O)-------(O)"
+
+# Android: art for the fine-text cat at the large size, one key per fine cell
+# (half a room cell each way); punctuation keys print as themselves. `anchor`
+# is the cell that lands on the cat's anchor (face: between the eyes).
+[fine]
+palette = { "_" = "#c8d0dc", "/" = "#c8d0dc", "\\" = "#c8d0dc", "|" = "#c8d0dc" }
+anchor = [9, 2]
+art = '''
+.______.....______.
+/......\___/......\
+|......|...|......|
+\______/...\______/
+'''

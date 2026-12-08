@@ -4,5 +4,6 @@ description = "You never hear it coming. Or leaving."
 price = 2200
 tier = 4
 base = "shorthair"
-subst = { F = "#", G = "#", C = "#", P = "#" }
+subst = { }
+colors = { body = "#2a2a30", chest = "#3a3a42", outline = "#8a8a96", eyes = "#e04040", nose = "#4a4450" }
 extras = ["ninja_mask"]

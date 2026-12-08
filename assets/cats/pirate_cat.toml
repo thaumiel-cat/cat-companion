@@ -4,5 +4,7 @@ description = "Sails the seven sofas in search of tuna."
 price = 1500
 tier = 3
 base = "shorthair"
+pattern = "tabby"
 subst = { F = "~", G = "=" }
+colors = { body = "#a0683a", chest = "#e8d0b0", outline = "#3e2208", eyes = "#6fb34a" }
 extras = ["pirate_hat", "eyepatch"]

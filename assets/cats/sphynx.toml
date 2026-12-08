@@ -4,4 +4,7 @@ description = "Hairless, warm, and very proud of it."
 price = 950
 tier = 3
 base = "shorthair"
-subst = { E = "O", N = "v", C = ".", F = "." }
+ears = "large"
+tail = "whip"
+subst = { E = "O", N = "v", F = "~" }
+colors = { body = "#e8b8a8", outline = "#8a5048", eyes = "#7fd0a0", inner_ear = "#e88a8a" }

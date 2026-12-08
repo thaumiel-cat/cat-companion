@@ -9,3 +9,15 @@ text = ">o<"
 text = ">=o=<"
 [art.large]
 text = ">===O===<"
+
+# Android: art for the fine-text cat, one palette letter per fine cell
+# (half a room cell each way) at the large size; `anchor` lands on the cat.
+[fine]
+palette = { r = "#c8283a", d = "#8a1828", k = "#4a0c14" }
+anchor = [5, 0]
+art = '''
+kkrk...krkk
+krrrkkkrrrk
+krrrkkkrrrk
+kk.......kk
+'''

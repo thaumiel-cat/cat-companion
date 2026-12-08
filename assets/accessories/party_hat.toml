@@ -23,3 +23,16 @@ text = '''
  /. . .\
 /_______\
 '''
+
+# Android: art for the fine-text cat, one palette letter per fine cell
+# (half a room cell each way) at the large size; `anchor` lands on the cat.
+[fine]
+palette = { p = "#e04a8a", b = "#4ab0e0", y = "#ffd84a", k = "#5a1a3a" }
+anchor = [5, 4]
+art = '''
+....yyy....
+...kkpkk...
+..kkbppkk..
+.kkbbppbkk.
+ykbbbppbbky
+'''

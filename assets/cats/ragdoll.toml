@@ -4,4 +4,7 @@ description = "Goes limp when held. Blue-eyed and serene."
 price = 1350
 tier = 3
 base = "fluffy"
-subst = { P = "#", E = "@" }
+tail = "plume"
+pattern = "points"
+subst = { E = "@" }
+colors = { body = "#f4eee2", points = "#7a5a44", inner_ear = "#9a7a64", outline = "#6a5440", eyes = "#4f8fe0" }

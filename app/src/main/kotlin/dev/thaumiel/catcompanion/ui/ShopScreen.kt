@@ -247,7 +247,7 @@ private fun Preview(store: GameStore, entry: Entry?, modifier: Modifier) {
 
 private fun previewView(game: Game, e: Entry, st: PreviewState): View? {
     val item = e as? Entry.Item ?: return null
-    val awake = game.pose().let { if (it == Pose.Sleep) Pose.Sit else it }
+    val awake = game.pose().let { if (it in PREVIEW_POSES) it else Pose.Sit }
     val v = View.home(game.reg, game.save, game.t, awake, null).copy(sizePref = null)
     val dt = (game.t - st.lastT).coerceIn(0.0, 0.5).toFloat()
     st.lastT = game.t
@@ -279,3 +279,6 @@ private fun previewView(game: Game, e: Entry, st: PreviewState): View? {
         Kind.Theme -> v.copy(particles = game.particles)
     }
 }
+
+/** Poses the shop and collection previews mirror from the live cat; anything else shows it sitting. */
+internal val PREVIEW_POSES = setOf(Pose.Sit, Pose.Blink, Pose.Tail, Pose.Play)

@@ -1,6 +1,7 @@
 package dev.thaumiel.catcompanion.core.content
 
 import dev.thaumiel.catcompanion.core.TestContent
+import dev.thaumiel.catcompanion.core.render.cat.Pattern
 import org.tomlj.Toml
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -51,57 +52,51 @@ class RegistryTest {
     }
 
     @Test
-    fun aCatCanHaveItsOwnColoursAndItsEyesAreFound() {
+    fun aCatHasItsOwnColoursPatternAndShape() {
         val c = reg.cat("fellini")!!
         assertEquals(Rgb(0xf2, 0x68, 0x7e), c.look.colors.fur)
         assertEquals(Rgb(0x7d, 0xff, 0xf0), c.variant.colors.eyes)
-        // Camos keep the breed's colours.
-        assertEquals(c.look.colors, c.camoLooks(reg.camos.first().id)!!.first.colors)
-        for (tier in c.look.tiers.values) {
-            val sit = tier.pose(Pose.Sit)
-            val eyes = (0 until sit.height).flatMap { y -> (0 until sit.width).map { x -> x to y } }.filter { (x, y) -> tier.isEye(Pose.Sit, x, y) }
-            assertEquals(2, eyes.size, "$eyes")
-            assertTrue(eyes.all { (x, y) -> sit.rows[y][x] == 'O' })
-            assertFalse((0 until sit.width).any { x -> tier.isEye(Pose.Blink, x, eyes[0].second) }, "closed eyes aren't lit")
-        }
-        // Cats without colours keep the theme's.
-        assertEquals(CatColors(), reg.cat("tabby")!!.look.colors)
+        // Camos keep the breed's colours and add their own pattern.
+        val camo = c.camoLooks(reg.camos.first().id)!!.first
+        assertEquals(c.look.colors, camo.colors)
+        assertNotNull(camo.paint.camo)
+        val tabby = reg.cat("tabby")!!
+        assertEquals(Pattern.Tabby, tabby.look.paint.pattern)
+        assertEquals(Rgb(0x9c, 0x84, 0x68), tabby.look.colors.fur)
+        // Breeds pick their ears and tail; ordinary cats get ordinary ones.
+        assertEquals("folded", reg.cat("scottish_fold")!!.look.art.ears.id)
+        assertEquals("plume", reg.cat("maine_coon")!!.look.art.tail.id)
+        assertTrue(reg.cat("maine_coon")!!.look.art.base.fluffy, "maine coon is fluffy")
+        assertEquals("slim", tabby.look.art.tail.id)
+        assertEquals("pointed", tabby.look.art.ears.id)
+        // Every breed with a black body gets an outline that isn't black.
+        assertTrue(reg.cat("black_cat")!!.look.colors.line().luminance > 0.25)
     }
 
     @Test
     fun aBadCatColourIsReported() {
         val raw = T(Toml.parse("id = \"x\"\nname = \"X\"\nbase = \"shorthair\"\ncolors = { fur = \"pink\" }"), "x")
-        val base = T(Toml.parse(TestContent.files.first { it.rel == "bases/shorthair.toml" }.text), "shorthair")
-        val err = assertFailsWith<ContentError> { resolveCat(raw, mapOf("shorthair" to base), emptyList()) }
+        val c = reg.cat("tabby")!!.look.art
+        val err = assertFailsWith<ContentError> {
+            resolveCat(raw, mapOf("shorthair" to c.base), mapOf("pointed" to c.ears), mapOf("slim" to c.tail), emptyList())
+        }
         assertTrue(err.message!!.contains("fur colour 'pink'"), err.message)
     }
 
     @Test
-    fun everyCatHasEveryCamoLookWithoutPlaceholders() {
+    fun everyCatHasEveryCamoLook() {
         for (c in reg.cats) for (camo in reg.camos) {
             val (n, v) = assertNotNull(c.camoLooks(camo.id), "${c.meta.id} lacks ${camo.id}")
-            for (look in listOf(n, v)) for (tier in look.tiers.values) for (pose in Pose.entries) {
-                for (row in tier.pose(pose).rows) assertFalse(row.any { it in PLACEHOLDERS }, "${c.meta.id} ${camo.id}")
-            }
+            assertNotNull(n.paint.camo); assertNotNull(v.paint.camo)
         }
     }
 
     @Test
-    fun everyCatHasAllTiersAndAnchors() {
-        for (c in reg.cats) for (size in Size.entries) {
-            val tier = assertNotNull(c.look.tiers[size], "${c.meta.id} missing $size")
-            for (slot in Slot.entries) assertTrue(tier.anchors.containsKey(slot), "${c.meta.id} $size missing $slot")
-            for (pose in Pose.entries) for (row in tier.pose(pose).rows) {
-                assertFalse(row.any { it in PLACEHOLDERS }, "${c.meta.id} $size $pose still has a placeholder: $row")
-            }
-        }
-    }
-
-    @Test
-    fun tiersGrowWithSize() {
+    fun sizesGrowAndAccessoriesHaveFineArt() {
         val c = reg.cat(reg.starter())!!
-        fun h(s: Size) = c.look.tiers.getValue(s).pose(Pose.Sit).height
+        fun h(s: Size) = dev.thaumiel.catcompanion.core.render.footprint(c.look, s).second
         assertTrue(h(Size.Small) < h(Size.Medium) && h(Size.Medium) < h(Size.Large))
+        for (a in reg.accessories) assertNotNull(a.fine, "${a.meta.id} has no [fine] art")
     }
 
     @Test

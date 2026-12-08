@@ -3,7 +3,9 @@ name = "Tuxedo"
 description = "Always dressed for the occasion."
 price = 90
 base = "shorthair"
-subst = { F = "#", P = "#" }
+pattern = "tuxedo"
+subst = { }
+colors = { body = "#1e1e24", chest = "#f4f2ee", points = "#f4f2ee", outline = "#a8a8b8", eyes = "#8fd14f", inner_ear = "#3a3040" }
 [variant]
 name = "Dapper Tuxedo"
 subst = { E = "*" }

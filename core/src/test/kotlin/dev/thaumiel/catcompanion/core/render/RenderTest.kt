@@ -8,6 +8,7 @@ import dev.thaumiel.catcompanion.core.content.Size
 import dev.thaumiel.catcompanion.core.content.Slot
 import dev.thaumiel.catcompanion.core.persist.CatProgress
 import dev.thaumiel.catcompanion.core.persist.Save
+import dev.thaumiel.catcompanion.core.render.cat.PoseSpec
 import java.time.LocalTime
 import kotlin.math.abs
 import kotlin.test.Test
@@ -96,12 +97,46 @@ class RenderTest {
                     for (y in 0 until h + 4) for (x in 0 until w + 6) {
                         if (!area.contains(x, y)) assertEquals(' ', grid.char(x, y), "${cat.meta.id} ${w}x$h t=$t")
                     }
-                    frames += grid.toString()
+                    grid.fine?.let { f ->
+                        for (y in 0 until f.h) for (x in 0 until f.w) if (f.char(x, y) != ' ') {
+                            assertTrue(area.contains((f.x + x) / 2, (f.y + y) / 2), "${cat.meta.id} ${w}x$h t=$t: cat outside the room")
+                        }
+                    }
+                    frames += grid.toString() + grid.fine?.let { "@${it.x},${it.y}\n$it" }
                     t += 0.25
                 }
                 if (w >= 40) assertTrue(frames.size > 5, "${cat.meta.id} with ${toy.meta.id}: the romp barely moves")
             }
         }
+    }
+
+    @Test fun everyCatDrawsEveryPoseAtEverySize() {
+        for (cat in reg.cats) for (look in listOf(cat.look, cat.variant)) for (size in Size.entries) {
+            val (fw, fh) = footprint(look, size)
+            for (pose in Pose.entries) for (t in listOf(0.0, 0.4, 1.0, 2.0)) {
+                val spec = poseSpec(pose, t, t)
+                val c = catCanvas(look, spec, size)
+                val img = paintLook(c, look, t, Fx.Rgb)
+                val text = String(img.chars)
+                assertTrue(text.count { it != ' ' } > 20, "${cat.meta.id} $size $pose drew nothing")
+                // Eyes show when open, and the cat isn't much bigger than its footprint.
+                if (pose == Pose.Sit && !spec.sleep) assertTrue(img.chars.indices.any { c.reg[it] == 'e' || c.reg[it] == 'k' }, "${cat.meta.id} $size has no eyes")
+                if (!spec.sleep) assertTrue(cellsOf(c).second <= fh + 4, "${cat.meta.id} $size $pose is ${cellsOf(c)} vs $fw x $fh")
+            }
+        }
+    }
+
+    @Test fun aCatFacingLeftIsItsMirrorImage() {
+        val look = reg.cat("tabby")!!.look
+        val r = catCanvas(look, PoseSpec(), Size.Large)
+        val l = catCanvas(look, PoseSpec(), Size.Large, mirrored = true)
+        for (y in 0 until r.h) for (x in 0 until r.w) {
+            val a = r.reg[r.idx(x, y)]
+            val b = l.reg[l.idx(r.w - 1 - x, y)]
+            assertEquals(if (dev.thaumiel.catcompanion.core.render.cat.kindOf(a) == dev.thaumiel.catcompanion.core.render.cat.CellKind.Line) dev.thaumiel.catcompanion.core.content.mirrorChar(a) else a, b)
+        }
+        // The same frame is drawn the same every time.
+        assertEquals(String(paintLook(r, look, 1.0, Fx.Rgb).chars), String(paintLook(catCanvas(look, PoseSpec(), Size.Large), look, 1.0, Fx.Rgb).chars))
     }
 
     @Test fun particlesFillTheRainyScene() {
@@ -274,7 +309,10 @@ class RenderTest {
     @Test fun dumpForEyeballing() {
         val save = Save.new(reg)
         val out = StringBuilder()
-        for ((w, h) in listOf(36 to 14, 60 to 20)) out.append("== ${w}x$h\n").append(render(w, h, save).first).append('\n')
+        for ((w, h) in listOf(36 to 14, 60 to 20)) {
+            val g = render(w, h, save).first
+            out.append("== ${w}x$h\n").append(g).append('\n').append(g.fine).append('\n')
+        }
         java.io.File("build/scene-dump.txt").writeText(out.toString())
     }
 }

@@ -4,4 +4,6 @@ description = "Flat face, fluffy everything, zero hurry."
 price = 850
 tier = 3
 base = "fluffy"
+tail = "plume"
 subst = { N = "v" }
+colors = { body = "#f2ead8", outline = "#8a7a60", eyes = "#e08a30" }

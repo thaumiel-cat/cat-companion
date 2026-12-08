@@ -4,4 +4,8 @@ description = "Built for snow, ready for adventure."
 price = 2600
 tier = 4
 base = "fluffy"
-subst = { F = "~", G = "=", P = "^" }
+ears = "tufted"
+tail = "plume"
+pattern = "tabby"
+subst = { F = "~", G = "=" }
+colors = { body = "#a8a8a4", chest = "#ecece8", outline = "#3e3e3c", eyes = "#8fbf3f" }

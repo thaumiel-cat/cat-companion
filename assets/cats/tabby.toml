@@ -2,8 +2,11 @@ id = "tabby"
 name = "Tabby"
 description = "Your first friend. Stripy, curious, always nearby."
 base = "shorthair"
+pattern = "tabby"
 starter = true
 subst = { F = "~" }
+colors = { body = "#9c8468", chest = "#d9ccb8", outline = "#4a3a2c", eyes = "#8fbf3f" }
 [variant]
 name = "Tiger Tabby"
+colors = { body = "#c8862e", chest = "#ead2a8", outline = "#3a2414", eyes = "#e0c030" }
 subst = { F = "#", G = "~", E = "*" }

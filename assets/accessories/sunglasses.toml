@@ -10,3 +10,16 @@ text = "#-#"
 text = "[#]---[#]"
 [art.large]
 text = "[###]-----[###]"
+
+# Android: art for the fine-text cat at the large size, one key per fine cell
+# (half a room cell each way); punctuation keys print as themselves. `anchor`
+# is the cell that lands on the cat's anchor (face: between the eyes).
+[fine]
+palette = { "_" = "#0a0a0a", "/" = "#0a0a0a", "\\" = "#0a0a0a", "|" = "#0a0a0a", b = "#34465e", w = "#a8c0d8" }
+anchor = [9, 2]
+art = '''
+.______.....______.
+/bwbbbb\___/bwbbbb\
+|bbbbbb|...|bbbbbb|
+\______/...\______/
+'''

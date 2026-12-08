@@ -149,7 +149,7 @@ private fun CatPreview(store: GameStore, cat: String) {
     val game = store.game
     AsciiGrid(store.frame.longValue, Modifier.fillMaxSize()) { g ->
         val cp = game.save.cats[cat]
-        val pose = game.pose().let { if (it == Pose.Sleep) Pose.Sit else it }
+        val pose = game.pose().let { if (it in PREVIEW_POSES) it else Pose.Sit }
         val v = View.home(game.reg, game.save, game.t, pose, null).copy(
             cat = cat, variant = cp?.variant == true, camo = cp?.camo,
             accessories = cp?.equipped?.values?.toList().orEmpty(), room = false, toy = null, sizePref = null,

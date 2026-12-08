@@ -75,6 +75,7 @@ All paths are under `core/src/main/kotlin/dev/thaumiel/catcompanion/core/`.
 | `economy/*.kt` | `economy/*.rs` | One file per Rust file: XP and coins, progression, prestige, achievements, camos. |
 | `render/Grid.kt` | ratatui's `Buffer` + `Style` | A grid of chars with a style per cell. |
 | `render/Scene.kt` | `render/mod.rs` (`draw_view`) + `render/sprite.rs` | The room, cat, toys and features drawn into a `Grid`. |
+| `render/CatSprite.kt`, `render/cat/` | none (Android-only) | Cats: parts stacked per pose (`Parts.kt`), coat patterns (`Fur.kt`), characters and colours (`Paint.kt`), cached per pose and size, drawn as the grid's fine layer. |
 | `render/Romp.kt`, `Anim.kt`, `Particles.kt`, `Fx.kt` | `render/romp.rs`, `anim.rs`, `particles.rs`, `fx.rs` | Animation and camo effects. `Anim.kt` also has the Android-only reactions and speech bubble. |
 | `render/Theme.kt` | `theme/mod.rs` | Themes from `themes.toml`. "terminal" and "auto" map to the system light/dark colours. |
 | `game/Game.kt` | `app.rs` | The `App` struct minus terminal I/O: screens, popups, shop and collection actions, settings, and leave detection (`onBackground`, `onForeground`, the grace deadline). `tick(now)` plays the role of the main loop's tick. |
@@ -94,7 +95,7 @@ All paths are under `app/src/main/kotlin/dev/thaumiel/catcompanion/`.
 | `Notifier.kt` | `notify.rs` | Notifications: "noticed you left" with a countdown, the background timer countdown, and focus done / break over. The `bell` setting becomes vibration. |
 | `Alarms.kt` | none | `AlarmManager` wake-ups at the phase end and the grace deadline, so these happen while the app is closed. Also re-arms after a reboot or update. |
 | `ui/App.kt` | `ui/mod.rs` | Header, bottom navigation, toasts, popups, and an animation ticker that runs only while visible. |
-| `ui/AsciiGrid.kt` | the ratatui `Terminal` backend | Draws a `core` `Grid` as one monospace `Text`, picking the grid size from the available space. |
+| `ui/AsciiGrid.kt` | the ratatui `Terminal` backend | Draws a `core` `Grid` as one monospace `Text`, picking the grid size from the available space, and the cat on top as a second `Text` at half the size. |
 | `ui/HomeScreen.kt`, `CollectionScreen.kt`, `ShopScreen.kt`, `OtherScreens.kt` | `ui/home.rs`, `collection.rs`, `shop.rs`, `achievements.rs`, `settings.rs`, `prestige.rs` | One function per screen. Compose re-runs a function when the state it reads changes, so there is no explicit `draw()` call. |
 | `ui/Popups.kt`, `Widgets.kt`, `Palette.kt` | `ui/widgets.rs`, `theme/mod.rs` | Popups, panels, buttons, and theme → Compose colours. `theme/detect.rs` is replaced by Android's dark-mode flag. |
 
@@ -112,7 +113,16 @@ happened, as when the Rust timer catches up after a suspend.
 ### Content and save
 
 `assets/` is copied from the desktop repo (`scripts/sync-assets.sh`, with the
-commit recorded in `assets/.upstream-commit`). Gradle packs it into the APK,
+commit recorded in `assets/.upstream-commit`), except `bases/`, `cats/`,
+`accessories/` and `cat_parts/`, which are Android-only: cats are hand-drawn
+region masks turned into high-resolution ASCII (`core/.../render/cat/`), drawn
+in finer text over the room. A base holds the body, heads and raised paws,
+`cat_parts/` the ears and tails; a cat picks `ears`, `tail` and `size` and adds
+colours and a fur `pattern`; an accessory adds `[fine]` art.
+`./gradlew :core:test --tests '*CatPreviewTest*'` writes
+`core/build/cat-preview.html` to look at them all.
+The sync script keeps those folders and lists upstream changes in them to merge
+by hand. Gradle packs `assets/` into the APK,
 and nothing about cats, toys or themes is hard-coded. Settings → Export and
 Import move `save.json` between the phone and the desktop. Android-only
 settings are stored as extra fields, which the desktop version keeps as

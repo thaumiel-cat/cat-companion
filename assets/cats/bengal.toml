@@ -4,4 +4,6 @@ description = "Wild rosettes, wilder zoomies."
 price = 1150
 tier = 3
 base = "shorthair"
-subst = { F = "*", G = "o", P = "#" }
+pattern = "spots"
+subst = { F = "*", G = "o" }
+colors = { body = "#d9a24a", chest = "#f0d9a8", outline = "#4a2a08", eyes = "#8fbf3f" }

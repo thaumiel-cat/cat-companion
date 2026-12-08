@@ -1,13 +1,26 @@
 package dev.thaumiel.catcompanion.core.content
 
+import dev.thaumiel.catcompanion.core.render.cat.BaseArt
+import dev.thaumiel.catcompanion.core.render.cat.CatArt
+import dev.thaumiel.catcompanion.core.render.cat.CatPaint
+import dev.thaumiel.catcompanion.core.render.cat.CellKind
+import dev.thaumiel.catcompanion.core.render.cat.EarArt
+import dev.thaumiel.catcompanion.core.render.cat.FineArt
+import dev.thaumiel.catcompanion.core.render.cat.LINE_CHARS
+import dev.thaumiel.catcompanion.core.render.cat.Mask
+import dev.thaumiel.catcompanion.core.render.cat.Pattern
+import dev.thaumiel.catcompanion.core.render.cat.TailArt
+import dev.thaumiel.catcompanion.core.render.cat.TailFrame
+import dev.thaumiel.catcompanion.core.render.cat.kindOf
+
 /*
  * Turning parsed TOML into content, ported from the `resolve*` functions in
  * src/content/{cat,items,scene}.rs.
  *
- * A base holds hand-drawn art per size tier and pose, using placeholder
- * letters that each breed substitutes:
- *   E eyes · N nose · F fur markings · G second patch (defaults to F)
- *   C chest · P points (ears, paws)
+ * Cats (Android): a base holds hand-drawn region masks for the body, heads
+ * and raised paws; cat_parts/ holds the ears and tails. A breed picks its
+ * ears and tail, and adds its colours and coat pattern. render/cat stacks
+ * the parts for each pose and turns them into characters.
  */
 
 private fun parseRgb(id: String, what: String, s: String): Rgb {
@@ -19,132 +32,165 @@ private fun parseRgb(id: String, what: String, s: String): Rgb {
 
 private fun parseColors(id: String, raw: T?, over: T?): CatColors {
     fun pick(key: String, what: String): Rgb? = (over?.strOrNull(key) ?: raw?.strOrNull(key))?.let { parseRgb(id, what, it) }
-    return CatColors(fur = pick("fur", "fur"), eyes = pick("eyes", "eye"))
-}
-
-private fun singleChar(id: String, s: String): Char {
-    if (s.codePointCount(0, s.length) != 1) throw ContentError("cat '$id': substitution '$s' must be exactly one character")
-    return s[0]
-}
-
-private fun buildSubst(id: String, map: Map<String, String>): Map<Char, Char> {
-    val out = linkedMapOf('E' to 'o', 'N' to 'w', 'F' to ' ', 'C' to ' ', 'P' to ' ')
-    var hasG = false
-    for ((k, v) in map.toSortedMap()) {
-        val kc = singleChar(id, k)
-        val vc = singleChar(id, v)
-        if (kc !in PLACEHOLDERS) throw ContentError("cat '$id': '$kc' is not a placeholder (use one of E N F G C P)")
-        hasG = hasG || kc == 'G'
-        out[kc] = vc
-    }
-    if (!hasG) out['G'] = out.getValue('F')
-    return out
-}
-
-private fun parseAnchors(id: String, raw: T?): Map<Slot, Cell> {
-    if (raw == null) return emptyMap()
-    return raw.keys().associate { k ->
-        val slot = Slot.parse(k) ?: throw ContentError("base '$id': unknown anchor slot '$k'")
-        slot to (raw.ints2(k) ?: throw ContentError("base '$id': anchor '$k' should be [x, y]"))
-    }.toSortedMap()
-}
-
-private class RawPatch(val tier: String, val pose: String, val row: Int, val text: String)
-
-private fun rawPose(t: T, pose: Pose): String = when (pose) {
-    Pose.Sit, Pose.Blink -> t.str("sit")
-    Pose.Tail -> t.strOrNull("tail") ?: t.str("sit")
-    Pose.Play -> t.strOrNull("play") ?: t.strOrNull("tail") ?: t.str("sit")
-    Pose.Sleep -> t.strOrNull("sleep") ?: t.str("sit")
-}
-
-private fun buildLook(base: T, patches: List<RawPatch>, subst: Map<Char, Char>, extras: List<String>, style: CatStyle, colors: CatColors): CatLook {
-    val baseId = base.str("id")
-    val tiersT = base.tableOrNull("tiers") ?: throw ContentError("base '$baseId': missing field `tiers`")
-    val tiers = java.util.TreeMap<Size, TierArt>()
-    for (tname in tiersT.keys()) {
-        val t = tiersT.tableOrNull(tname)!!
-        val size = Size.parse(tname) ?: throw ContentError("base '$baseId': unknown tier '$tname'")
-        val anchors = parseAnchors(baseId, t.tableOrNull("anchors") ?: throw ContentError("base '$baseId': tier '$tname' has no anchors"))
-        // Sleeping poses share the head position with the sitting pose.
-        val sleepAnchors = t.tableOrNull("sleep_anchors")?.let { parseAnchors(baseId, it) }
-            ?: anchors.filterKeys { it == Slot.Hat || it == Slot.Face }
-        val poses = java.util.TreeMap<Pose, Art>()
-        val eyes = java.util.TreeMap<Pose, Set<Cell>>()
-        for (pose in Pose.entries) {
-            var art = Art.parse(rawPose(t, pose))
-            for (p in patches) {
-                val tierOk = p.tier == "*" || p.tier == tname
-                val poseOk = p.pose == "*" || p.pose == pose.key || (pose == Pose.Blink && p.pose == "sit")
-                if (tierOk && poseOk) art = art.patchRow(p.row, p.text)
-            }
-            if (pose != Pose.Blink) {
-                val cells = LinkedHashSet<Cell>()
-                art.rows.forEachIndexed { y, row -> row.forEachIndexed { x, c -> if (c == 'E') cells += x to y } }
-                eyes[pose] = cells
-            }
-            poses[pose] = if (pose == Pose.Blink) art.substitute(subst + ('E' to '-')) else art.substitute(subst)
+    for (t in listOfNotNull(raw, over)) for (k in t.keys()) {
+        if (k != "fur" && k != "outline" && Region.ofKey(k) == null) {
+            throw ContentError("cat '$id': unknown colour '$k' (use body, patch, patch2, patch3, chest, points, inner_ear, eyes, nose, outline)")
         }
-        tiers[size] = TierArt(poses, eyes, anchors, sleepAnchors)
     }
-    if (tiers.isEmpty()) throw ContentError("base '$baseId' has no tiers")
-    return CatLook(tiers, extras, style, colors)
+    val fills = linkedMapOf<Region, Rgb>()
+    // `fur` is the old name for the body colour.
+    pick("fur", "fur")?.let { fills[Region.Body] = it }
+    for (r in Region.entries) pick(r.key, r.key.replace('_', ' '))?.let { fills[r] = it }
+    return CatColors(fills, pick("outline", "outline"))
 }
 
 private fun parseStyle(t: T, key: String): CatStyle? = t.strOrNull(key)?.let { s ->
     CatStyle.entries.firstOrNull { it.name.lowercase() == s } ?: throw ContentError("unknown style `$s`")
 }
 
-internal fun resolveCat(raw: T, bases: Map<String, T>, camos: List<CamoDef>): CatDef {
+/** A mask (`mask`) with its anchors (`anchors = { name = [x, y] }`), checking it has [need]. */
+private fun parseMask(what: String, t: T, need: List<String>): Mask {
+    val anchors = t.tableOrNull("anchors")?.let { a ->
+        a.keys().associateWith { k -> a.ints2(k) ?: throw ContentError("$what: anchor '$k' should be [x, y]") }
+    } ?: emptyMap()
+    val m = try {
+        Mask.parse(t.str("mask"), anchors) { kindOf(it) != CellKind.Line || it in LINE_CHARS }
+    } catch (e: IllegalArgumentException) {
+        throw ContentError("$what: unknown mask letter ${e.message}")
+    }
+    if (m.w == 0) throw ContentError("$what: empty mask")
+    for (k in need) if (k !in anchors) throw ContentError("$what: missing anchor '$k'")
+    for ((k, p) in anchors) if (p.first !in -4..m.w + 4 || p.second !in -4..m.h + 4) throw ContentError("$what: anchor '$k' is far outside the mask")
+    return m
+}
+
+internal fun resolveBase(raw: T): BaseArt {
+    val id = raw.str("id")
+    val what = "base '$id'"
+    fun part(key: String, need: List<String>) = parseMask("$what [$key]", raw.tableOrNull(key) ?: throw ContentError("$what: missing [$key]"), need)
+    val headsT = raw.tableOrNull("head") ?: throw ContentError("$what: missing [head.neutral]")
+    val heads = headsT.keys().filter { headsT.isTable(it) }.associateWith { k ->
+        parseMask("$what [head.$k]", headsT.tableOrNull(k)!!, listOf("neck", "ear_far", "ear_near", "hat", "face"))
+    }
+    if ("neutral" !in heads) throw ContentError("$what: missing [head.neutral]")
+    val pawsT = raw.tableOrNull("paw")
+    val paws = pawsT?.keys()?.associateWith { k -> pawsT.tables(k).mapIndexed { i, f -> parseMask("$what paw.$k[$i]", f, listOf("root")) } } ?: emptyMap()
+    return BaseArt(
+        id = id,
+        sit = part("sit", listOf("head", "tail", "paw", "neck", "back")),
+        sleep = part("sleep", listOf("tail", "ear_far", "ear_near", "hat", "face", "neck", "back")),
+        heads = heads,
+        paws = paws,
+        fluffy = raw.bool("fluffy", false),
+    )
+}
+
+/** Ears (`[[ears]]` in cat_parts/ears.toml): a far and a near ear, each anchored at its base. */
+internal fun resolveEars(raw: T): EarArt {
+    val id = raw.str("id")
+    fun ear(k: String) = parseMask("ears '$id' $k", raw.tableOrNull(k) ?: throw ContentError("ears '$id': missing [$k]"), listOf("base"))
+    return EarArt(id, ear("far"), ear("near"))
+}
+
+/** A tail (`[[tail]]` in cat_parts/tails.toml): swish frames and a sleeping one, anchored at the root. */
+internal fun resolveTail(raw: T): TailArt {
+    val id = raw.str("id")
+    fun frame(what: String, t: T) = TailFrame(parseMask("tail '$id' $what", t, listOf("root")), t.bool("front", false))
+    val frames = raw.tables("frame").mapIndexed { i, f -> frame("frame $i", f) }
+    if (frames.isEmpty()) throw ContentError("tail '$id' has no frames")
+    return TailArt(id, frames, frame("sleep", raw.tableOrNull("sleep") ?: throw ContentError("tail '$id': missing [tail.sleep]")))
+}
+
+private fun parsePattern(what: String, s: String?): Pattern? = s?.let {
+    Pattern.parse(it) ?: throw ContentError("$what: unknown pattern '$it' (use ${Pattern.entries.joinToString { p -> p.key }})")
+}
+
+/** A camo's pattern: its own `pattern`, or one matching the characters it used on the desktop. */
+internal fun camoPattern(c: CamoDef): Pattern = c.pattern ?: when (c.subst["F"]) {
+    "|" -> Pattern.Pinstripe
+    "." -> Pattern.Speckle
+    "/" -> Pattern.Brindle
+    "^" -> Pattern.Chevron
+    ")" -> Pattern.Crescent
+    "x" -> Pattern.Check
+    "#" -> Pattern.Weave
+    "%" -> Pattern.Tortie
+    "@" -> Pattern.Marble
+    "*" -> Pattern.Stars
+    else -> Pattern.Pinstripe
+}
+
+internal fun resolveCat(raw: T, bases: Map<String, BaseArt>, ears: Map<String, EarArt>, tails: Map<String, TailArt>, camos: List<CamoDef>): CatDef {
     val meta = raw.meta()
     val id = meta.id
     val baseName = raw.str("base")
     val base = bases[baseName] ?: throw ContentError("cat '$id': unknown base '$baseName'")
-    val patches = raw.tables("patch").map { RawPatch(it.strOrNull("tier") ?: "*", it.strOrNull("pose") ?: "*", it.int("row"), it.str("text")) }
-    val rawSubst = raw.stringMap("subst")
+    val earName = raw.strOrNull("ears") ?: "pointed"
+    val tailName = raw.strOrNull("tail") ?: "slim"
+    val art = CatArt(
+        base,
+        ears[earName] ?: throw ContentError("cat '$id': unknown ears '$earName' (use ${ears.keys.joinToString()})"),
+        tails[tailName] ?: throw ContentError("cat '$id': unknown tail '$tailName' (use ${tails.keys.joinToString()})"),
+        (raw.doubleOrNull("size") ?: 1.0).also { if (it !in 0.7..1.3) throw ContentError("cat '$id': size should be 0.7 to 1.3") },
+    )
     val extras = raw.strings("extras")
     val style = parseStyle(raw, "style") ?: CatStyle.Normal
     val rawColors = raw.tableOrNull("colors")
     val colors = parseColors(id, rawColors, null)
-    val look = buildLook(base, patches, buildSubst(id, rawSubst), extras, style, colors)
+    val pattern = parsePattern("cat '$id'", raw.strOrNull("pattern")) ?: Pattern.Solid
+    val strength = raw.doubleOrNull("pattern_strength") ?: 0.85
+    val seed = id.fold(7) { h, c -> h * 31 + c.code } and 0xffff
+    val alpha = if (style == CatStyle.Dim) 0.62 else 1.0
+    val paint = CatPaint(colors, pattern, strength, alpha = alpha, seed = seed)
+    val look = CatLook(art, paint, extras, style)
 
-    // The variant's substitutions and style, layered over the breed's own.
+    // The variant: its colours, pattern and style layered over the breed's own, and a shine.
     val v = raw.tableOrNull("variant")
-    val variantName: String
-    val variantMap: Map<String, String>
-    val variantExtras: List<String>
-    val variantStyle: CatStyle
-    val variantColors: CatColors
-    if (v != null) {
-        variantName = v.str("name")
-        variantMap = rawSubst + v.stringMap("subst")
-        variantExtras = extras + v.strings("extras")
-        variantStyle = parseStyle(v, "style") ?: CatStyle.Bold
-        variantColors = parseColors(id, rawColors, v.tableOrNull("colors"))
-    } else {
-        // Default level-10 variant: sparkly eyes, drawn bold.
-        variantName = "Shiny ${meta.name}"
-        variantMap = rawSubst + ("E" to "*")
-        variantExtras = extras
-        variantStyle = CatStyle.Bold
-        variantColors = colors
-    }
-    val variant = buildLook(base, patches, buildSubst(id, variantMap), variantExtras, variantStyle, variantColors)
+    val variantName = v?.str("name") ?: "Shiny ${meta.name}"
+    val vStyle = v?.let { parseStyle(it, "style") } ?: CatStyle.Bold
+    val vPaint = CatPaint(
+        parseColors(id, rawColors, v?.tableOrNull("colors")),
+        parsePattern("cat '$id' variant", v?.strOrNull("pattern")) ?: pattern,
+        strength,
+        alpha = if (vStyle == CatStyle.Dim) 0.62 else 1.0,
+        shiny = true,
+        seed = seed,
+    )
+    val variant = CatLook(art, vPaint, extras + (v?.strings("extras") ?: emptyList()), vStyle)
 
     val camoIds = camos.associateBy { it.id }
     val buildCamo = { camoId: String ->
         camoIds[camoId]?.let { camo ->
-            fun with(map: Map<String, String>): Map<Char, Char> {
-                val m = (map + camo.subst).toMutableMap()
-                // A camo sets both markings; G follows F unless the camo sets it.
-                if ("F" in camo.subst && "G" !in camo.subst) m["G"] = camo.subst.getValue("F")
-                return buildSubst(id, m)
-            }
-            buildLook(base, patches, with(rawSubst), extras, style, colors) to
-                buildLook(base, patches, with(variantMap), variantExtras, variantStyle, variantColors)
+            fun with(l: CatLook) = CatLook(l.art, l.paint.copy(camo = camoPattern(camo), effect = camo.effect), l.extras, l.style)
+            with(look) to with(variant)
         }
     }
     return CatDef(meta, raw.bool("starter", false), look, variantName, variant, buildCamo)
+}
+
+/** Accessory art for the fine-text cat: palette letters, optional pinned characters, and the anchor cell. */
+private fun parseFine(id: String, t: T?): FineArt? {
+    if (t == null) return null
+    val palette = t.tableOrNull("palette")?.let { p ->
+        p.keys().associate { k ->
+            if (k.length != 1) throw ContentError("accessory '$id': palette key '$k' must be one character")
+            k[0] to parseRgb(id, "palette", p.str(k))
+        }
+    } ?: throw ContentError("accessory '$id': [fine] needs a palette")
+    val glyphs = t.tableOrNull("glyphs")?.let { g ->
+        g.keys().associate { k ->
+            val v = g.str(k)
+            if (k.length != 1 || v.length != 1) throw ContentError("accessory '$id': glyphs map one letter to one character")
+            k[0] to v[0]
+        }
+    } ?: emptyMap()
+    val mask = try {
+        Mask.parse(t.str("art"), emptyMap()) { it in palette }
+    } catch (e: IllegalArgumentException) {
+        throw ContentError("accessory '$id': ${e.message} is not in the palette")
+    }
+    val anchor = t.ints2("anchor") ?: (mask.w / 2 to mask.h - 1)
+    return FineArt(mask, palette, glyphs, anchor)
 }
 
 internal fun resolveAccessory(raw: T): AccessoryDef {
@@ -165,7 +211,7 @@ internal fun resolveAccessory(raw: T): AccessoryDef {
         art[size] = parsed to anchor
     }
     if (art.isEmpty()) throw ContentError("accessory '$id' has no art")
-    return AccessoryDef(meta, slot, layer, art)
+    return AccessoryDef(meta, slot, layer, art, parseFine(id, raw.tableOrNull("fine")))
 }
 
 private fun collectFrames(id: String, t: T): List<String> {

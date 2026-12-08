@@ -4,4 +4,6 @@ description = "Talkative, with dark points and opinions."
 price = 260
 tier = 2
 base = "shorthair"
-subst = { P = "#", N = "v", E = "@" }
+pattern = "points"
+subst = { N = "v", E = "@" }
+colors = { body = "#efe3cc", points = "#4a3328", inner_ear = "#6a4a3a", chest = "#f6eedd", eyes = "#4f8fe0", nose = "#4a3328", outline = "#6a5440" }

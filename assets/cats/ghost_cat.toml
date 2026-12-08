@@ -6,7 +6,9 @@ currency = "stars"
 base = "shorthair"
 style = "dim"
 subst = { E = "O", N = "o" }
+colors = { body = "#d8e8f8", outline = "#7a90b8", eyes = "#a0f0ff", nose = "#b8c8e8" }
 [variant]
 name = "Poltergeist"
+colors = { eyes = "#ff6060" }
 subst = { E = "X" }
 style = "dim"

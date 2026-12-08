@@ -5,4 +5,5 @@ price = 8
 currency = "stars"
 base = "shorthair"
 subst = { F = ".", G = "*" }
+colors = { body = "#d8d0c8", chest = "#f4f4f8", outline = "#4a4440", eyes = "#40a0ff" }
 extras = ["space_helmet"]

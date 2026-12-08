@@ -21,6 +21,7 @@ class ContentError(message: String) : Exception(message)
 /** Typed access to a TOML table, with Rust-like errors for missing or wrong fields. */
 internal class T(val table: TomlTable, private val what: String) {
     fun has(key: String) = table.get(listOf(key)) != null
+    fun isTable(key: String) = table.get(listOf(key)) is TomlTable
     private fun raw(key: String): Any? = table.get(listOf(key))
     private fun missing(key: String): Nothing = throw ContentError("$what: missing field `$key`")
     private fun wrong(key: String, want: String): Nothing = throw ContentError("$what: `$key` should be $want")
@@ -154,6 +155,8 @@ class Registry(
         fun fromFiles(files: List<SourceFile>, initialErrors: List<String> = emptyList()): Registry {
             val errors = initialErrors.toMutableList()
             val bases = sortedMapOf<String, T>()
+            val ears = sortedMapOf<String, T>()
+            val tails = sortedMapOf<String, T>()
             val cats = sortedMapOf<String, T>()
             val accessories = sortedMapOf<String, T>()
             val room = sortedMapOf<String, T>()
@@ -189,6 +192,10 @@ class Registry(
                         "achievements.toml" -> t.tables("achievement").forEach { a -> parseAchievement(a).let { achievements[it.id] = it } }
                         "camos.toml" -> t.tables("camo").forEach { c -> parseCamo(c).let { camos[it.id] = it } }
                         "bases" -> bases[t.str("id")] = t
+                        "cat_parts" -> {
+                            t.tables("ears").forEach { ears[it.str("id")] = it }
+                            t.tables("tail").forEach { tails[it.str("id")] = it }
+                        }
                         "cats" -> cats[t.str("id")] = t.also { it.str("name"); it.str("base") }
                         "accessories" -> accessories[t.str("id")] = t
                         "room" -> room[t.str("id")] = t
@@ -217,8 +224,20 @@ class Registry(
                     }
                 }.sortedWith(compareBy(Meta.ORDER, meta))
 
+            fun <D> parts(raw: Map<String, T>, resolve: (T) -> D): Map<String, D> = raw.mapNotNull { (k, r) ->
+                try {
+                    k to resolve(r)
+                } catch (e: ContentError) {
+                    errors += e.message ?: "error"
+                    null
+                }
+            }.toMap()
+            val baseArt = parts(bases, ::resolveBase)
+            val earArt = parts(ears, ::resolveEars)
+            val tailArt = parts(tails, ::resolveTail)
+
             val reg = Registry(
-                cats = finish(cats, { resolveCat(it, bases, camoList) }, { it.meta }),
+                cats = finish(cats, { resolveCat(it, baseArt, earArt, tailArt, camoList) }, { it.meta }),
                 accessories = finish(accessories, ::resolveAccessory, { it.meta }),
                 room = finish(room, ::resolveRoom, { it.meta }),
                 toys = finish(toys, ::resolveToy, { it.meta }),
@@ -303,6 +322,9 @@ class Registry(
                 requiresAllBase = c.bool("requires_all_base", false),
                 requiresCats = c.tableOrNull("requires_cats")?.let { RequiresCats(it.str("camo"), it.int("count")) },
                 xp = c.longOrNull("xp"),
+                pattern = c.strOrNull("pattern")?.let {
+                    dev.thaumiel.catcompanion.core.render.cat.Pattern.parse(it) ?: throw ContentError("camo: unknown pattern '$it'")
+                },
             )
         }
     }
@@ -322,15 +344,6 @@ class Registry(
             for (look in listOf(c.look, c.variant)) {
                 for (extra in look.extras) {
                     if (accessory(extra) == null) errors += "cat '${c.meta.id}': unknown extra accessory '$extra'"
-                }
-                for ((size, tier) in look.tiers) {
-                    val sit = tier.pose(Pose.Sit)
-                    for ((slot, a) in tier.anchors) {
-                        val (x, y) = a
-                        if (x < 0 || x >= sit.width || y < -1 || y >= sit.height) {
-                            errors += "cat '${c.meta.id}': ${slot.displayName} anchor for ${size.key} is outside the art"
-                        }
-                    }
                 }
             }
         }

@@ -4,7 +4,9 @@ description = "Studied at a very prestigious scratching post."
 price = 1250
 tier = 3
 base = "fluffy"
+pattern = "stars"
 subst = { F = ".", G = "*" }
+colors = { body = "#5a4a7a", chest = "#8a7aaa", outline = "#e0d4ff", eyes = "#f0d040", inner_ear = "#9a7ab0" }
 extras = ["wizard_hat"]
 [variant]
 name = "Archmage"

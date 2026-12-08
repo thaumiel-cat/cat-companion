@@ -1,0 +1,120 @@
+# Android-only: ear shapes a breed can pick (`ears = "..."`), as region masks
+# (see bases/shorthair.toml). Each has a far ear (right, a little smaller)
+# and a near ear (left), anchored at the middle of its base; the head is
+# drawn over the base. i is the inside of the ear, p the tip.
+
+[[ears]]
+id = "pointed"
+[ears.near]
+anchors = { base = [5, 8] }
+mask = '''
+....p
+....bb
+...bbbb
+..bbiibb
+..bbiiibb
+..bbiiiibb
+.bbiiiiiibb
+bbiiiiiiiibb
+bbiiiiiiiiibb
+'''
+[ears.far]
+anchors = { base = [7, 7] }
+mask = '''
+........p
+.......bbb
+......bbbb
+.....bbiibb
+...bbiiiibb
+..bbiiiiiibb
+.bbiiiiiiibb
+bbiiiiiiiiibb
+'''
+
+# Lynx tips and fluffy insides (maine coon, norwegian forest).
+[[ears]]
+id = "tufted"
+[ears.near]
+anchors = { base = [5, 10] }
+mask = '''
+....:
+....p
+....bb
+...bbbb
+...bbibb
+..bbi"ibb
+..bbiiibb
+.bbiiiiibb
+.bbiiiiiibb
+bbiiiiiiiibb
+bbiiiiiiiiibb
+'''
+[ears.far]
+anchors = { base = [7, 9] }
+mask = '''
+........:
+........p
+.......bb
+......bbbb
+.....bbiibb
+....bbi"ibb
+...bbiiiibb
+..bbiiiiiibb
+.bbiiiiiiiibb
+bbiiiiiiiiibb
+'''
+
+# Folded forward and down (scottish fold).
+[[ears]]
+id = "folded"
+[ears.near]
+anchors = { base = [5, 4] }
+mask = '''
+...bbbbb
+.bbbbbbbb
+bbbbbbbb
+.bbbbbbbbb
+bbbbbbbbbb
+'''
+[ears.far]
+anchors = { base = [5, 4] }
+mask = '''
+.bbbbb
+bbbbbbbb.
+.bbbbbbbb
+bbbbbbbbb
+bbbbbbbbbb
+'''
+
+# Tall and wide (savannah, sphynx).
+[[ears]]
+id = "large"
+[ears.near]
+anchors = { base = [5, 10] }
+mask = '''
+....p
+....bb
+...bbbb
+...bbibb
+..bbiiibb
+..bbiiiibb
+..bbiiiiibb
+.bbiiiiiiibb
+.bbiiiiiiiibb
+bbiiiiiiiiiibb
+bbiiiiiiiiiiibb
+'''
+[ears.far]
+anchors = { base = [9, 9] }
+mask = '''
+..........p
+.........bb
+........bbbb
+.......bbibb
+......bbiiibb
+....bbiiiiibb
+...bbiiiiiiibb
+..bbiiiiiiiibb
+.bbiiiiiiiiiibb
+bbiiiiiiiiiiibb
+'''

@@ -3,4 +3,6 @@ name = "Ginger"
 description = "Marmalade-coloured and food-motivated."
 price = 140
 base = "shorthair"
+pattern = "tabby"
 subst = { F = "=", G = "-" }
+colors = { body = "#e8873a", chest = "#f6d2a8", outline = "#8a3e10", eyes = "#6fb34a" }

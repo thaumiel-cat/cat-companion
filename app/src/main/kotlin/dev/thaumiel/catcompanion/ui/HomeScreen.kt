@@ -61,7 +61,7 @@ internal fun Scene(store: GameStore, modifier: Modifier) {
     store.frame.longValue
     val game = store.game
     AsciiGrid(store.frame.longValue, modifier) { g ->
-        val v = View.home(game.reg, game.save, game.t, game.pose(), game.particles).copy(romp = game.anim.romp, toyRest = game.anim.toyRest)
+        val v = View.home(game.reg, game.save, game.t, game.pose(), game.particles).copy(romp = game.anim.romp, toyRest = game.anim.toyRest, poseStart = game.anim.poseStart)
         val drawn = drawView(g, g.area, v)
         game.anim.bubble?.let { speechBubble(g, drawn, it) }
     }

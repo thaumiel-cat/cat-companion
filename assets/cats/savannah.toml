@@ -4,4 +4,7 @@ description = "Tall, spotted, and faster than you."
 price = 3600
 tier = 4
 base = "shorthair"
-subst = { F = "*", G = ".", P = "#" }
+ears = "large"
+pattern = "spots"
+subst = { F = "*", G = "." }
+colors = { body = "#d8b46a", chest = "#f2e2b8", outline = "#3a2408", eyes = "#d0b030" }

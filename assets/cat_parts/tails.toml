@@ -1,0 +1,180 @@
+# Android-only: tails a breed can pick (`tail = "..."`), as region masks (see
+# bases/shorthair.toml). Swishing plays the frames back and forth; `sleep`
+# is the tail of the curled-up cat. `root` is where it joins the body, and
+# `front = true` draws it in front of the body (wrapped round the paws).
+
+# An ordinary tail, curled along the floor in front of the paws.
+[[tail]]
+id = "slim"
+[[tail.frame]]
+anchors = { root = [0, 5] }
+mask = '''
+.................ppp
+................pbbp
+...............bbb
+.............bbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbb
+'''
+[[tail.frame]]
+anchors = { root = [0, 7] }
+mask = '''
+.................pp
+................pbbp
+................bbb
+...............bbb
+..............bbb
+.............bbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbb
+'''
+[[tail.frame]]
+anchors = { root = [0, 8] }
+mask = '''
+............ppp
+...........pbbpp
+...........bb..pp
+............bb
+.............bb
+.............bbb
+.............bbbb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbb
+'''
+[[tail.frame]]
+anchors = { root = [0, 8] }
+mask = '''
+.........ppp
+........pp.bbb
+............bbb
+............bbb
+...........bbbb
+..........bbbbb
+.........bbbbb
+bbbbbbbbbbbbb
+bbbbbbbbbbbb
+'''
+[tail.sleep]
+front = true
+anchors = { root = [21, 2] }
+mask = '''
+..pp
+.pbbbbbbbbbbbbbbbbbbb
+..bbbbbbbbbbbbbbbbbbbb
+'''
+
+# A big plume held up behind (maine coon, norwegian forest, persian, ragdoll).
+[[tail]]
+id = "plume"
+[[tail.frame]]
+anchors = { root = [0, 15] }
+mask = '''
+.......ppppp
+.....pppbbbbpp
+....ppbbbbbbbbp
+...bbbbbb..bbbbb
+..bbbbbb.....bbb
+..bbbbbb
+.bbbbbbb
+.bbbbbbb
+bbbbbbbb
+bbbbbbbb
+bbbbbbbbb
+bbbbbbbbb
+.bbbbbbbbb
+..bbbbbbbbb
+...bbbbbbbb
+....bbbbbb
+'''
+[[tail.frame]]
+anchors = { root = [0, 15] }
+mask = '''
+.........ppppp
+......ppppbbbbpp
+.....ppbbbbbbbbbp
+....bbbbbbb..bbbb
+...bbbbbbb.....bb
+..bbbbbbb
+..bbbbbbb
+.bbbbbbbb
+.bbbbbbbb
+bbbbbbbbb
+bbbbbbbbb
+bbbbbbbbb
+.bbbbbbbbb
+..bbbbbbbbb
+...bbbbbbbb
+....bbbbbb
+'''
+[[tail.frame]]
+anchors = { root = [0, 15] }
+mask = '''
+...........pppp
+........ppppbbbpp
+.......ppbbbbbbbbp
+.....bbbbbbbb..bbbb
+....bbbbbbbb.....bb
+...bbbbbbbb
+..bbbbbbbb
+..bbbbbbbb
+.bbbbbbbbb
+.bbbbbbbbb
+bbbbbbbbbb
+bbbbbbbbb
+.bbbbbbbbb
+..bbbbbbbbb
+...bbbbbbbb
+....bbbbbb
+'''
+[tail.sleep]
+front = true
+anchors = { root = [24, 3] }
+mask = '''
+..ppppp
+.ppbbbbbbbbbbbbbbbbbbb
+.bbbbbbbbbbbbbbbbbbbbbbb
+..bbbbbbbbbbbbbbbbbbbbbbb
+'''
+
+# Thin and bare (sphynx).
+[[tail]]
+id = "whip"
+[[tail.frame]]
+anchors = { root = [0, 4] }
+mask = '''
+..................p
+.................pb
+................bb
+bbbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbbb
+'''
+[[tail.frame]]
+anchors = { root = [0, 6] }
+mask = '''
+.................p
+................pb
+................b
+...............bb
+..............bb
+bbbbbbbbbbbbbbbb
+bbbbbbbbbbbbbb
+'''
+[[tail.frame]]
+anchors = { root = [0, 7] }
+mask = '''
+............pp
+...........pb.p
+...........b
+............b
+.............b
+.............bb
+bbbbbbbbbbbbbbb
+bbbbbbbbbbbbb
+'''
+[tail.sleep]
+front = true
+anchors = { root = [22, 1] }
+mask = '''
+.p
+pbbbbbbbbbbbbbbbbbbbbb
+'''

@@ -2,7 +2,6 @@ package dev.thaumiel.catcompanion.core.render
 
 import dev.thaumiel.catcompanion.core.content.Art
 import dev.thaumiel.catcompanion.core.content.CatLook
-import dev.thaumiel.catcompanion.core.content.Pose
 import dev.thaumiel.catcompanion.core.content.Rgb
 import dev.thaumiel.catcompanion.core.content.Size
 import dev.thaumiel.catcompanion.core.content.TRANSPARENT
@@ -60,6 +59,9 @@ data class Rect(val x: Int, val y: Int, val width: Int, val height: Int) {
 class Grid(val width: Int, val height: Int) {
     val chars = CharArray(width * height) { ' ' }
     val styles = Array(width * height) { Style.BASE }
+
+    /** The cat, drawn in finer text over the cells (Android). */
+    var fine: FineLayer? = null
 
     val area get() = Rect(0, 0, width, height)
 
@@ -131,7 +133,7 @@ class Grid(val width: Int, val height: Int) {
 
 /** The largest cat tier that fits, or the preferred one if it does. */
 fun chooseSize(look: CatLook, availW: Int, availH: Int, pref: Size?): Size {
-    fun fits(s: Size) = look.tiers[s]?.let { t -> val a = t.pose(Pose.Sit); a.height + 3 <= availH && a.width + 4 <= availW } == true
+    fun fits(s: Size) = footprint(look, s).let { (w, h) -> h + 3 <= availH && w + 4 <= availW }
     if (pref != null && fits(pref)) return pref
     return listOf(Size.Large, Size.Medium, Size.Small).firstOrNull(::fits) ?: Size.Small
 }

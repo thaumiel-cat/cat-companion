@@ -1,135 +1,178 @@
-# Long-haired body with a ruff and tufted ears. Same anchors as shorthair.
+# Android-only: a cat base is hand-drawn region masks, not ASCII art. Each
+# letter is one cell of the cat's fine text (half a room cell each way), and
+# says what is there; the game picks the characters and colours (see
+# core/.../render/cat/Parts.kt for the letters). Drawn at the large size.
+# Ears and tails are in cat_parts/; a breed picks them.
 id = "fluffy"
+fluffy = true
 
-[tiers.small]
-anchors = { hat = [3, 0], face = [3, 1], neck = [3, 3], back = [3, 3] }
-sit = '''
- /\_/\
-{ E E }
-{=\N/=}
- {FCG}
-(P)_(P)}
-'''
-tail = '''
- /\_/\
-{ E E }
-{=\N/=} }
- {FCG}{
-(P)_(P)}
-'''
-play = '''
- /\_/\  _
-{ E E }/P)
-{=\N/=}/
- {FCG}
-(P)___)}
-'''
-sleep = '''
- /\_/\
-{ - - }___
-(P)(P)FGF_}}
-'''
-
-[tiers.medium]
-anchors = { hat = [7, 0], face = [7, 2], neck = [7, 5], back = [7, 6] }
-sit = '''
-   /\_____/\
-  /P\\ F //P\
- {  E     E  }
-{=\    N    /=}
-  {~~~~~~~~~}
-  {/F CCC G\}
- {{ G CCC F }}
- {{  CCCCC  }}
-  (P)_____(P)}}}
-'''
-tail = '''
-   /\_____/\
-  /P\\ F //P\
- {  E     E  }
-{=\    N    /=}
-  {~~~~~~~~~}
-  {/F CCC G\}   {
- {{ G CCC F }}  }}
- {{  CCCCC  }} }}
-  (P)_____(P)}}
-'''
-play = '''
-   /\_____/\
-  /P\\ F //P\  (P)
- {  E     E  } }}
-{=\    N    /=}}
-  {~~~~~~~~~}}}
-  {/F CCC G\}}
- {{ G CCC F }}
- {{  CCCCC  }}
-  (P)_______}}}
-'''
-sleep = '''
-   /\_____/\
-  /P\\ F //P\____________
- {  -     -  }}  F   G    }
-{=\    N    /=}  G   F     }
-  (P)___(P)_______________}}}
+# Sitting, in 3/4 view: chest to the left, haunch to the right.
+[sit]
+anchors = { head = [12, 1], tail = [26, 21], paw = [7, 7], neck = [12, 2], back = [20, 5] }
+mask = '''
+.......bcccccccccb
+.....bcccccccccccccb
+....bccccccccccccccbb
+...bccccccccccccccbbbb
+...bccccccccccccccbbbbb
+...bbcc"ccccc"cccbbbbbbb
+...bbccccccccccccbbbbbbbbb
+...bbbcccc"cccccbbbbbbbbbbbb
+....bbbccccccccbbbbbbbbbbbbbb
+....bbbbccc"ccbbbbb(bbbbbbbbbb
+.....bbbbccccbbbbbb(bbbbbbbbbbb
+.....bbbbbccbbbbbbb(bbbbbbbbbbbb
+.....bbbbbbbbbbbbbbb(bbbbbbbbbbbb
+.....bbbbb|bbbbbbbbb(bbbbbbbbbbbb
+.....bbbbb|bbbbbbbbbb\bbbbbbbbbbb
+.....bbbbb|bbbbbbbbbbb\bbbbbbbbbb
+.....bbbbb|bbbbbbbbbbbb\bbbbbbbbb
+.....bbbbb|bbbbbbbbbbbbb\bbbbbbbb
+.....bbbbb|bbbbbbbbbbbbbb\bbbbbb
+.....bbbbb|bbbbbbbbbbbbbb\bbbbb
+....ffffff|ffffffbbffffffffbbb
+...ff'ff'ff'ff'ffbff'f'f'fbb
 '''
 
-[tiers.large]
-anchors = { hat = [11, 1], face = [11, 5], neck = [11, 9], back = [11, 10] }
-sit = '''
-   /\             /\
-  /PP\___________/PP\
- /PP  \\       //  PP\
-{        F F F        }
-{                     }
-{     E         E     }
-{=         N         =}
- {\                 /}
-  {~~~~~~~~~~~~~~~~~}
-   {/F  G CCC G  F\}
- {{ F  G CCCCC G  F }}
- {{      CCCCC      }}
- {{  |   CCCCC   |  }}
-  (PP)___________(PP)}}}}
+# Curled up asleep, head on its paws, facing left.
+[sleep]
+anchors = { tail = [41, 11], ear_far = [13, 2], ear_near = [5, 2], hat = [9, 1], face = [9, 5], neck = [14, 7], back = [28, 2] }
+mask = '''
+.........bbbbbbbb
+.....bbbbbbbbbbbbbbbbbbbbbbbbbb
+...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+..bbbbbbbbbbbbbbbbbbbbbb(bbbbbbbbbbbbbbb
+.bb---bbbb---bbbbbbbbbbb(bbbbbbbbbbbbbbbbb
+wbbbbbccnnccbbbbbbbbbbbbb(bbbbbbbbbbbbbbbbb
+wbbbbcc\_/\_/bbbbbbbbbbbb(bbbbbbbbbbbbbbbbbb
+.bbbbbccccccbbbbbbbbbbbbbb(bbbbbbbbbbbbbbbbb
+..bfffffffffffffbbbbbbbbbb(bbbbbbbbbbbbbbbbb
+...ff'ff'ff'ff'fbbbbbbbbbbb(bbbbbbbbbbbbbbb
+...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+...bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
 '''
-tail = '''
-   /\             /\
-  /PP\___________/PP\
- /PP  \\       //  PP\
-{        F F F        }
-{                     }
-{     E         E     }
-{=         N         =}
- {\                 /}
-  {~~~~~~~~~~~~~~~~~}
-   {/F  G CCC G  F\}     }
- {{ F  G CCCCC G  F }}  {
- {{      CCCCC      }}   }
- {{  |   CCCCC   |  }}  {
-  (PP)___________(PP)_}}
+
+# Heads face the camera. Whiskers (w) only show on empty space.
+[head.neutral]
+anchors = { neck = [14, 11], ear_far = [21, 3], ear_near = [8, 3], hat = [14, 0], face = [14, 5] }
+mask = '''
+...........bbbbbbbb
+........bbbbbbbbbbbbbb
+......bbbbbbbbbbbbbbbbbb
+.....bbbbbbbbuuuubbbbbbbb
+....bbbbeebuuuuuuuubeebbbb
+...bbbbekkeuuuuuuuuekkebbbb
+wwbbbbbueeuuuuuuuuuueeubbbbbwwww
+.bbbbbbbuuuuccnnccuuuubbbbbbb
+wwbbbbbbbuuc\_/\_/cuubbbbbbbwwww
+....bbbbbbuuccccccuubbbbbb
+.......bbbbbbccccbbbbbb
+..........bbbbbbbbbb
 '''
-play = '''
-   /\             /\
-  /PP\___________/PP\
- /PP  \\       //  PP\
-{        F F F        }   __
-{                     }  (PP)
-{     E         E     }  } }
-{=         N         =}  { {
- {\                 /}  } }
-  {~~~~~~~~~~~~~~~~~}  { {
-   {/F  G CCC G  F\}__} }
- {{ F  G CCCCC G  F }}__}
- {{      CCCCC      }}
- {{  |   CCCCC      }}
-  (PP)___________(__)}}}}
+
+[head.yawn]
+anchors = { neck = [14, 11], ear_far = [21, 3], ear_near = [8, 3], hat = [14, 0], face = [14, 5] }
+mask = '''
+...........bbbbbbbb
+........bbbbbbbbbbbbbb
+......bbbbbbbbbbbbbbbbbb
+.....bbbbbbbbuuuubbbbbbbb
+....bbbbbbbuuuuuuuubbbbbbb
+...bbbb\__/uuuuuuuu\__/bbbb
+wwbbbbbuuuuuuuuuuuuuuuubbbbbwwww
+.bbbbbbbuuuuccnnccuuuubbbbbbb
+wwbbbbbbbuuc/mmmm\cuubbbbbbbwwww
+....bbbbbbuu|mttm|uubbbbbb
+.......bbbbbb\tt/bbbbbb
+..........bbbbbbbbbb
 '''
-sleep = '''
-   /\             /\
-  /PP\___________/PP\
- /PP  \\       //  PP\______________________
-{        F F F        }    F    G    F      }
-{                     }                      }
-{     -         -     }   G    F    G         }
-{=         N         =}                        }
- {___(PP)_____(PP)___}________________________}}}}
+
+[head.groom]
+anchors = { neck = [14, 11], ear_far = [21, 3], ear_near = [8, 3], hat = [14, 0], face = [14, 5] }
+mask = '''
+...........bbbbbbbb
+........bbbbbbbbbbbbbb
+......bbbbbbbbbbbbbbbbbb
+.....bbbbbbbbuuuubbbbbbbb
+....bbbbbbbuuuuuuuubbbbbbb
+...bbbb,--,uuuuuuuu,--,bbbb
+wwbbbbbuuuuuuuuuuuuuuuubbbbbwwww
+.bbbbbbbuuuuccnnccuuuubbbbbbb
+wwbbbbbbbuuc\_/\_/cuubbbbbbbwwww
+....bbbbbbuuccttccuubbbbbb
+.......bbbbbbctccbbbbbb
+..........bbbbbbbbbb
+'''
+
+# A front paw raised to swat (play) or to lick (groom), from the shoulder.
+[[paw.play]]
+anchors = { root = [4, 11] }
+mask = '''
+..ffff
+.f'f'ff
+.ffffff
+..bbbbb
+..bbbbb
+.bbbbb
+.bbbbb
+bbbbb
+bbbbb
+bbbbb
+bbbbbb
+.bbbbb
+'''
+
+[[paw.play]]
+anchors = { root = [6, 11] }
+mask = '''
+ffff
+f'f'ff
+ffffff
+.bbbbb
+..bbbbb
+..bbbbb
+...bbbbb
+...bbbbb
+....bbbbb
+....bbbbb
+....bbbbbb
+.....bbbbb
+'''
+
+[[paw.groom]]
+anchors = { root = [3, 13] }
+mask = '''
+.......ffff
+.....ffffff
+....fff'ff
+...bbbbbb
+...bbbbb
+..bbbbb
+..bbbbb
+..bbbbb
+.bbbbb
+.bbbbb
+.bbbbb
+bbbbbb
+bbbbbb
+.bbbbb
+'''
+
+[[paw.groom]]
+anchors = { root = [3, 13] }
+mask = '''
+......ffff
+.....ffffff
+....fff'ff
+....bbbbbb
+...bbbbb
+...bbbbb
+..bbbbb
+..bbbbb
+.bbbbb
+.bbbbb
+.bbbbb
+bbbbbb
+bbbbbb
+.bbbbb
 '''

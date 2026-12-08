@@ -37,7 +37,7 @@ import dev.thaumiel.catcompanion.core.game.Screen
 import dev.thaumiel.catcompanion.core.render.Theme
 import kotlinx.coroutines.delay
 
-/** Ticks while visible: ~30 fps while the cat plays, 10 otherwise (the desktop's TICK and ROMP_TICK). */
+/** Ticks while visible: ~30 fps while the cat plays, 12 while it animates in place, 10 otherwise (the desktop's TICK and ROMP_TICK). */
 @Composable
 private fun Ticker(store: GameStore) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -45,7 +45,7 @@ private fun Ticker(store: GameStore) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 store.animate()
-                delay(if (store.game.anim.romping) 33 else 100)
+                delay(if (store.game.anim.romping) 33 else if (store.game.anim.busy()) 80 else 100)
             }
         }
     }

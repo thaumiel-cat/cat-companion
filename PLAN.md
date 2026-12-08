@@ -26,6 +26,18 @@ Gradle task copies it into the APK's assets. Nothing is hard-coded in Kotlin.
 `assets/.upstream-commit` records which desktop commit it came from;
 `scripts/sync-assets.sh` refreshes it.
 
+Since 2026-12-08 `bases/`, `cats/` and `accessories/` diverge from the
+desktop, and `cat_parts/` is Android-only: the owner wanted coloured breeds,
+more detail and more idle animation (tail swish, yawning, grooming). A
+first attempt drew cats as a posable 3D rig in pixels; the owner found it
+looked strange and chose high-resolution ASCII instead, in a stylised,
+furry-art 3/4 view. Cats are now hand-drawn region masks (body, heads,
+ears, tails, paws) stacked per pose and turned into characters, drawn as a
+second text layer at half the font size over the room (2x2 fine cells per
+room cell). Breeds pick ears and a tail; only breeds with big tails get the
+plume. The sync script keeps those folders and prints upstream changes to
+merge by hand.
+
 ### Time
 
 The timer is the Rust state machine, fed `SystemClock.elapsedRealtimeNanos()`

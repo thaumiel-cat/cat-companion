@@ -4,9 +4,12 @@ description = "Hoards yarn instead of gold. Legendary."
 price = 20
 currency = "stars"
 base = "shorthair"
-subst = { F = "^", G = "^", C = "=", P = "^", E = "@" }
+pattern = "scales"
+subst = { F = "^", G = "^", C = "=", E = "@" }
+colors = { body = "#4a9a4a", chest = "#d8c860", points = "#2a6a2a", inner_ear = "#c04040", outline = "#163e16", eyes = "#ffcc20" }
 extras = ["horns", "dragon_wings"]
 [variant]
 name = "Elder Dragon"
+colors = { body = "#a83a2a", chest = "#e8b040", points = "#6a1a10", outline = "#2a0804" }
 subst = { F = "#", E = "*" }
 extras = ["horns", "dragon_wings", "crown"]
