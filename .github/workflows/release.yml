@@ -1,0 +1,67 @@
+name: Release
+
+# Push a tag like v0.2.0 to build a signed APK and attach it to a GitHub
+# release. The APK is always named cat-companion-<tag>.apk so Obtainium can
+# track it.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Check the signing secrets
+        env:
+          CC_KEYSTORE_BASE64: ${{ secrets.CC_KEYSTORE_BASE64 }}
+          CC_KEYSTORE_PASSWORD: ${{ secrets.CC_KEYSTORE_PASSWORD }}
+          CC_KEY_ALIAS: ${{ secrets.CC_KEY_ALIAS }}
+          CC_KEY_PASSWORD: ${{ secrets.CC_KEY_PASSWORD }}
+        run: |
+          for v in CC_KEYSTORE_BASE64 CC_KEYSTORE_PASSWORD CC_KEY_ALIAS CC_KEY_PASSWORD; do
+            if [ -z "${!v}" ]; then echo "::error::Missing secret $v. Releases are only ever signed with the release key."; exit 1; fi
+          done
+
+      - name: Test
+        run: ./gradlew testDebugUnitTest lint
+
+      - name: Build the signed APK
+        env:
+          CC_KEYSTORE_BASE64: ${{ secrets.CC_KEYSTORE_BASE64 }}
+          CC_KEYSTORE_PASSWORD: ${{ secrets.CC_KEYSTORE_PASSWORD }}
+          CC_KEY_ALIAS: ${{ secrets.CC_KEY_ALIAS }}
+          CC_KEY_PASSWORD: ${{ secrets.CC_KEY_PASSWORD }}
+        run: |
+          export CC_KEYSTORE_FILE="$RUNNER_TEMP/release.jks"
+          echo "$CC_KEYSTORE_BASE64" | base64 -d > "$CC_KEYSTORE_FILE"
+          ./gradlew assembleRelease -PversionName="${GITHUB_REF_NAME#v}"
+          rm -f "$CC_KEYSTORE_FILE"
+
+      - name: Verify the signature
+        run: |
+          APK=app/build/outputs/apk/release/app-release.apk
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$BT/apksigner" verify --print-certs "$APK"
+          mkdir -p dist
+          cp "$APK" "dist/cat-companion-${GITHUB_REF_NAME}.apk"
+
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.apk --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/*.apk --title "$GITHUB_REF_NAME" --generate-notes
+          fi

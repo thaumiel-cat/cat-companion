@@ -11,34 +11,13 @@ Two Gradle modules:
 
 | Module | Kind | What it holds | Rust counterpart |
 | --- | --- | --- | --- |
-| `core/` | plain Kotlin (JVM) library, no Android | timer, economy, save format, content loading, RNG | `src/timer.rs`, `src/economy/`, `src/persist.rs`, `src/content/`, `src/rng.rs` |
-| `app/` | Android app | Compose UI, the game loop, leave detection, notifications, export/import | `src/app.rs`, `src/ui/`, `src/render/`, `src/notify.rs`, `src/theme/` |
+| `core/` | plain Kotlin (JVM) library, no Android | timer, economy, save format, content loading, RNG, game state, scene renderer | `src/timer.rs`, `src/economy/`, `src/persist.rs`, `src/content/`, `src/rng.rs`, `src/app.rs`, `src/render/` |
+| `app/` | Android app | Compose UI, lifecycle, alarms, notifications, export/import | `src/main.rs`, `src/ui/`, `src/notify.rs`, `src/theme/` |
 
 `core` has no Android dependency, so its tests run on the plain JVM in seconds
-and are a line-by-line port of the Rust unit tests.
-
-```
-core/src/main/kotlin/dev/thaumiel/catcompanion/core/
-  Rng.kt                  src/rng.rs
-  timer/Timer.kt          src/timer.rs        (times are elapsedRealtime nanos)
-  persist/Save.kt         src/persist.rs      (data model + sanitize)
-  persist/SaveJson.kt     serde's job: read/write save.json, keep unknown fields
-  economy/Economy.kt      src/economy/mod.rs
-  economy/Progression.kt  src/economy/progression.rs
-  economy/Prestige.kt     src/economy/prestige.rs
-  economy/Achievements.kt src/economy/achievements.rs
-  economy/Camos.kt        src/economy/camos.rs
-  content/*.kt            src/content/*.rs    (TOML -> Registry)
-
-app/src/main/java/dev/thaumiel/catcompanion/
-  MainActivity.kt         entry point, bottom navigation
-  GameViewModel.kt        src/app.rs: owns Registry, Save, Timer, chain; ticks
-  FocusMonitor.kt         leave detection (ProcessLifecycleOwner + PowerManager)
-  Notifications.kt        src/notify.rs + the grace-period notification
-  TimerStore.kt           timer state that survives process death
-  SaveStore.kt            save.json in app storage, atomic write, export/import
-  ui/                     one file per screen, plus the ASCII grid renderer
-```
+and are a line-by-line port of the Rust unit tests. The game rules, including
+leave detection and the scene renderer, are in `core`; `app` only connects them to
+Android. [README.md](README.md) maps every file to its Rust module.
 
 ### Content
 
@@ -62,8 +41,8 @@ app is away, only to know how long it was gone. While the app is in the
 background a notification shows a live countdown (the system draws it), and an
 `AlarmManager` alarm posts "focus complete / break over" when the phase ends:
 exact if the user allows exact alarms (Settings links to the permission),
-otherwise as close as Doze allows. The session itself is paid out when the app
-next opens, timed at the moment it ended, as the Rust timer does.
+otherwise as close as Doze allows. The alarm also pays the session out, timed
+at the moment it ended, as the Rust timer does after a suspend.
 
 ### Leave detection
 
@@ -144,3 +123,34 @@ Export/import uses the system file picker (`CreateDocument` /
 - **app_version** in the save is the Android `versionName`.
 - **Accessibility**: the whole ASCII scene has a text description for screen
   readers; buttons are real buttons.
+- **The next phase starts when the previous one really ended**, not when the
+  app noticed. A break that ended an hour ago while the phone slept is over;
+  the timer catches up through every event in between (at most 16 per tick).
+- **The alarm pays out.** When a focus session ends while the app is closed,
+  the alarm receiver applies the result and posts the notification. Coins and
+  XP are there before the app opens, and the result popup waits for it.
+- **Unseen result popups are saved** in `timer.json`, so a "Focus complete"
+  popup isn't lost if Android kills the app before you see it.
+- **A second wake-up runs inside the app process** at the grace deadline and
+  phase end, besides the alarm. Without exact-alarm permission Android delayed
+  the alarm by about 8 s on the emulator, so the abandon came late. When the
+  process is gone, the alarm is still the backup, and the deadline is applied
+  at its real time either way.
+- **Exact alarms are optional.** Android 14+ doesn't grant them by default.
+  Settings has an "Allow exact alarms" button; without it, notifications can
+  arrive a little late but no result changes.
+- **Unlocking straight into another app counts as leaving.** If the phone was
+  locked during focus (allowed) and is then unlocked while another app is in
+  front (`ACTION_USER_PRESENT`), the grace period starts then.
+- **Coming back within 2 s gets no reaction**, so a notification shade pull or
+  a mis-tap doesn't make the cat comment every time.
+- **Grace period choices**: 3, 5, 10, 15, 20, 30, 45, 60, 90 or 120 s, default
+  10, stored as an Android-only setting.
+- **The `bell` setting is labelled "Vibrate when done"** on Android.
+- **Touch controls replace keys.** Tapping the clock while idle opens a
+  custom-length dialog (the TUI's number input), and tapping the cat pets it. In the shop, the first tap selects (previews) and the second
+  activates, like moving the cursor and pressing Enter.
+- **Prestige** is reached from the ★ in the header, not a bottom tab, because five
+  tabs is the most that fit.
+- **Import is refused during a session** and the old save is kept as
+  `save.json.before-import`.
