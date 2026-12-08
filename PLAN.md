@@ -91,12 +91,13 @@ Export/import uses the system file picker (`CreateDocument` /
 ## Decisions
 
 - **Separate repository.** The prompt asked for an `android/` folder in the
-  desktop repo. The owner chose a new private repo,
-  `thaumiel-cat/cat-companion-android`, instead (the desktop repo became
-  `cat-companion-tui`). So the Gradle project is at the repo root, and
-  `assets/` is a synced copy rather than the same folder: a git submodule of a
-  private repo would need an extra CI token. `assets/.upstream-commit` and
-  `scripts/sync-assets.sh` keep the copy honest.
+  desktop repo. The owner chose a new private repo instead, first named
+  `cat-companion-android` and renamed to `thaumiel-cat/cat-companion` on
+  2026-12-08 to make it the main one (the desktop repo is `cat-companion-tui`).
+  So the Gradle project is at the repo root, and `assets/` is a synced copy
+  rather than the same folder: a git submodule of a private repo would need an
+  extra CI token. `assets/.upstream-commit` and `scripts/sync-assets.sh` keep
+  the copy honest.
 - **Work happens on the `android` branch**; nothing is pushed to `main`.
 - **Package name `dev.thaumiel.catcompanion`**, confirmed by the owner on
   2026-12-08. It can never change once released; debug builds use
