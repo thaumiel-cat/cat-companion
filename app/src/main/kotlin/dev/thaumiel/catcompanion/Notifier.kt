@@ -60,6 +60,8 @@ object Notifier {
             .setContentTitle("Your cat noticed you left!")
             .setContentText("Come back within $graceSecs seconds or the session is abandoned.")
             .setCategory(Notification.CATEGORY_REMINDER)
+            // Re-posted whenever the timer state syncs: only the first post may buzz.
+            .setOnlyAlertOnce(true)
             .setWhen(deadlineWallMs)
             .setShowWhen(true)
             .setUsesChronometer(true)
