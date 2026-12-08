@@ -6,7 +6,9 @@ import android.app.NotificationManager
 import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
+import android.media.AudioAttributes
 import android.os.Build
+import android.os.VibrationAttributes
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
@@ -110,9 +112,19 @@ object Notifier {
         nm(ctx).notify(nextId++, n)
     }
 
-    /** The desktop's bell. */
+    /**
+     * The desktop's bell. Marked as an alarm: Android silently drops other
+     * vibrations from background apps, and a session usually ends with the
+     * screen off, woken by [Alarms]. Unmarked, the buzz was lost then.
+     */
     private fun vibrate(ctx: Context) {
         val v = if (Build.VERSION.SDK_INT >= 31) ctx.getSystemService(VibratorManager::class.java).defaultVibrator else @Suppress("DEPRECATION") ctx.getSystemService(Vibrator::class.java)
-        v?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 180, 120, 180), -1))
+        val effect = VibrationEffect.createWaveform(longArrayOf(0, 180, 120, 180), -1)
+        if (Build.VERSION.SDK_INT >= 33) {
+            v?.vibrate(effect, VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM))
+        } else {
+            @Suppress("DEPRECATION")
+            v?.vibrate(effect, AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build())
+        }
     }
 }
