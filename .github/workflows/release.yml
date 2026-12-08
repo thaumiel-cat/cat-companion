@@ -15,11 +15,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: ./.github/actions/android-env
 
       - name: Check the signing secrets
         env:
@@ -47,11 +43,11 @@ jobs:
           ./gradlew assembleRelease -PversionName="${GITHUB_REF_NAME#v}"
           rm -f "$CC_KEYSTORE_FILE"
 
-      - name: Verify the signature
+      - name: Check Android 17 target and signature
         run: |
           APK=app/build/outputs/apk/release/app-release.apk
-          BT=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
-          "$BT/apksigner" verify --print-certs "$APK"
+          scripts/check-apk.sh "$APK"
+          "$APKSIGNER" verify --print-certs "$APK"
           mkdir -p dist
           cp "$APK" "dist/cat-companion-${GITHUB_REF_NAME}.apk"
 

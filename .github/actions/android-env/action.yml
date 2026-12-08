@@ -1,0 +1,21 @@
+name: Android Studio build environment
+description: >
+  The same toolchain Android Studio 2026.2 uses: its bundled JetBrains
+  Runtime 25 to run Gradle, and the Android 17 (API 37.1) SDK platform the
+  app compiles against.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@v4
+      with:
+        distribution: jetbrains   # JBR, the JDK bundled with Android Studio
+        java-version: 25
+    - name: Install the Android 17 SDK
+      shell: bash
+      run: |
+        SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+        yes | "$SDKM" --licenses > /dev/null || true
+        "$SDKM" --install "platforms;android-37.1" "build-tools;36.0.0" "platform-tools" > /dev/null
+        echo "AAPT2=$ANDROID_HOME/build-tools/36.0.0/aapt2" >> "$GITHUB_ENV"
+        echo "APKSIGNER=$ANDROID_HOME/build-tools/36.0.0/apksigner" >> "$GITHUB_ENV"
+    - uses: gradle/actions/setup-gradle@v4

@@ -2,8 +2,17 @@ plugins {
     alias(libs.plugins.kotlin.jvm)
 }
 
+// Java 17 bytecode, built by whatever JDK runs Gradle: Android Studio's bundled
+// JetBrains Runtime, or the same JBR in CI. Matches the app module.
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
 kotlin {
-    jvmToolchain(17)
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+    }
 }
 
 dependencies {

@@ -12,8 +12,18 @@ time, the cat reacts. If you don't, the session is abandoned.
 
 ## Building
 
-You need JDK 17 and the Android SDK. Set `sdk.dir` in `local.properties`
-or set `ANDROID_HOME`.
+The easiest way is Android Studio (2026.2 or newer): open the repo folder and
+run the `app` configuration. The app targets and compiles against **Android 17
+(API 37)**, and Studio installs that SDK platform if it is missing.
+
+CI builds the same way Studio does. It runs Gradle on JetBrains Runtime 25,
+the JDK bundled with Studio, and installs the API 37.1 platform and build-tools
+36. It then fails the build unless the APK reports `targetSdkVersion 37`
+(`scripts/check-apk.sh`). The setup is in `.github/actions/android-env`. Each
+CI run uploads the debug APK as an artifact.
+
+From a terminal, point `JAVA_HOME` at Studio's `jbr` folder (any JDK 17+
+works), and set `sdk.dir` in `local.properties` or set `ANDROID_HOME`:
 
 ```sh
 ./gradlew assembleDebug          # app/build/outputs/apk/debug/app-debug.apk
