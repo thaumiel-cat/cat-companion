@@ -13,14 +13,31 @@ import dev.thaumiel.catcompanion.core.persist.PlayerProgress
 const val CAT_MAX_LEVEL = 50
 const val PLAYER_MAX_LEVEL = 55
 
+/*
+ * Cat unlocks are spaced by focus time, not by level: level-ups come fast at
+ * first and slow down, so evenly spaced levels would bunch the unlocks at the
+ * start. At the base 12 XP a minute, roughly:
+ *
+ *   tail flicks  Lv 8   ~23 min (the end of a first 25-minute session)
+ *   neck slot    Lv 16  ~54 min
+ *   face slot    Lv 25  ~95 min
+ *   back slot    Lv 34  ~143 min
+ *   variant look Lv 42  ~192 min
+ *   max level    Lv 50  ~245 min
+ */
+
 /** Tail-flick idle animation. */
-const val TAIL_LEVEL = 3
+const val TAIL_LEVEL = 8
 
 /** Alternate "character" look. */
-const val VARIANT_LEVEL = 10
+const val VARIANT_LEVEL = 42
 
-/** Cat XP needed to go from [level] to level + 1 (about 25 focus hours to max). */
-fun xpToNext(level: Int): Long = 68 + 12L * maxOf(level, 1)
+/**
+ * Cat XP needed to go from [level] to level + 1: 36 XP (3 min) at level 1,
+ * rising to 84 XP (7 min) at 49. About 4 focus hours from level 1 to max.
+ * (The desktop version takes about 25 hours; the phone version is shorter on purpose.)
+ */
+fun xpToNext(level: Int): Long = 35 + 1L * maxOf(level, 1)
 
 /** Player XP needed to go from [level] to level + 1. */
 fun playerXpToNext(level: Int): Long = 200 + 20L * maxOf(level, 1)
@@ -58,9 +75,9 @@ fun addPlayerXp(p: PlayerProgress, xp: Long): List<Int> {
 
 fun slotLevel(slot: Slot, dresser: Boolean): Int = if (dresser) 1 else when (slot) {
     Slot.Hat -> 1
-    Slot.Neck -> 3
-    Slot.Face -> 5
-    Slot.Back -> 8
+    Slot.Neck -> 16
+    Slot.Face -> 25
+    Slot.Back -> 34
 }
 
 /** Human-readable unlocks for reaching [level]. */

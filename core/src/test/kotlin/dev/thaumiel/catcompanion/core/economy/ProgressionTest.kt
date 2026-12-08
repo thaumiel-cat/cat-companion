@@ -3,6 +3,7 @@ package dev.thaumiel.catcompanion.core.economy
 import dev.thaumiel.catcompanion.core.TestContent
 import dev.thaumiel.catcompanion.core.content.Currency
 import dev.thaumiel.catcompanion.core.content.PerkEffect
+import dev.thaumiel.catcompanion.core.content.Slot
 import dev.thaumiel.catcompanion.core.persist.CatProgress
 import dev.thaumiel.catcompanion.core.persist.CatStats
 import dev.thaumiel.catcompanion.core.persist.PlayerProgress
@@ -21,8 +22,25 @@ class ProgressionTest {
 
     @Test
     fun curveIsIncreasing() {
-        assertEquals(80, xpToNext(1))
+        assertEquals(36, xpToNext(1))
         assertTrue(xpToNext(10) > xpToNext(9))
+    }
+
+    @Test
+    fun maxLevelTakesAboutFourHours() {
+        val minutes = (1 until CAT_MAX_LEVEL).sumOf { xpToNext(it) } / XP_PER_MIN
+        assertTrue(minutes in 220.0..270.0, "$minutes min")
+    }
+
+    @Test
+    fun unlocksAreSpreadOverTheRun() {
+        fun minutesTo(level: Int) = (1 until level).sumOf { xpToNext(it) } / XP_PER_MIN
+        val unlocks = listOf(TAIL_LEVEL, slotLevel(Slot.Neck, false), slotLevel(Slot.Face, false), slotLevel(Slot.Back, false), VARIANT_LEVEL, CAT_MAX_LEVEL)
+        assertEquals(unlocks.sorted(), unlocks, "unlocks in order")
+        // The first lands within a 25-minute first session...
+        assertTrue(minutesTo(unlocks.first()) <= 25.0)
+        // ...and no stretch between two unlocks is more than an hour of focus.
+        for ((a, b) in unlocks.zipWithNext()) assertTrue(minutesTo(b) - minutesTo(a) <= 60.0, "Lv $a -> $b")
     }
 
     @Test
@@ -49,9 +67,10 @@ class ProgressionTest {
 
     @Test
     fun unlockNotesMentionSlotsAndVariant() {
-        assertTrue(unlockNotes(3, false).any { it.contains("Neck") })
-        assertTrue(unlockNotes(10, false).any { it.contains("variant") })
-        assertTrue(unlockNotes(5, true).isEmpty())
+        assertTrue(unlockNotes(TAIL_LEVEL, false).any { it.contains("tail") })
+        assertTrue(unlockNotes(slotLevel(Slot.Neck, false), false).any { it.contains("Neck") })
+        assertTrue(unlockNotes(VARIANT_LEVEL, false).any { it.contains("variant") })
+        assertTrue(unlockNotes(slotLevel(Slot.Face, false), true).isEmpty())
     }
 
     // ----- prestige.rs -----

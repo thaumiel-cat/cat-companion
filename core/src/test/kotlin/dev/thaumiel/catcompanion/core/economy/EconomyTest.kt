@@ -183,13 +183,13 @@ class EconomyTest {
     }
 
     @Test
-    fun neckSlotNeedsLevelThree() {
+    fun neckSlotNeedsItsLevel() {
         val s = Save.new(reg)
         s.coins = 10_000
         val neck = reg.accessories.first { !it.meta.hidden && it.slot == Slot.Neck && it.meta.tier == 1 }
         val msg = buy(s, reg, Kind.Accessory, neck.meta.id).getOrThrow()
         assertFalse(msg.contains("equipped"), "level 1 cat cannot wear neck items: $msg")
-        s.activeMut().level = 3
+        s.activeMut().level = slotLevel(Slot.Neck, false)
         toggleEquip(s, reg, Kind.Accessory, neck.meta.id).getOrThrow()
         assertTrue(isEquipped(s, Kind.Accessory, neck.meta.id))
     }

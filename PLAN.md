@@ -162,3 +162,10 @@ Export/import uses the system file picker (`CreateDocument` /
   tabs is the most that fit.
 - **Import is refused during a session** and the old save is kept as
   `save.json.before-import`.
+- **Cats level faster than on the desktop.** A cat reaches level 50 in about
+  4 focus hours instead of about 25 (`xpToNext` is `35 + level`). The cat's
+  unlocks are spread by focus time instead of sitting in levels 3–10: tail
+  flicks at 8 (end of the first 25-minute session), neck slot 16, face 25,
+  back 34, variant 42, each at most an hour of focus after the last. The save
+  format is unchanged; a desktop save just levels on the desktop curve there.
+  Player levels are not affected.
