@@ -57,7 +57,7 @@ fun HomeScreen(store: GameStore) {
 }
 
 @Composable
-private fun Scene(store: GameStore, modifier: Modifier) {
+internal fun Scene(store: GameStore, modifier: Modifier) {
     store.frame.longValue
     val game = store.game
     AsciiGrid(store.frame.longValue, modifier) { g ->

@@ -58,6 +58,12 @@ During a running focus session:
   chain ends). If the app process dies during the grace period, the deadline
   is in `timer.json`, and the abandon is applied on the next start.
 
+During a focus session the activity is `setShowWhenLocked(true)`, like a
+navigation app: waking the phone shows the cat and the timer instead of the
+lock screen. Going anywhere else from there still needs the PIN, and then
+counts as switching apps. Back is swallowed during focus, so the only way out
+from inside the app is Abandon.
+
 No usage-stats, accessibility or app-blocking permissions are used.
 
 ### Save

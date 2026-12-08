@@ -59,10 +59,19 @@ fun CatCompanionApp(store: GameStore) {
     val palette = Palette.from(Theme.resolve(game.save.theme, game.reg, dark, game.save.prestigeCount), dark)
     var screen by rememberSaveable { mutableStateOf(Screen.Home) }
     Ticker(store)
-    BackHandler(enabled = screen != Screen.Home) { screen = Screen.Home }
+    val focusing = game.timer.focusing
+    BackHandler(enabled = screen != Screen.Home && !focusing) { screen = Screen.Home }
+    // In a focus session Back would send the app to the background and start
+    // the leave countdown; the way out is the Abandon button.
+    BackHandler(enabled = focusing) { }
     CompositionLocalProvider(LocalPalette provides palette) {
         Box(Modifier.fillMaxSize().background(palette.bg)) {
-            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 6.dp)) {
+            if (focusing) {
+                Box(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 6.dp)) {
+                    FocusScreen(store)
+                    Toast(store, Modifier.align(Alignment.BottomCenter))
+                }
+            } else Column(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 6.dp)) {
                 Header(store, onPrestige = { screen = Screen.Prestige })
                 Box(Modifier.weight(1f).fillMaxWidth()) {
                     when (screen) {
