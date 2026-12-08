@@ -1,0 +1,23 @@
+id = "satchel"
+name = "Satchel"
+description = "Carries snacks for long sessions. Unlocks at cat level 8."
+price = 130
+tier = 2
+slot = "back"
+layer = "front"
+[art.small]
+text = "[]"
+anchor = [-3, 0]
+[art.medium]
+text = '''
+ \
+[=]
+'''
+anchor = [-5, 0]
+[art.large]
+text = '''
+  \
+ [==]
+ [__]
+'''
+anchor = [-9, 0]

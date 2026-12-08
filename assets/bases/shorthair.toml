@@ -1,0 +1,136 @@
+# Shorthair body. Placeholders: E eyes, N nose, F/G markings, C chest, P points.
+# Anchors are where accessories attach (x, y within the sitting pose).
+id = "shorthair"
+
+[tiers.small]
+anchors = { hat = [3, 0], face = [3, 1], neck = [3, 3], back = [3, 3] }
+sit = '''
+ /\_/\
+( E E )
+ =\N/=
+ /FCG\
+(P)_(P)~
+'''
+tail = '''
+ /\_/\
+( E E )
+ =\N/= )
+ /FCG\/
+(P)_(P)
+'''
+play = '''
+ /\_/\  _
+( E E )/P)
+ =\N/=/
+ /FCG\
+(P)___)~
+'''
+sleep = '''
+ /\_/\
+( - - )___
+(P)(P)FGF_)~
+'''
+
+[tiers.medium]
+anchors = { hat = [7, 0], face = [7, 2], neck = [7, 5], back = [7, 6] }
+sit = '''
+   /\_____/\
+  / P  F  P \
+ (  E     E  )
+ =\    N    /=
+   '._____.'
+   /F CCC G\
+  | G CCC F |
+  |  CCCCC  |
+  (P)_____(P)~~
+'''
+tail = '''
+   /\_____/\
+  / P  F  P \
+ (  E     E  )
+ =\    N    /=
+   '._____.'
+   /F CCC G\   (
+  | G CCC F |   )
+  |  CCCCC  |  /
+  (P)_____(P)_/
+'''
+play = '''
+   /\_____/\
+  / P  F  P \  (P)
+ (  E     E  ) //
+ =\    N    /=//
+   '._____.' //
+   /F CCC G\//
+  | G CCC F |/
+  |  CCCCC  |
+  (P)_______/~~
+'''
+sleep = '''
+   /\_____/\
+  / P  F  P \____________
+ (  -     -  )  F   G    \
+ =\    N    /=  G   F     )
+  (P)___(P)_______________/~~
+'''
+
+[tiers.large]
+anchors = { hat = [11, 1], face = [11, 5], neck = [11, 9], back = [11, 10] }
+sit = '''
+   /\             /\
+  /PP\___________/PP\
+ /PP               PP\
+|        F F F        |
+|                     |
+|     E         E     |
+==         N         ==
+ \                   /
+  '._______________.'
+   /F  G  CCC  G  F\
+  | F  G CCCCC G  F |
+  |      CCCCC      |
+  |  |   CCCCC   |  |
+  (PP)___________(PP)~~~~
+'''
+tail = '''
+   /\             /\
+  /PP\___________/PP\
+ /PP               PP\
+|        F F F        |
+|                     |
+|     E         E     |
+==         N         ==
+ \                   /
+  '._______________.'
+   /F  G  CCC  G  F\     )
+  | F  G CCCCC G  F |   (
+  |      CCCCC      |    )
+  |  |   CCCCC   |  |   /
+  (PP)___________(PP)__/
+'''
+play = '''
+   /\             /\
+  /PP\___________/PP\
+ /PP               PP\
+|        F F F        |   __
+|                     |  (PP)
+|     E         E     |  | |
+==         N         ==  | |
+ \                   /  / /
+  '._______________.'  / /
+   /F  G  CCC  G  F\__/ /
+  | F  G CCCCC G  F |__/
+  |      CCCCC      |
+  |  |   CCCCC      |
+  (PP)___________(__)~~~~
+'''
+sleep = '''
+   /\             /\
+  /PP\___________/PP\
+ /PP               PP\______________________
+|        F F F        |    F    G    F      \
+|                     |                      \
+|     -         -     |   G    F    G         \
+==         N         ==                        )
+ \___(PP)_____(PP)___/________________________/~~~~
+'''

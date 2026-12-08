@@ -1,0 +1,20 @@
+id = "scarf"
+name = "Knitted Scarf"
+description = "Cosy for winter focus sessions."
+price = 75
+slot = "neck"
+[art.small]
+text = "~~~"
+[art.medium]
+text = '''
+~~~~~~~
+    ||
+'''
+anchor = [3, 0]
+[art.large]
+text = '''
+~~~~~~~~~~~~~
+        |||
+        |||
+'''
+anchor = [6, 0]

@@ -1,0 +1,13 @@
+id = "feather_wand"
+name = "Feather Wand"
+description = "Feathers on a string, for leaping at."
+price = 60
+placement = "dangle"
+fps = 3.0
+frames = ['''
+\|/
+/|\
+''', '''
+\|/
+ |\
+''']

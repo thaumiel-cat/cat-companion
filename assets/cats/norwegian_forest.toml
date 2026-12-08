@@ -1,0 +1,7 @@
+id = "norwegian_forest"
+name = "Norwegian Forest Cat"
+description = "Built for snow, ready for adventure."
+price = 2600
+tier = 4
+base = "fluffy"
+subst = { F = "~", G = "=", P = "^" }

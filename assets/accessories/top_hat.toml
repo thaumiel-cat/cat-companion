@@ -1,0 +1,25 @@
+id = "top_hat"
+name = "Top Hat"
+description = "For formal naps."
+price = 70
+slot = "hat"
+[art.small]
+text = '''
+ _
+|_|
+'''
+[art.medium]
+text = '''
+  ___
+ |   |
+ |   |
+=|___|=
+'''
+[art.large]
+text = '''
+   _____
+  |     |
+  |     |
+  |=====|
+==|_____|==
+'''

@@ -1,0 +1,27 @@
+id = "bouncy_ball"
+name = "Bouncy Ball"
+description = "Boing."
+price = 90
+tier = 2
+fps = 5.0
+frames = ['''
+o
+`
+`
+-
+''', '''
+`
+o
+`
+-
+''', '''
+`
+`
+o
+-
+''', '''
+`
+o
+`
+-
+''']

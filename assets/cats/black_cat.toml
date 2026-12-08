@@ -1,0 +1,10 @@
+id = "black_cat"
+name = "Black Cat"
+description = "Lucky, whatever anyone says."
+price = 110
+base = "shorthair"
+subst = { F = "#", C = "#", P = "#", N = "v" }
+[variant]
+name = "Witch's Familiar"
+subst = { E = "*" }
+extras = ["wizard_hat"]

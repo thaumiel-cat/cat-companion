@@ -1,0 +1,22 @@
+id = "pirate_hat"
+name = "Pirate Hat"
+description = "Arr. Mostly naps though."
+price = 230
+tier = 2
+slot = "hat"
+[art.small]
+text = "_X_"
+[art.medium]
+text = '''
+ _____
+/  X  \
+\_____/
+'''
+[art.large]
+text = '''
+   _______
+  /       \
+ /   x x   \
+/     X     \
+\___________/
+'''

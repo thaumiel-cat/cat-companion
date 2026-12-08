@@ -1,0 +1,361 @@
+# Achievements: metric reaches threshold -> reward coins.
+
+[[achievement]]
+id = "first_session"
+name = "First Purr"
+description = "Finish your first focus session."
+metric = "sessions_completed"
+threshold = 1
+reward = 20
+
+[[achievement]]
+id = "sessions_10"
+name = "Getting Comfy"
+description = "Finish 10 focus sessions."
+metric = "sessions_completed"
+threshold = 10
+reward = 50
+
+[[achievement]]
+id = "sessions_50"
+name = "Creature of Habit"
+description = "Finish 50 focus sessions."
+metric = "sessions_completed"
+threshold = 50
+reward = 150
+
+[[achievement]]
+id = "sessions_200"
+name = "Focus Feline"
+description = "Finish 200 focus sessions."
+metric = "sessions_completed"
+threshold = 200
+reward = 400
+
+[[achievement]]
+id = "sessions_1000"
+name = "Thousand Purrs"
+description = "Finish 1,000 focus sessions."
+metric = "sessions_completed"
+threshold = 1000
+reward = 1500
+
+[[achievement]]
+id = "hours_1"
+name = "One Whole Hour"
+description = "Focus for 1 hour in total."
+metric = "focus_hours"
+threshold = 1
+reward = 25
+
+[[achievement]]
+id = "hours_10"
+name = "Deep Worker"
+description = "Focus for 10 hours in total."
+metric = "focus_hours"
+threshold = 10
+reward = 100
+
+[[achievement]]
+id = "hours_100"
+name = "Centurion"
+description = "Focus for 100 hours in total."
+metric = "focus_hours"
+threshold = 100
+reward = 600
+
+[[achievement]]
+id = "hours_500"
+name = "Zen Master"
+description = "Focus for 500 hours in total."
+metric = "focus_hours"
+threshold = 500
+reward = 2000
+
+[[achievement]]
+id = "streak_3"
+name = "Three in a Row"
+description = "Focus three days in a row."
+metric = "day_streak"
+threshold = 3
+reward = 40
+
+[[achievement]]
+id = "streak_7"
+name = "Week of Whiskers"
+description = "Focus seven days in a row."
+metric = "day_streak"
+threshold = 7
+reward = 120
+
+[[achievement]]
+id = "streak_30"
+name = "Monthly Mews"
+description = "Focus thirty days in a row."
+metric = "day_streak"
+threshold = 30
+reward = 600
+
+[[achievement]]
+id = "cats_3"
+name = "Small Colony"
+description = "Own 3 cats."
+metric = "cats_owned"
+threshold = 3
+reward = 50
+
+[[achievement]]
+id = "cats_8"
+name = "Cat Person"
+description = "Own 8 cats."
+metric = "cats_owned"
+threshold = 8
+reward = 200
+
+[[achievement]]
+id = "cats_15"
+name = "Crazy Cat Collector"
+description = "Own 15 cats."
+metric = "cats_owned"
+threshold = 15
+reward = 600
+
+[[achievement]]
+id = "acc_5"
+name = "Fashionista"
+description = "Own 5 accessories."
+metric = "accessories_owned"
+threshold = 5
+reward = 60
+
+[[achievement]]
+id = "acc_15"
+name = "Wardrobe Overflow"
+description = "Own 15 accessories."
+metric = "accessories_owned"
+threshold = 15
+reward = 250
+
+[[achievement]]
+id = "room_5"
+name = "Interior Designer"
+description = "Own 5 room upgrades."
+metric = "room_owned"
+threshold = 5
+reward = 80
+
+[[achievement]]
+id = "room_12"
+name = "Dream Home"
+description = "Own 12 room upgrades."
+metric = "room_owned"
+threshold = 12
+reward = 300
+
+[[achievement]]
+id = "toys_4"
+name = "Playtime"
+description = "Own 4 toys."
+metric = "toys_owned"
+threshold = 4
+reward = 60
+
+[[achievement]]
+id = "toys_10"
+name = "Toy Box"
+description = "Own 10 toys."
+metric = "toys_owned"
+threshold = 10
+reward = 250
+
+[[achievement]]
+id = "scenes_3"
+name = "Change of Scenery"
+description = "Own 3 scenes."
+metric = "scenes_owned"
+threshold = 3
+reward = 100
+
+[[achievement]]
+id = "themes_4"
+name = "Colour Me Mono"
+description = "Own 4 themes."
+metric = "themes_owned"
+threshold = 4
+reward = 80
+
+[[achievement]]
+id = "total_25"
+name = "Tier Two"
+description = "Reach player level 10."
+metric = "player_level"
+threshold = 10
+reward = 100
+
+[[achievement]]
+id = "total_60"
+name = "Tier Three"
+description = "Reach player level 25."
+metric = "player_level"
+threshold = 25
+reward = 250
+
+[[achievement]]
+id = "total_100"
+name = "Ready to Ascend"
+description = "Reach player level 55."
+metric = "player_level"
+threshold = 55
+reward = 400
+
+[[achievement]]
+id = "cat_lvl_10"
+name = "Best Friends"
+description = "Raise a cat to level 10."
+metric = "max_cat_level"
+threshold = 10
+reward = 150
+
+[[achievement]]
+id = "cat_lvl_25"
+name = "Inseparable"
+description = "Raise a cat to level 25."
+metric = "max_cat_level"
+threshold = 25
+reward = 500
+
+[[achievement]]
+id = "prestige_1"
+name = "Born Again"
+description = "Prestige for the first time."
+metric = "prestige_count"
+threshold = 1
+reward = 200
+
+[[achievement]]
+id = "prestige_3"
+name = "Nine Lives Club"
+description = "Prestige three times."
+metric = "prestige_count"
+threshold = 3
+reward = 500
+
+[[achievement]]
+id = "prestige_5"
+name = "Eternal Companion"
+description = "Prestige five times."
+metric = "prestige_count"
+threshold = 5
+reward = 1000
+
+[[achievement]]
+id = "coins_1000"
+name = "Pocket Money"
+description = "Earn 1,000 coins in total."
+metric = "coins_earned"
+threshold = 1000
+reward = 50
+
+[[achievement]]
+id = "coins_25000"
+name = "Fat Cat"
+description = "Earn 25,000 coins in total."
+metric = "coins_earned"
+threshold = 25000
+reward = 500
+
+[[achievement]]
+id = "long_60"
+name = "Marathon Nap"
+description = "Finish a 60-minute session."
+metric = "longest_session"
+threshold = 60
+reward = 80
+
+[[achievement]]
+id = "long_120"
+name = "Ultra Focus"
+description = "Finish a 120-minute session."
+metric = "longest_session"
+threshold = 120
+reward = 200
+
+[[achievement]]
+id = "night_owl"
+name = "Night Owl"
+description = "Finish a session between midnight and 4am."
+metric = "night_owl"
+threshold = 1
+reward = 40
+
+[[achievement]]
+id = "early_bird"
+name = "Early Bird"
+description = "Finish a session between 5 and 7am."
+metric = "early_bird"
+threshold = 1
+reward = 40
+
+[[achievement]]
+id = "abandon_1"
+name = "It Happens"
+description = "Abandon a session. Your cat forgives you."
+metric = "abandoned"
+threshold = 1
+reward = 5
+
+[[achievement]]
+id = "treats_10"
+name = "Spoiled Rotten"
+description = "Use 10 treats."
+metric = "treats_used"
+threshold = 10
+reward = 100
+
+[[achievement]]
+id = "purchases_25"
+name = "Shopaholic"
+description = "Make 25 purchases."
+metric = "purchases"
+threshold = 25
+reward = 150
+
+[[achievement]]
+id = "camo_1"
+name = "New Look"
+description = "Unlock your first camo."
+metric = "camos_unlocked"
+threshold = 1
+reward = 50
+
+[[achievement]]
+id = "camo_25"
+name = "Wardrobe Malfunction"
+description = "Unlock 25 camos across your cats."
+metric = "camos_unlocked"
+threshold = 25
+reward = 300
+
+[[achievement]]
+id = "mastery_1"
+name = "Gold Standard"
+description = "Unlock a mastery camo."
+metric = "mastery_camos"
+threshold = 1
+reward = 300
+
+[[achievement]]
+id = "chain_120"
+name = "In the Zone"
+description = "Do 2 hours of uninterrupted work."
+metric = "longest_chain"
+threshold = 120
+reward = 150
+
+[[achievement]]
+id = "chain_300"
+name = "Deep Work"
+description = "Do 5 hours of uninterrupted work."
+metric = "longest_chain"
+threshold = 300
+reward = 500

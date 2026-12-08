@@ -1,0 +1,7 @@
+id = "maine_coon"
+name = "Maine Coon"
+description = "A gentle giant with a magnificent ruff."
+price = 700
+tier = 3
+base = "fluffy"
+subst = { F = "~", G = "=" }

@@ -1,0 +1,17 @@
+id = "fishbowl"
+name = "Fishbowl"
+description = "Your cat could watch this all day."
+price = 500
+tier = 3
+fps = 1.0
+frames = ['''
+  ____
+ / ><>\
+|  .   |
+ \____/
+''', '''
+  ____
+ /<>< \
+|   .  |
+ \____/
+''']

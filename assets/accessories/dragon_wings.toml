@@ -1,0 +1,25 @@
+id = "dragon_wings"
+name = "Dragon Wings"
+hidden = true
+slot = "back"
+[art.small]
+text = '''
+/V       V\
+\ \     / /
+'''
+anchor = [5, 1]
+[art.medium]
+text = '''
+/\/\           /\/\
+\   \         /   /
+ \/\/\_     _/\/\/
+'''
+anchor = [9, 1]
+[art.large]
+text = '''
+ /\/\/\                   /\/\/\
+|      \___           ___/      |
+ \         \         /         /
+  \/\/\/\__/         \__/\/\/\/
+'''
+anchor = [16, 1]

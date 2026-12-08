@@ -1,0 +1,12 @@
+id = "dragon_cat"
+name = "Dragon Cat"
+description = "Hoards yarn instead of gold. Legendary."
+price = 20
+currency = "stars"
+base = "shorthair"
+subst = { F = "^", G = "^", C = "=", P = "^", E = "@" }
+extras = ["horns", "dragon_wings"]
+[variant]
+name = "Elder Dragon"
+subst = { F = "#", E = "*" }
+extras = ["horns", "dragon_wings", "crown"]

@@ -1,0 +1,150 @@
+# Camos: styles each cat earns through its own challenges.
+#
+# subst    replaces fur placeholders (F, G, C, P) with a pattern; C is the
+#          chest. G follows F unless set. Eyes and nose are never changed.
+# effect   none | gilded | opaline | prismatic | nebula (animated colour; falls
+#          back to a bold/dim shimmer without colour)
+# challenge = { metric, threshold }, tracked per cat:
+#          sessions, focus_hours, longest_session, long_sessions (50+ min),
+#          chain_minutes (uninterrupted focus), early_sessions (before 9am),
+#          late_sessions (after 9pm), day_sessions, level
+# requires           camos this cat must already have
+# requires_all_base  every base camo on this cat
+# requires_cats      { camo, count }: that camo on at least `count` cats
+# xp                 player XP on unlock (default base 300, special 600, mastery 1500)
+
+# ----- Base -----
+
+[[camo]]
+id = "pinstripe"
+name = "Pinstripe"
+category = "base"
+order = 1
+subst = { F = "|", G = "|", C = "|" }
+challenge = { metric = "sessions", threshold = 5 }
+
+[[camo]]
+id = "speckle"
+name = "Speckle"
+category = "base"
+order = 2
+subst = { F = ".", G = ":", C = ":" }
+challenge = { metric = "focus_hours", threshold = 3 }
+
+[[camo]]
+id = "brindle"
+name = "Brindle"
+category = "base"
+order = 3
+subst = { F = "/", G = '\', C = "/" }
+challenge = { metric = "longest_session", threshold = 45 }
+
+[[camo]]
+id = "first_light"
+name = "First Light"
+category = "base"
+order = 4
+subst = { F = "^", G = "'", C = "^" }
+challenge = { metric = "early_sessions", threshold = 3 }
+
+[[camo]]
+id = "crescent"
+name = "Crescent"
+category = "base"
+order = 5
+subst = { F = ")", G = "(", C = ")" }
+challenge = { metric = "late_sessions", threshold = 3 }
+
+[[camo]]
+id = "houndstooth"
+name = "Houndstooth"
+category = "base"
+order = 6
+subst = { F = "x", G = "+", C = "x" }
+challenge = { metric = "day_sessions", threshold = 4 }
+
+[[camo]]
+id = "woven"
+name = "Woven"
+category = "base"
+order = 7
+subst = { F = "#", G = "=", C = "#" }
+challenge = { metric = "chain_minutes", threshold = 120 }
+
+[[camo]]
+id = "tortoiseshell"
+name = "Tortoiseshell"
+category = "base"
+order = 8
+subst = { F = "%", G = "&", C = "&" }
+challenge = { metric = "level", threshold = 20 }
+
+# ----- Special -----
+
+[[camo]]
+id = "marbled"
+name = "Marbled"
+category = "special"
+order = 1
+subst = { F = "@", G = "o", C = "o" }
+challenge = { metric = "level", threshold = 50 }
+
+[[camo]]
+id = "constellation"
+name = "Constellation"
+category = "special"
+order = 2
+subst = { F = "*", G = ".", C = "." }
+challenge = { metric = "focus_hours", threshold = 25 }
+
+# ----- Mastery: per cat -----
+
+[[camo]]
+id = "gilded"
+name = "Gilded"
+description = "Gold fur, earned by mastering every base camo."
+category = "mastery"
+order = 1
+subst = { F = "$", G = "~", C = "~" }
+effect = "gilded"
+requires_all_base = true
+challenge = { metric = "long_sessions", threshold = 5 }
+
+[[camo]]
+id = "opaline"
+name = "Opaline"
+description = "Pearl fur that catches the light."
+category = "mastery"
+order = 2
+subst = { F = "+", G = "'", C = "'" }
+effect = "opaline"
+requires = ["gilded"]
+challenge = { metric = "chain_minutes", threshold = 300 }
+
+# ----- Mastery: across the collection -----
+
+[[camo]]
+id = "prismatic"
+name = "Prismatic"
+description = "Light bends through the fur. Needs Opaline on 5 cats."
+category = "mastery"
+order = 3
+subst = { F = "=", G = "-", C = "-" }
+effect = "prismatic"
+requires = ["opaline"]
+requires_cats = { camo = "opaline", count = 5 }
+challenge = { metric = "chain_minutes", threshold = 180 }
+xp = 3000
+
+[[camo]]
+id = "nebula"
+name = "Nebula"
+description = "A night sky in cat form. Needs Prismatic on 10 cats."
+category = "mastery"
+order = 4
+subst = { F = "*", G = "~", C = "~" }
+effect = "nebula"
+requires = ["prismatic"]
+requires_cats = { camo = "prismatic", count = 10 }
+challenge = { metric = "chain_minutes", threshold = 600 }
+xp = 6000

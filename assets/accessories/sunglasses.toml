@@ -1,0 +1,12 @@
+id = "sunglasses"
+name = "Sunglasses"
+description = "Too cool for the sunbeam."
+price = 170
+tier = 2
+slot = "face"
+[art.small]
+text = "#-#"
+[art.medium]
+text = "[#]---[#]"
+[art.large]
+text = "[###]-----[###]"

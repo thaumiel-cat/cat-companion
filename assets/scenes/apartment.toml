@@ -1,0 +1,15 @@
+id = "apartment"
+name = "Cosy Apartment"
+description = "Home sweet home."
+wall = '''
+   .
+`
+`
+                       .
+`
+`
+'''
+floor = '''
+====
+ .
+'''

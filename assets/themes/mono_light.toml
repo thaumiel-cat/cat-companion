@@ -1,0 +1,7 @@
+id = "mono-light"
+name = "Mono Light"
+description = "Ink on paper-white."
+fg = "#2a2a2a"
+bg = "#f4f4f2"
+dim = "#818181"
+accent = "#000000"

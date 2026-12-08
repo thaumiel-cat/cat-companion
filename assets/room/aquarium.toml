@@ -1,0 +1,26 @@
+id = "aquarium"
+name = "Aquarium"
+description = "Endless entertainment for your cat."
+price = 800
+tier = 3
+slot = "floor_right"
+fps = 1.5
+frames = ['''
+ __________
+| ><>    o |
+|      .   |
+|   <><  o |
+|__\/_\/___|
+''', '''
+ __________
+|  ><>  .  |
+|     o    |
+|  <><     |
+|__\/_\/___|
+''', '''
+ __________
+|   ><> o  |
+|    .     |
+| <><    . |
+|__\/_\/___|
+''']

@@ -1,0 +1,46 @@
+id = "beach"
+name = "Sunny Beach"
+description = "Waves, sand and a sunbeam the size of the sky."
+price = 2500
+tier = 4
+blocks = ["ceiling", "wall_left", "wall_center", "wall_right"]
+floor = '''
+.:.,
+,.:.
+'''
+[[features]]
+anchor = "top-right"
+dx = -4
+dy = 1
+art = '''
+  \ | /
+ - (_) -
+  / | \
+'''
+[[features]]
+anchor = "bottom-left"
+fps = 1.0
+frames = ['''
+~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-
+''', '''
+-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~-~~~~~
+''']
+dim = true
+[[features]]
+anchor = "bottom-left"
+dx = 2
+dy = -1
+art = '''
+  __/\__
+ /  ||  \
+    ||
+    ||
+    ||
+'''
+
+[[particles]]
+kind = "drift"
+glyphs = "v"
+rate = 0.3
+vx = -0.08
+area = [0.0, 0.05, 1.0, 0.4]

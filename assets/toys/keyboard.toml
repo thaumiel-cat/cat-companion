@@ -1,0 +1,12 @@
+id = "keyboard"
+name = "Keyboard"
+description = "Your cat sits on it while you work. Of course."
+price = 200
+tier = 2
+placement = "front"
+play = false
+art = '''
+ _____________
+|[][][][][][]|
+|[__][____][]|
+'''

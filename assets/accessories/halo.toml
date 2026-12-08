@@ -1,0 +1,21 @@
+id = "halo"
+name = "Halo"
+description = "Angelic. Allegedly."
+price = 520
+tier = 3
+slot = "hat"
+[art.small]
+text = "~~~"
+anchor = [1, 1]
+[art.medium]
+text = '''
+.-~~~-.
+'-...-'
+'''
+anchor = [3, 3]
+[art.large]
+text = '''
+.-~~~~~~~-.
+'-.......-'
+'''
+anchor = [5, 3]

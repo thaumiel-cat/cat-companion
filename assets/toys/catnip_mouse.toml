@@ -1,0 +1,7 @@
+id = "catnip_mouse"
+name = "Catnip Mouse"
+description = "Squeaks. Smells amazing."
+price = 45
+placement = "roam"
+fps = 3.0
+frames = ["<:3)~", "<:3)-"]

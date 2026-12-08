@@ -1,0 +1,12 @@
+id = "box"
+name = "Cardboard Box"
+description = "If it fits, it sits."
+price = 40
+placement = "front"
+play = false
+art = '''
+ ___________
+|\_________/|
+|           |
+|___________|
+'''

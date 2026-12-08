@@ -1,0 +1,8 @@
+id = "solarized-mono"
+name = "Solarized Mono"
+description = "Calm teal-grey. Prestige 2."
+prestige_req = 2
+fg = "#93a1a1"
+bg = "#002b36"
+dim = "#6a7e83"
+accent = "#eee8d5"

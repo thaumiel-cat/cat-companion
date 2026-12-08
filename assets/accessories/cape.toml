@@ -1,0 +1,30 @@
+id = "cape"
+name = "Hero Cape"
+description = "Flows dramatically behind your cat."
+price = 650
+tier = 3
+slot = "neck"
+layer = "behind"
+[art.small]
+text = '''
+/       \
+|       |
+'''
+anchor = [4, 0]
+[art.medium]
+text = '''
+ _____________
+/             \
+|             |
+\_____________/
+'''
+anchor = [7, 0]
+[art.large]
+text = '''
+ _______________________
+/                       \
+|                       |
+|                       |
+\_______________________/
+'''
+anchor = [12, 0]

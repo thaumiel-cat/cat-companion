@@ -1,0 +1,45 @@
+id = "cafe"
+name = "Cat Cafe"
+description = "Coffee, cushions and other people's cats."
+price = 500
+tier = 2
+wall = '''
+    |       |
+____|_______|___
+        |       |
+________|_______|
+'''
+floor = '''
+##__
+__##
+'''
+[[features]]
+anchor = "top-right"
+dx = -2
+dy = 1
+art = '''
+ ____________
+| CAT  CAFE  |
+| latte   3c |
+| mocha   4c |
+| tuna    9c |
+|____________|
+'''
+[[features]]
+anchor = "bottom-left"
+dx = 2
+art = '''
+    (~)
+  _______
+    | |
+   _|_|_
+'''
+
+[[particles]]
+kind = "rise"
+glyphs = "~"
+rate = 1.5
+vy = -0.5
+wobble = 0.1
+area = [0.02, 0.45, 0.12, 0.8]
+dim = true

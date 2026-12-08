@@ -1,0 +1,12 @@
+id = "ghost_cat"
+name = "Ghost Cat"
+description = "Still haunting the windowsill. Legendary."
+price = 12
+currency = "stars"
+base = "shorthair"
+style = "dim"
+subst = { E = "O", N = "o" }
+[variant]
+name = "Poltergeist"
+subst = { E = "X" }
+style = "dim"

@@ -1,0 +1,39 @@
+id = "snowy_cabin"
+name = "Snowy Cabin"
+description = "Logs on the fire, snow at the window."
+price = 900
+tier = 3
+wall = '''
+(=============)
+'''
+floor = '''
+====
+|
+'''
+[[features]]
+anchor = "top-left"
+dx = 3
+dy = 1
+art = '''
+ _____________
+|      |      |
+|      |      |
+|------+------|
+|      |      |
+|______|______|
+'''
+[[features]]
+anchor = "bottom-right"
+dx = -2
+art = '''
+  (O)(O)
+ (O)(O)(O)
+'''
+
+[[particles]]
+kind = "fall"
+glyphs = "*.*'"
+rate = 12.0
+vy = 0.35
+wobble = 0.4
+clip = 0

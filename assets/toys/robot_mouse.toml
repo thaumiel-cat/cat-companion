@@ -1,0 +1,16 @@
+id = "robot_mouse"
+name = "Robot Mouse"
+description = "Battery-powered prey."
+price = 300
+tier = 3
+placement = "roam"
+fps = 3.0
+frames = ['''
+ __
+[:3]>
+ oo
+''', '''
+ __
+[:3]-
+ OO
+''']

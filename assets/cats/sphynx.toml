@@ -1,0 +1,7 @@
+id = "sphynx"
+name = "Sphynx"
+description = "Hairless, warm, and very proud of it."
+price = 950
+tier = 3
+base = "shorthair"
+subst = { E = "O", N = "v", C = ".", F = "." }

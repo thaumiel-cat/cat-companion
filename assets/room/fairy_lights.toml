@@ -1,0 +1,15 @@
+id = "fairy_lights"
+name = "Fairy Lights"
+description = "Twinkle across the ceiling."
+price = 200
+tier = 2
+slot = "ceiling"
+tile = true
+fps = 2.0
+frames = ['''
+\_o_/^\_*_/^\_._/^
+''', '''
+\_*_/^\_._/^\_o_/^
+''', '''
+\_._/^\_o_/^\_*_/^
+''']

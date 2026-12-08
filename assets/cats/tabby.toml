@@ -1,0 +1,9 @@
+id = "tabby"
+name = "Tabby"
+description = "Your first friend. Stripy, curious, always nearby."
+base = "shorthair"
+starter = true
+subst = { F = "~" }
+[variant]
+name = "Tiger Tabby"
+subst = { F = "#", G = "~", E = "*" }

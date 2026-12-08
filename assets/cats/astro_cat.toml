@@ -1,0 +1,8 @@
+id = "astro_cat"
+name = "Astro-cat"
+description = "First feline in orbit. Legendary."
+price = 8
+currency = "stars"
+base = "shorthair"
+subst = { F = ".", G = "*" }
+extras = ["space_helmet"]

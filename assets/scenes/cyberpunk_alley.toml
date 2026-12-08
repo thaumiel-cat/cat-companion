@@ -1,0 +1,55 @@
+id = "cyberpunk_alley"
+name = "Neon Alley"
+description = "Rain, neon and a vending machine that sells tuna."
+price = 4000
+tier = 4
+wall = '''
+|____|____|
+__|____|___
+'''
+blocks = ["ceiling"]
+floor = '''
+____
+ ~
+'''
+[[features]]
+anchor = "top-left"
+dx = 3
+dy = 1
+fps = 3.0
+frames = ['''
+ ___________
+|  N E K O  |
+|___________|
+''', '''
+ ___________
+|  N E K O  |
+|___________|
+''', '''
+ ___________
+|  N E K O  |
+|___________|
+''', '''
+ ___________
+|  N E   O  |
+|___________|
+''']
+[[features]]
+anchor = "bottom-right"
+dx = -2
+art = '''
+ _____
+|[][]|
+|[][]|
+|____|
+| == |
+|____|
+'''
+
+[[particles]]
+kind = "fall"
+glyphs = "|"
+rate = 35.0
+vx = -0.05
+vy = 1.8
+dim = true

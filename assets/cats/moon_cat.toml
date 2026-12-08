@@ -1,0 +1,7 @@
+id = "moon_cat"
+name = "Moon Cat"
+description = "Appeared the night you first prestiged twice."
+prestige_req = 2
+base = "fluffy"
+subst = { F = ".", G = "*", C = "." }
+extras = ["halo"]

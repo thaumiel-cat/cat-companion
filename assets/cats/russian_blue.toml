@@ -1,0 +1,7 @@
+id = "russian_blue"
+name = "Russian Blue"
+description = "Velvet-grey and quietly judging."
+price = 360
+tier = 2
+base = "shorthair"
+subst = { F = ":", G = ":", C = ":", P = ":" }

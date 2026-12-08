@@ -1,0 +1,7 @@
+id = "ragdoll"
+name = "Ragdoll"
+description = "Goes limp when held. Blue-eyed and serene."
+price = 1350
+tier = 3
+base = "fluffy"
+subst = { P = "#", E = "@" }

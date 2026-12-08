@@ -1,0 +1,27 @@
+id = "scottish_fold"
+name = "Scottish Fold"
+description = "Ears folded like a little hat."
+price = 450
+tier = 2
+base = "shorthair"
+subst = { F = "~" }
+
+[[patch]]
+tier = "small"
+row = 0
+text = " .~-~."
+
+[[patch]]
+tier = "medium"
+row = 0
+text = "   .~~---~~."
+
+[[patch]]
+tier = "large"
+row = 0
+text = "   _________________"
+
+[[patch]]
+tier = "large"
+row = 1
+text = "  /~~~-----------~~~\\"

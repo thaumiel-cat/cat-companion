@@ -1,0 +1,13 @@
+id = "desk"
+name = "Desk & Laptop"
+description = "A tiny workstation to match yours."
+price = 450
+tier = 2
+slot = "floor_right"
+art = '''
+   ____
+  |____|
+ __\__/___
+|_________|
+ ||     ||
+'''

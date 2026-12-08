@@ -1,0 +1,12 @@
+id = "painting"
+name = "Mountain Painting"
+description = "Somewhere to dream about."
+price = 60
+slot = "wall_right"
+art = '''
+ _________
+|  /\  ~  |
+| /  \/\  |
+|/    \ \ |
+|_________|
+'''

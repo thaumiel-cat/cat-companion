@@ -1,0 +1,23 @@
+id = "beanie"
+name = "Beanie"
+description = "Warm ears, cool cat."
+price = 45
+slot = "hat"
+[art.small]
+text = '''
+ o
+(=)
+'''
+[art.medium]
+text = '''
+  _o_
+ /   \
+(=====)
+'''
+[art.large]
+text = '''
+    _o_
+  /     \
+ /       \
+(=========)
+'''

@@ -1,0 +1,7 @@
+id = "mono-dark"
+name = "Mono Dark"
+description = "Soft white on near-black, regardless of terminal."
+fg = "#d0d0d0"
+bg = "#0e0e0e"
+dim = "#6a6a6a"
+accent = "#ffffff"

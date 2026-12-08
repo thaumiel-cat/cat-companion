@@ -1,0 +1,6 @@
+id = "ginger"
+name = "Ginger"
+description = "Marmalade-coloured and food-motivated."
+price = 140
+base = "shorthair"
+subst = { F = "=", G = "-" }

@@ -1,0 +1,15 @@
+id = "tassel_rod"
+name = "Tassel Rod"
+description = "A tassel on a string on a stick. Simple. Perfect."
+price = 40
+placement = "dangle"
+fps = 4.0
+frames = ['''
+ o
+/|\
+'||
+''', '''
+ o
+/|\
+||'
+''']

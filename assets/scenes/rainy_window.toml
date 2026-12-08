@@ -1,0 +1,38 @@
+id = "rainy_window"
+name = "Rainy Window"
+description = "Rain on the glass. Perfect focus weather."
+price = 400
+tier = 2
+wall = '''
+      '
+`
+`
+                  '
+`
+`
+'''
+floor = '''
+====
+_
+'''
+[[features]]
+anchor = "top-center"
+dy = 1
+art = '''
+ _________________________
+|            |            |
+|            |            |
+|            |            |
+|------------+------------|
+|            |            |
+|            |            |
+|____________|____________|
+'''
+
+[[particles]]
+kind = "fall"
+glyphs = "|'|"
+rate = 45.0
+vx = -0.15
+vy = 1.6
+clip = 0

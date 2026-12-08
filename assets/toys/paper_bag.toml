@@ -1,0 +1,17 @@
+id = "paper_bag"
+name = "Paper Bag"
+description = "Crinkly hideout."
+price = 80
+tier = 2
+fps = 0.5
+frames = ['''
+ ______
+|      |
+|      |
+|______|
+''', '''
+ ______
+|      |
+| o  o |
+|______|
+''']

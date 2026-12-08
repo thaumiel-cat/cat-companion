@@ -1,0 +1,7 @@
+id = "siamese"
+name = "Siamese"
+description = "Talkative, with dark points and opinions."
+price = 260
+tier = 2
+base = "shorthair"
+subst = { P = "#", N = "v", E = "@" }

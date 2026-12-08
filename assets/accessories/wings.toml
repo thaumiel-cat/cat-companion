@@ -1,0 +1,29 @@
+id = "wings"
+name = "Feathered Wings"
+description = "For flights of focus. Unlocks at cat level 8."
+price = 900
+tier = 3
+slot = "back"
+[art.small]
+text = '''
+/\       /\
+\ \     / /
+'''
+anchor = [5, 1]
+[art.medium]
+text = '''
+ __           __
+/  \_       _/  \
+\    \     /    /
+ \/\/       \/\/
+'''
+anchor = [8, 1]
+[art.large]
+text = '''
+  ___                       ___
+ /   \___               ___/   \
+|        \             /        |
+ \   /\   \           /   /\   /
+  \_/  \__/           \__/  \_/
+'''
+anchor = [15, 1]

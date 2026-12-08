@@ -1,0 +1,12 @@
+id = "clock"
+name = "Wall Clock"
+description = "Shows the real time."
+price = 150
+tier = 2
+slot = "wall_center"
+clock = true
+art = '''
+.-------.
+| HH:MM |
+'-------'
+'''

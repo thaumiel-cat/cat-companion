@@ -1,0 +1,9 @@
+id = "starlight"
+name = "Starlight"
+description = "Pale gold on violet-black."
+price = 4
+currency = "stars"
+fg = "#e6e1ff"
+bg = "#0b0a14"
+dim = "#686484"
+accent = "#fff6c2"

@@ -1,0 +1,21 @@
+id = "crown"
+name = "Crown"
+description = "Ruler of the household (as always)."
+price = 420
+tier = 3
+slot = "hat"
+[art.small]
+text = "www"
+[art.medium]
+text = '''
+^ ^ ^
+|\|/|
+|_o_|
+'''
+[art.large]
+text = '''
+^  ^  ^
+|\/ \/|
+|  o  |
+|_____|
+'''

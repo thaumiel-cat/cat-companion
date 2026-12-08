@@ -1,0 +1,35 @@
+id = "moonlit_rooftop"
+name = "Moonlit Rooftop"
+description = "Your reward for the first prestige."
+prestige_req = 1
+blocks = ["ceiling", "wall_left", "wall_center", "wall_right"]
+floor = '''
+/\/\
+\/\/
+'''
+[[features]]
+anchor = "top-right"
+dx = -6
+dy = 1
+art = '''
+  _.._
+ / .-'
+| (
+ \ '-.
+  '--'
+'''
+[[features]]
+anchor = "bottom-left"
+dim = true
+art = '''
+     _          ___
+ ___| |___     |[] |__
+|[] [] [] |  __|[] [] |
+|[] [] [] | |[]|[] [] |
+'''
+
+[[particles]]
+kind = "twinkle"
+glyphs = ".*+*."
+count = 40
+area = [0.0, 0.0, 1.0, 0.6]

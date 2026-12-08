@@ -1,0 +1,27 @@
+id = "chef_hat"
+name = "Chef Hat"
+description = "Head chef of the tuna kitchen."
+price = 190
+tier = 2
+slot = "hat"
+[art.small]
+text = '''
+()()
+|__|
+'''
+anchor = [2, 1]
+[art.medium]
+text = '''
+ _____
+(     )
+ |   |
+ |___|
+'''
+[art.large]
+text = '''
+  _______
+ (  ) (  )
+(         )
+ |       |
+ |_______|
+'''

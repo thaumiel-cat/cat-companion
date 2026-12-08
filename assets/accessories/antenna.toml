@@ -1,0 +1,22 @@
+id = "antenna"
+name = "Antenna"
+hidden = true
+slot = "hat"
+[art.small]
+text = '''
+o
+|
+'''
+[art.medium]
+text = '''
+ o
+ |
+_|_
+'''
+[art.large]
+text = '''
+ (o)
+  |
+  |
+__|__
+'''

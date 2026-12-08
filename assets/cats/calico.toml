@@ -1,0 +1,7 @@
+id = "calico"
+name = "Calico"
+description = "Three colours, one personality: chaos."
+price = 300
+tier = 2
+base = "shorthair"
+subst = { F = "%", G = "#" }

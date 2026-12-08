@@ -1,0 +1,11 @@
+id = "plant"
+name = "Potted Plant"
+description = "Cat-safe greenery (mostly)."
+price = 50
+slot = "floor_far_right"
+art = '''
+ \ | /
+  \|/
+ __|__
+ \___/
+'''

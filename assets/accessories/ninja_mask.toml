@@ -1,0 +1,13 @@
+id = "ninja_mask"
+name = "Ninja Headband"
+hidden = true
+slot = "face"
+[art.small]
+text = "=-="
+anchor = [1, 1]
+[art.medium]
+text = "=========~~"
+anchor = [4, 1]
+[art.large]
+text = "===================~~"
+anchor = [9, 1]

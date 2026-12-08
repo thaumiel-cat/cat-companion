@@ -1,0 +1,36 @@
+id = "aurora_peaks"
+name = "Aurora Peaks"
+description = "Northern lights over the mountains. Prestige 3."
+prestige_req = 3
+blocks = ["ceiling", "wall_left", "wall_center", "wall_right"]
+floor = '''
+~~~~
+  .
+'''
+[[features]]
+anchor = "top-center"
+dy = 1
+fps = 1.0
+dim = true
+frames = ['''
+~~~~~^~~~~~~^~~~~~~^~~~~~~^~~~~~~^~~~~~~^~~~~~~^~~
+  ~~~~~~^~~~~~~^~~~~~~^~~~~~~^~~~~~~^~~~~~~^~~~
+''', '''
+~~^~~~~~~^~~~~~~^~~~~~~^~~~~~~^~~~~~~^~~~~~~^~~~~~
+  ~~~^~~~~~~^~~~~~~^~~~~~~^~~~~~~^~~~~~~^~~~~~~
+''']
+[[features]]
+anchor = "bottom-right"
+dx = -2
+art = '''
+        /\
+   /\  /  \    /\
+  /  \/    \  /  \
+ /    \     \/    \
+'''
+
+[[particles]]
+kind = "twinkle"
+glyphs = ".*."
+count = 25
+area = [0.0, 0.0, 1.0, 0.5]

@@ -1,0 +1,12 @@
+id = "wizard_cat"
+name = "Wizard Cat"
+description = "Studied at a very prestigious scratching post."
+price = 1250
+tier = 3
+base = "fluffy"
+subst = { F = ".", G = "*" }
+extras = ["wizard_hat"]
+[variant]
+name = "Archmage"
+subst = { E = "*" }
+extras = ["cape"]

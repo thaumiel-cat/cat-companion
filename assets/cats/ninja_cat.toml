@@ -1,0 +1,8 @@
+id = "ninja_cat"
+name = "Ninja Cat"
+description = "You never hear it coming. Or leaving."
+price = 2200
+tier = 4
+base = "shorthair"
+subst = { F = "#", G = "#", C = "#", P = "#" }
+extras = ["ninja_mask"]

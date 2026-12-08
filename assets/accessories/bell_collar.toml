@@ -1,0 +1,11 @@
+id = "bell_collar"
+name = "Bell Collar"
+description = "Jingles when it walks. Unlocks at cat level 3."
+price = 40
+slot = "neck"
+[art.small]
+text = "-@-"
+[art.medium]
+text = "==@=="
+[art.large]
+text = "====(@)===="

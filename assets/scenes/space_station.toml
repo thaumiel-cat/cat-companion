@@ -1,0 +1,39 @@
+id = "space_station"
+name = "Space Station"
+description = "Stars stream past the porthole."
+price = 10
+currency = "stars"
+wall = '''
+       |
+       |
+-------+
+'''
+floor = '''
+=[]=
+----
+'''
+[[features]]
+anchor = "top-center"
+dy = 1
+art = '''
+    _________
+  /           \
+ |             |
+ |             |
+ |             |
+  \___________/
+'''
+
+[[particles]]
+kind = "drift"
+glyphs = ".*+."
+rate = 6.0
+vx = -0.35
+clip = 0
+
+[[particles]]
+kind = "twinkle"
+glyphs = ".+"
+count = 8
+area = [0.0, 0.0, 1.0, 0.3]
+dim = true

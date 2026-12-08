@@ -1,0 +1,8 @@
+id = "inverted"
+name = "Inverted"
+description = "Black on white. Prestige 1."
+prestige_req = 1
+fg = "#0e0e0e"
+bg = "#e8e8e8"
+dim = "#777777"
+accent = "#000000"

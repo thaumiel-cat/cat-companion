@@ -1,0 +1,15 @@
+id = "bow"
+name = "Ribbon Bow"
+description = "A neat little bow between the ears."
+price = 30
+slot = "hat"
+[art.small]
+text = ">o<"
+[art.medium]
+text = ">=o=<"
+[art.large]
+text = '''
+ __   __
+(  \o/  )
+ '-' '-'
+'''

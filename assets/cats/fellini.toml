@@ -1,0 +1,13 @@
+id = "fellini"
+name = "Fellini"
+description = "Pink, unbothered, and watching you with glowing teal eyes."
+price = 1000
+tier = 3
+base = "shorthair"
+# Smooth pink coat: dashes on the brow and flank, one dark stripe.
+subst = { E = "O", N = "v", F = "-", G = "|", C = " ", P = " " }
+colors = { fur = "#f2687e", eyes = "#3fe6d2" }
+[variant]
+name = "Neon Fellini"
+subst = { E = "@" }
+colors = { fur = "#ff4f86", eyes = "#7dfff0" }

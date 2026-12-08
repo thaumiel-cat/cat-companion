@@ -1,0 +1,8 @@
+id = "midnight"
+name = "Midnight"
+description = "Deep blue-grey night. Prestige 3."
+prestige_req = 3
+fg = "#c8cfe0"
+bg = "#11141c"
+dim = "#646d81"
+accent = "#ffffff"

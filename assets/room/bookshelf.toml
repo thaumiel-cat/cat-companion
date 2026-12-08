@@ -1,0 +1,14 @@
+id = "bookshelf"
+name = "Bookshelf"
+description = "A well-read household."
+price = 120
+slot = "floor_far_left"
+art = '''
+ __________
+||||][|[]|||
+|----------|
+|[]||||][|||
+|----------|
+|||[]|||][||
+|__________|
+'''

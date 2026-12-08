@@ -1,0 +1,22 @@
+id = "monocle"
+name = "Monocle"
+description = "Quite."
+price = 140
+tier = 2
+slot = "face"
+[art.small]
+text = "@"
+anchor = [-1, 0]
+[art.medium]
+text = '''
+(@)
+   \
+'''
+anchor = [-2, 0]
+[art.large]
+text = '''
+(@)
+   )
+  /
+'''
+anchor = [-4, 0]

@@ -1,0 +1,21 @@
+id = "window"
+name = "Window"
+description = "Sunny by day, starry by night."
+price = 80
+slot = "wall_left"
+art = '''
+ _________
+|    |    |
+|  o |    |
+|----+----|
+|    |    |
+|____|____|
+'''
+night = '''
+ _________
+| *  |  ) |
+|    | .  |
+|----+----|
+| .  |   *|
+|____|____|
+'''

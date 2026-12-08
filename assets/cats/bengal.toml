@@ -1,0 +1,7 @@
+id = "bengal"
+name = "Bengal"
+description = "Wild rosettes, wilder zoomies."
+price = 1150
+tier = 3
+base = "shorthair"
+subst = { F = "*", G = "o", P = "#" }

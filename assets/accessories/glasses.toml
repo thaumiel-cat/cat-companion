@@ -1,0 +1,11 @@
+id = "glasses"
+name = "Reading Glasses"
+description = "For studying alongside you. Unlocks at cat level 5."
+price = 50
+slot = "face"
+[art.small]
+text = "o-o"
+[art.medium]
+text = "O-----O"
+[art.large]
+text = "(O)-------(O)"

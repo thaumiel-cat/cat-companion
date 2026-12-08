@@ -1,0 +1,20 @@
+id = "horns"
+name = "Dragon Horns"
+hidden = true
+slot = "hat"
+[art.small]
+text = "\\ /"
+anchor = [1, 1]
+[art.medium]
+text = '''
+(\     /)
+ \\   //
+'''
+anchor = [4, 2]
+[art.large]
+text = '''
+ (\         /)
+  \\       //
+   \\     //
+'''
+anchor = [7, 3]

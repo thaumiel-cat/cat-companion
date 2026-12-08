@@ -1,0 +1,8 @@
+id = "amber-crt"
+name = "Amber CRT"
+description = "Warm glow of an old terminal."
+price = 300
+fg = "#ffb000"
+bg = "#1a1000"
+dim = "#8f6300"
+accent = "#ffd27f"

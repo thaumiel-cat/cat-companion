@@ -1,0 +1,9 @@
+id = "paper"
+name = "Paper"
+description = "Sepia sketchbook."
+price = 500
+tier = 2
+fg = "#3b3226"
+bg = "#efe6d2"
+dim = "#837763"
+accent = "#1a140d"

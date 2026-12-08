@@ -1,0 +1,80 @@
+# Permanent upgrades bought with Paw Stars. Cost of the next rank:
+# cost_base + cost_step * current_rank.
+
+[[perk]]
+id = "golden_paws"
+name = "Golden Paws"
+description = "+10% coins from every session, per rank."
+effect = "coin_mult"
+per_rank = 0.10
+max_rank = 10
+cost_base = 2
+cost_step = 2
+
+[[perk]]
+id = "quick_learner"
+name = "Quick Learner"
+description = "+10% XP from every session, per rank."
+effect = "xp_mult"
+per_rank = 0.10
+max_rank = 10
+cost_base = 2
+cost_step = 2
+
+[[perk]]
+id = "nest_egg"
+name = "Nest Egg"
+description = "Start each new run with 150 coins per rank."
+effect = "start_coins"
+per_rank = 150
+max_rank = 5
+cost_base = 3
+cost_step = 1
+
+[[perk]]
+id = "dress_up_box"
+name = "Dress-Up Box"
+description = "Every accessory slot is open from level 1."
+effect = "dresser"
+per_rank = 1
+max_rank = 1
+cost_base = 5
+
+[[perk]]
+id = "old_friend"
+name = "Old Friend"
+description = "Start each new run at player level 10."
+effect = "keep_level"
+per_rank = 1
+max_rank = 1
+cost_base = 15
+
+[[perk]]
+id = "fond_memories"
+name = "Fond Memories"
+description = "+10% off rebuying silhouette cats, per rank (max 90% off)."
+effect = "rebuy_discount"
+per_rank = 0.10
+max_rank = 4
+cost_base = 2
+cost_step = 1
+
+[[perk]]
+id = "treat_finder"
+name = "Treat Finder"
+description = "10% chance per rank that your cat finds a treat after a session."
+effect = "treat_chance"
+per_rank = 0.10
+max_rank = 3
+cost_base = 3
+cost_step = 2
+
+[[perk]]
+id = "nine_lives"
+name = "Nine Lives"
+description = "Gain a Streak Freeze per rank at the start of each run."
+effect = "streak_shield"
+per_rank = 1
+max_rank = 3
+cost_base = 4
+cost_step = 2

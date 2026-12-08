@@ -1,0 +1,11 @@
+id = "bowtie"
+name = "Bowtie"
+description = "Snappy. Unlocks at cat level 3."
+price = 55
+slot = "neck"
+[art.small]
+text = ">o<"
+[art.medium]
+text = ">=o=<"
+[art.large]
+text = ">===O===<"

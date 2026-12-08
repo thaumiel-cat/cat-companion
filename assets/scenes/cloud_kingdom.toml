@@ -1,0 +1,36 @@
+id = "cloud_kingdom"
+name = "Cloud Kingdom"
+description = "A castle above the clouds. Prestige 5."
+prestige_req = 5
+blocks = ["ceiling", "wall_left", "wall_center", "wall_right"]
+floor = '''
+(  )
+~~~~
+'''
+[[features]]
+anchor = "top-left"
+dx = 3
+dy = 1
+art = '''
+ |>      |>
+ /\      /\
+|[]|____|[]|
+|   [  ]   |
+'''
+[[features]]
+anchor = "top-right"
+dx = -4
+dy = 2
+art = '''
+   .--.
+.-(    ).
+(___.__)__)
+'''
+
+[[particles]]
+kind = "drift"
+glyphs = "~"
+rate = 0.6
+vx = 0.05
+area = [0.0, 0.1, 1.0, 0.6]
+dim = true

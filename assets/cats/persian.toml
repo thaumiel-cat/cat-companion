@@ -1,0 +1,7 @@
+id = "persian"
+name = "Persian"
+description = "Flat face, fluffy everything, zero hurry."
+price = 850
+tier = 3
+base = "fluffy"
+subst = { N = "v" }

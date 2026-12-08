@@ -1,0 +1,9 @@
+id = "green-phosphor"
+name = "Green Phosphor"
+description = "Retro mainframe vibes."
+price = 300
+tier = 2
+fg = "#33ff66"
+bg = "#001a08"
+dim = "#1b7e35"
+accent = "#b3ffc6"

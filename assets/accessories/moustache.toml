@@ -1,0 +1,15 @@
+id = "moustache"
+name = "Fancy Moustache"
+description = "Distinguished."
+price = 90
+tier = 2
+slot = "face"
+[art.small]
+text = "~^~"
+anchor = [1, -1]
+[art.medium]
+text = "~~^~~"
+anchor = [2, -1]
+[art.large]
+text = "~~~^~~~"
+anchor = [3, -1]

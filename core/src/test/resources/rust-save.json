@@ -1,0 +1,427 @@
+{
+  "version": 3,
+  "coins": 51790,
+  "paw_stars": 35,
+  "prestige_count": 0,
+  "player": {
+    "level": 19,
+    "xp": 555,
+    "title_style": "fancy"
+  },
+  "cats": {
+    "tabby": {
+      "level": 26,
+      "xp": 175,
+      "equipped": {},
+      "variant": false,
+      "stats": {
+        "sessions": 10,
+        "focus_secs": 29250.0,
+        "longest_session_min": 50.0,
+        "long_sessions": 9,
+        "best_chain_min": 100.0,
+        "early_sessions": 3,
+        "late_sessions": 3,
+        "day": "2026-03-05",
+        "day_sessions": 1,
+        "best_day_sessions": 3,
+        "naps": 5
+      },
+      "camos": [
+        "brindle",
+        "crescent",
+        "first_light",
+        "pinstripe",
+        "speckle",
+        "tortoiseshell"
+      ],
+      "camo": "pinstripe",
+      "nickname": "Biscuit"
+    },
+    "tuxedo": {
+      "level": 1,
+      "xp": 0,
+      "equipped": {
+        "hat": "bow"
+      },
+      "variant": true,
+      "stats": {
+        "sessions": 0,
+        "focus_secs": 0.0,
+        "longest_session_min": 0.0,
+        "long_sessions": 0,
+        "best_chain_min": 0.0,
+        "early_sessions": 0,
+        "late_sessions": 0,
+        "day": null,
+        "day_sessions": 0,
+        "best_day_sessions": 0
+      },
+      "camos": [],
+      "camo": null
+    }
+  },
+  "silhouettes": [],
+  "active_cat": "tuxedo",
+  "owned": [
+    "acc:bow",
+    "room:rug",
+    "toy:yarn"
+  ],
+  "perm": [],
+  "room": {
+    "rug": "rug"
+  },
+  "active_toy": "yarn",
+  "active_scene": "apartment",
+  "theme": "terminal",
+  "perks": {
+    "dress_up_box": 1
+  },
+  "achievements": [
+    "abandon_1",
+    "camo_1",
+    "cat_lvl_10",
+    "cat_lvl_25",
+    "coins_1000",
+    "first_session",
+    "hours_1",
+    "sessions_10",
+    "streak_3",
+    "total_25"
+  ],
+  "stats": {
+    "lifetime_focus_secs": 29250.0,
+    "run_focus_secs": 29250.0,
+    "sessions_completed": 10,
+    "sessions_abandoned": 1,
+    "coins_earned": 2080,
+    "stars_earned": 0,
+    "max_streak": 4,
+    "longest_session_min": 50.0,
+    "night_owl": false,
+    "early_bird": false,
+    "treats_used": 0,
+    "purchases": 6,
+    "yawns": 42
+  },
+  "streak": {
+    "last_day": "2026-03-05",
+    "days": 4,
+    "today_sessions": 1,
+    "note": null
+  },
+  "boosts": {
+    "treats": 1,
+    "catnip": 1,
+    "freezes": 0,
+    "mystery": 1
+  },
+  "settings": {
+    "focus_min": 25,
+    "short_min": 5,
+    "long_min": 15,
+    "long_every": 4,
+    "auto_breaks": true,
+    "auto_focus": false,
+    "bell": true,
+    "notifications": true,
+    "camo_colors": true,
+    "art_size": "medium",
+    "haptics": true
+  },
+  "history": [
+    {
+      "at": "2026-03-01T07:00:00Z",
+      "minutes": 50.0,
+      "completed": true,
+      "chain_min": 100.0,
+      "coins": 105,
+      "xp": 600,
+      "cat": "tabby",
+      "mood": "sleepy"
+    },
+    {
+      "at": "2026-03-01T10:00:00Z",
+      "minutes": 50.0,
+      "completed": true,
+      "chain_min": 100.0,
+      "coins": 110,
+      "xp": 600,
+      "cat": "tabby"
+    },
+    {
+      "at": "2026-03-01T22:00:00Z",
+      "minutes": 50.0,
+      "completed": true,
+      "chain_min": 100.0,
+      "coins": 120,
+      "xp": 600,
+      "cat": "tabby"
+    },
+    {
+      "at": "2026-03-02T07:00:00Z",
+      "minutes": 50.0,
+      "completed": true,
+      "chain_min": 100.0,
+      "coins": 110,
+      "xp": 600,
+      "cat": "tabby"
+    },
+    {
+      "at": "2026-03-02T10:00:00Z",
+      "minutes": 50.0,
+      "completed": true,
+      "chain_min": 100.0,
+      "coins": 110,
+      "xp": 600,
+      "cat": "tabby"
+    },
+    {
+      "at": "2026-03-02T22:00:00Z",
+      "minutes": 50.0,
+      "completed": true,
+      "chain_min": 100.0,
+      "coins": 120,
+      "xp": 600,
+      "cat": "tabby"
+    },
+    {
+      "at": "2026-03-03T07:00:00Z",
+      "minutes": 50.0,
+      "completed": true,
+      "chain_min": 100.0,
+      "coins": 115,
+      "xp": 600,
+      "cat": "tabby"
+    },
+    {
+      "at": "2026-03-03T10:00:00Z",
+      "minutes": 50.0,
+      "completed": true,
+      "chain_min": 100.0,
+      "coins": 110,
+      "xp": 600,
+      "cat": "tabby"
+    },
+    {
+      "at": "2026-03-03T22:00:00Z",
+      "minutes": 50.0,
+      "completed": true,
+      "chain_min": 100.0,
+      "coins": 120,
+      "xp": 600,
+      "cat": "tabby"
+    },
+    {
+      "at": "2026-03-03T23:00:00Z",
+      "minutes": 12.5,
+      "completed": false,
+      "coins": 0,
+      "xp": 75,
+      "cat": "tabby"
+    },
+    {
+      "at": "2026-03-05T09:00:00Z",
+      "minutes": 25.0,
+      "completed": true,
+      "chain_min": 25.0,
+      "coins": 70,
+      "xp": 300,
+      "cat": "tabby",
+      "boosts_used": [
+        "freeze"
+      ]
+    }
+  ],
+  "events": [
+    {
+      "at": "2026-12-08T13:19:22.824294300Z",
+      "kind": "debug_grant",
+      "coins": 50000,
+      "stars": 40,
+      "source": "test"
+    },
+    {
+      "at": "2026-12-08T13:19:22.824748200Z",
+      "kind": "camo",
+      "item": "brindle",
+      "cat": "tabby",
+      "xp": 300
+    },
+    {
+      "at": "2026-12-08T13:19:22.824762100Z",
+      "kind": "achievement",
+      "item": "first_session",
+      "coins": 20
+    },
+    {
+      "at": "2026-12-08T13:19:22.824782800Z",
+      "kind": "achievement",
+      "item": "camo_1",
+      "coins": 50
+    },
+    {
+      "at": "2026-12-08T13:19:22.824799200Z",
+      "kind": "achievement",
+      "item": "hours_1",
+      "coins": 25
+    },
+    {
+      "at": "2026-12-08T13:19:22.824808100Z",
+      "kind": "achievement",
+      "item": "cat_lvl_10",
+      "coins": 150
+    },
+    {
+      "at": "2026-12-08T13:19:22.824827700Z",
+      "kind": "camo",
+      "item": "speckle",
+      "cat": "tabby",
+      "xp": 300
+    },
+    {
+      "at": "2026-12-08T13:19:22.824837100Z",
+      "kind": "achievement",
+      "item": "total_25",
+      "coins": 100
+    },
+    {
+      "at": "2026-12-08T13:19:22.824847100Z",
+      "kind": "camo",
+      "item": "pinstripe",
+      "cat": "tabby",
+      "xp": 300
+    },
+    {
+      "at": "2026-12-08T13:19:22.824865Z",
+      "kind": "camo",
+      "item": "tortoiseshell",
+      "cat": "tabby",
+      "xp": 300
+    },
+    {
+      "at": "2026-12-08T13:19:22.824875800Z",
+      "kind": "achievement",
+      "item": "coins_1000",
+      "coins": 50
+    },
+    {
+      "at": "2026-12-08T13:19:22.824883800Z",
+      "kind": "camo",
+      "item": "first_light",
+      "cat": "tabby",
+      "xp": 300
+    },
+    {
+      "at": "2026-12-08T13:19:22.824888700Z",
+      "kind": "achievement",
+      "item": "streak_3",
+      "coins": 40
+    },
+    {
+      "at": "2026-12-08T13:19:22.824917600Z",
+      "kind": "camo",
+      "item": "crescent",
+      "cat": "tabby",
+      "xp": 300
+    },
+    {
+      "at": "2026-12-08T13:19:22.824928800Z",
+      "kind": "achievement",
+      "item": "cat_lvl_25",
+      "coins": 500
+    },
+    {
+      "at": "2026-12-08T13:19:22.824952400Z",
+      "kind": "achievement",
+      "item": "abandon_1",
+      "coins": 5
+    },
+    {
+      "at": "2026-12-08T13:19:22.824961500Z",
+      "kind": "achievement",
+      "item": "sessions_10",
+      "coins": 50
+    },
+    {
+      "at": "2026-12-08T13:19:22.824977500Z",
+      "kind": "purchase",
+      "item": "cat:tuxedo",
+      "coins": -90
+    },
+    {
+      "at": "2026-12-08T13:19:22.824983200Z",
+      "kind": "purchase",
+      "item": "room:rug",
+      "coins": -40
+    },
+    {
+      "at": "2026-12-08T13:19:22.825024600Z",
+      "kind": "purchase",
+      "item": "acc:bow",
+      "coins": -30
+    },
+    {
+      "at": "2026-12-08T13:19:22.825027700Z",
+      "kind": "purchase",
+      "item": "toy:yarn",
+      "coins": -30
+    },
+    {
+      "at": "2026-12-08T13:19:22.825029600Z",
+      "kind": "purchase",
+      "item": "consumable:treat",
+      "coins": -40
+    },
+    {
+      "at": "2026-12-08T13:19:22.825031Z",
+      "kind": "purchase",
+      "item": "consumable:catnip",
+      "coins": -60
+    },
+    {
+      "at": "2026-12-08T13:19:22.825032900Z",
+      "kind": "perk",
+      "item": "dress_up_box",
+      "stars": -5,
+      "details": {
+        "rank": 1
+      }
+    }
+  ],
+  "dormant": {
+    "cats": {
+      "custom_dragon": {
+        "level": 12,
+        "xp": 34,
+        "equipped": {},
+        "variant": false,
+        "stats": {
+          "sessions": 0,
+          "focus_secs": 0.0,
+          "longest_session_min": 0.0,
+          "long_sessions": 0,
+          "best_chain_min": 0.0,
+          "early_sessions": 0,
+          "late_sessions": 0,
+          "day": null,
+          "day_sessions": 0,
+          "best_day_sessions": 0
+        },
+        "camos": [],
+        "camo": null
+      }
+    },
+    "room": {},
+    "equipped": {}
+  },
+  "app_version": "0.1.0",
+  "garden": {
+    "plots": 3,
+    "seeds": [
+      "mint",
+      "catnip"
+    ]
+  }
+}

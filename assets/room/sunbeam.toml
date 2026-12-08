@@ -1,0 +1,8 @@
+id = "sunbeam"
+name = "Sunbeam Patch"
+description = "A warm spot. Your cat naps in it between sessions."
+price = 250
+tier = 2
+slot = "rug"
+nap_spot = true
+art = "/ / / / / / / / / / / /"

@@ -1,0 +1,21 @@
+id = "lamp"
+name = "Floor Lamp"
+description = "Switches itself on at night."
+price = 70
+slot = "floor_left"
+art = '''
+  ___
+ /   \
+/_____\
+   |
+   |
+  _|_
+'''
+night = '''
+  ___
+ /***\
+/_____\
+ ' | '
+   |
+  _|_
+'''

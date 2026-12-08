@@ -1,0 +1,7 @@
+id = "yarn"
+name = "Ball of Yarn"
+description = "Rolls around the room."
+price = 30
+placement = "roam"
+fps = 4.0
+frames = ["(@)-~", "(@)~-", "(@)-~~", "(@)~"]

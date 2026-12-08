@@ -1,0 +1,10 @@
+id = "tuxedo"
+name = "Tuxedo"
+description = "Always dressed for the occasion."
+price = 90
+base = "shorthair"
+subst = { F = "#", P = "#" }
+[variant]
+name = "Dapper Tuxedo"
+subst = { E = "*" }
+extras = ["bowtie"]

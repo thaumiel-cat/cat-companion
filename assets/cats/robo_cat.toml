@@ -1,0 +1,11 @@
+id = "robo_cat"
+name = "Robo-cat"
+description = "Runs on purrs and lithium. Beep."
+price = 600
+tier = 2
+base = "shorthair"
+subst = { E = "#", N = "=", F = "+", G = "+", C = ":", P = "o" }
+extras = ["antenna"]
+[variant]
+name = "Mecha-Cat"
+subst = { E = "@", F = "#" }

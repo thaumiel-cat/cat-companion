@@ -1,0 +1,13 @@
+id = "hammock"
+name = "Hammock"
+description = "Your cat naps here when you're not focusing."
+price = 700
+tier = 3
+slot = "floor_right"
+nap_spot = true
+art = '''
+|             |
+|\___________/|
+| \_________/ |
+|             |
+'''

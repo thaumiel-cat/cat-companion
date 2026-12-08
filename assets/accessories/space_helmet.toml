@@ -1,0 +1,19 @@
+id = "space_helmet"
+name = "Space Helmet"
+hidden = true
+slot = "hat"
+[art.small]
+text = ".-."
+[art.medium]
+text = '''
+  .-~~~-.
+ /       \
+/_________\
+'''
+[art.large]
+text = '''
+    .-~~~~~~~~~-.
+  /               \
+ /                 \
+/___________________\
+'''

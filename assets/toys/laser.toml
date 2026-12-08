@@ -1,0 +1,7 @@
+id = "laser"
+name = "Laser Pointer"
+description = "The red dot. The eternal enemy."
+price = 50
+placement = "roam"
+fps = 6.0
+frames = ["*", ".", "*", "o"]

@@ -1,0 +1,27 @@
+id = "wizard_hat"
+name = "Wizard Hat"
+description = "Grants +0 magic. Looks like +10."
+price = 160
+tier = 2
+slot = "hat"
+[art.small]
+text = '''
+ *
+/_\
+'''
+[art.medium]
+text = '''
+   *
+  / \
+ / * \
+/_____\
+'''
+[art.large]
+text = '''
+     *
+    / \
+   / . \
+  /  *  \
+ /   .   \
+/_________\
+'''

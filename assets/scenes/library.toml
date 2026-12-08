@@ -1,0 +1,15 @@
+id = "library"
+name = "Old Library"
+description = "Shelves to the ceiling. Shh."
+price = 1200
+tier = 3
+wall = '''
+|[]|||[][]|||[]|=||
+|_________________|
+||[]|=|||[]||[][]||
+|_________________|
+'''
+floor = '''
+====
+~  ~
+'''

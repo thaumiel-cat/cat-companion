@@ -1,0 +1,13 @@
+id = "scratching_post"
+name = "Scratching Post"
+description = "Saves the sofa."
+price = 150
+tier = 2
+art = '''
+ ___
+|///|
+|\\\|
+|///|
+|\\\|
+=====
+'''

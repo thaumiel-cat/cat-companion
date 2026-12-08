@@ -1,0 +1,8 @@
+id = "fish_stick"
+name = "Fish on a Stick"
+description = "Dangles a tasty-looking fish."
+price = 120
+tier = 2
+placement = "dangle"
+fps = 2.0
+frames = ["<><", "<>>"]

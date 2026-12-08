@@ -1,0 +1,40 @@
+id = "japanese_garden"
+name = "Cherry Garden"
+description = "Petals drift past a quiet gate."
+price = 6
+currency = "stars"
+blocks = ["ceiling", "wall_left", "wall_center", "wall_right"]
+floor = '''
+----
+ . :
+'''
+[[features]]
+anchor = "top-left"
+dx = 2
+dy = 1
+art = '''
+  .:*:.:*.
+ *:.*:.:*:.
+  ':*.:*:'
+     ||
+     ||
+'''
+[[features]]
+anchor = "bottom-right"
+dx = -3
+art = '''
+==============
+ ===|====|===
+    |    |
+  --|----|--
+    |    |
+    |    |
+'''
+
+[[particles]]
+kind = "fall"
+glyphs = "*,'"
+rate = 4.0
+vx = 0.06
+vy = 0.18
+wobble = 0.5

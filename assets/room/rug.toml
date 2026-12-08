@@ -1,0 +1,6 @@
+id = "rug"
+name = "Round Rug"
+description = "Ties the room together."
+price = 40
+slot = "rug"
+art = "~{===================}~"

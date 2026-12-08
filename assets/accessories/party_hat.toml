@@ -1,0 +1,25 @@
+id = "party_hat"
+name = "Party Hat"
+description = "Every finished session is a celebration."
+price = 120
+tier = 2
+slot = "hat"
+[art.small]
+text = '''
+ o
+/^\
+'''
+[art.medium]
+text = '''
+  o
+ /.\
+/._.\
+'''
+[art.large]
+text = '''
+    o
+   /.\
+  / . \
+ /. . .\
+/_______\
+'''
