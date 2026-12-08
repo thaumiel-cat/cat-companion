@@ -14,4 +14,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "cat-companion-android"
-include(":core")
+include(":core", ":app")

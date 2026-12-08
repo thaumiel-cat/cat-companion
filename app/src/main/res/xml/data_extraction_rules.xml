@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android 12+: the save goes to the cloud backup and to a new phone. The
+     running timer (timer.json) depends on this phone's clock, so it stays. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="file" path="save.json" />
+    </cloud-backup>
+    <device-transfer>
+        <include domain="file" path="save.json" />
+    </device-transfer>
+</data-extraction-rules>

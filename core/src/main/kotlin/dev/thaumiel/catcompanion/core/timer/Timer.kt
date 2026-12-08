@@ -95,6 +95,10 @@ class Timer(var config: TimerConfig) {
     /** When the clock was last stopped (paused, or a break waiting to start). */
     private var stoppedAt: Long? = null
 
+    /** When the phase that last finished really ended (Android: for wall-clock times after a catch-up). */
+    var lastEndedAt: Long = 0
+        private set
+
     fun startFocus(now: Long, minutes: Double) {
         onTime = focusEnded?.let { (at, allowed) -> mulF(sinceSat(now, at), scale) <= allowed } ?: false
         focusEnded = null
@@ -149,6 +153,7 @@ class Timer(var config: TimerConfig) {
                 // Credit the moment the target was reached, not when we noticed.
                 val overshoot = divF(maxOf(0L, elapsed - target), maxOf(scale, 1e-9))
                 val ended = now - overshoot
+                lastEndedAt = ended
                 cycle += 1
                 val long = config.longEvery > 0 && cycle % config.longEvery == 0
                 phase = if (long) Phase.LongBreak else Phase.ShortBreak
@@ -167,6 +172,7 @@ class Timer(var config: TimerConfig) {
             Phase.ShortBreak, Phase.LongBreak -> {
                 val overshoot = divF(maxOf(0L, elapsed - target), maxOf(scale, 1e-9))
                 val breakEnded = now - overshoot
+                lastEndedAt = breakEnded
                 val ended = focusEnded
                 resetIdle()
                 focusEnded = ended
