@@ -1,7 +1,6 @@
 # Cat Companion for Android: plan
 
-A Kotlin + Jetpack Compose rewrite of the terminal game
-[cat-companion-tui](https://github.com/thaumiel-cat/cat-companion-tui) (Rust,
+A Kotlin + Jetpack Compose rewrite of the desktop terminal game (Rust,
 ratatui). The rules, the content and the save file are the same; the screens
 are adapted for touch.
 
@@ -120,9 +119,9 @@ Export/import uses the system file picker (`CreateDocument` /
 ## Decisions
 
 - **Separate repository.** The prompt asked for an `android/` folder in the
-  desktop repo. The owner chose a new private repo instead, first named
+  desktop repo. The owner chose a new repo instead, first named
   `cat-companion-android` and renamed to `thaumiel-cat/cat-companion` on
-  2026-12-08 to make it the main one (the desktop repo is `cat-companion-tui`).
+  2026-12-08 to make it the main one.
   So the Gradle project is at the repo root, and `assets/` is a synced copy
   rather than the same folder: a git submodule of a private repo would need an
   extra CI token. `assets/.upstream-commit` and `scripts/sync-assets.sh` keep

@@ -1,9 +1,9 @@
 # Cat Companion for Android
 
-The Android version of [cat-companion-tui](https://github.com/thaumiel-cat/cat-companion-tui),
-the terminal focus timer, written in Kotlin and Jetpack Compose. It has the same
-rules, the same content (the `assets/` TOML files) and the same `save.json`
-format. Screens are drawn as an ASCII grid in a monospace font, like the terminal.
+The Android version of the Cat Companion terminal focus timer, written in
+Kotlin and Jetpack Compose. It has the same rules, the same content (the
+`assets/` TOML files) and the same `save.json` format. Screens are drawn as an
+ASCII grid in a monospace font, like the terminal.
 
 Leaving the app during a focus session works like Focus Friend. Locking the
 phone is fine. Switching to another app starts a grace period (10 s by default)

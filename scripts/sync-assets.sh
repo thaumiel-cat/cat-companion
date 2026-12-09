@@ -1,21 +1,15 @@
 #!/usr/bin/env bash
-# Refresh assets/ from the desktop repo (thaumiel-cat/cat-companion-tui), the
-# source of the game content. Usage: scripts/sync-assets.sh [path-to-desktop-checkout]
-# Without a path it clones the desktop repo's default branch with `gh`.
+# Refresh assets/ from a checkout of the desktop repo, the source of the game
+# content. Usage: scripts/sync-assets.sh path-to-desktop-checkout
 #
 # bases/, cats/, accessories/, cat_parts/ and outdoors/ are Android-only (the cats are
 # hand-drawn region masks for high-resolution ASCII; outdoors/ is the focus run), so they are kept. Files that changed upstream in those
 # folders are listed so they can be merged by hand.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
-src="${1:-}"
+src="${1:?usage: scripts/sync-assets.sh path-to-desktop-checkout}"
 tmp=()
 trap 'rm -rf "${tmp[@]}"' EXIT
-if [ -z "$src" ]; then
-  src="$(mktemp -d)"
-  tmp+=("$src")
-  gh repo clone thaumiel-cat/cat-companion-tui "$src" -- --depth 1 --quiet
-fi
 own=(bases cats accessories cat_parts outdoors)
 keep="$(mktemp -d)"
 tmp+=("$keep")
@@ -26,7 +20,7 @@ rm -rf "$here/assets"
 cp -r "$src/assets" "$here/assets"
 for d in "${own[@]}"; do rm -rf "$here/assets/$d"; cp -r "$keep/$d" "$here/assets/$d"; done
 git -C "$src" rev-parse HEAD > "$here/assets/.upstream-commit"
-echo "assets/ now matches cat-companion-tui@$(cat "$here/assets/.upstream-commit"), except ${own[*]}."
+echo "assets/ now matches desktop@$(cat "$here/assets/.upstream-commit"), except ${own[*]}."
 
 # Upstream changes in the Android-only folders, to merge by hand.
 if [ -n "$old" ] && git -C "$src" cat-file -e "$old" 2>/dev/null; then
