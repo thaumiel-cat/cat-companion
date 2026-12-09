@@ -69,6 +69,13 @@ class Grid(val width: Int, val height: Int) {
     /** The cat, drawn in finer text over the cells (Android). */
     var fine: FineLayer? = null
 
+    /**
+     * How far the camera has zoomed out (Android): below 1 this grid has more
+     * cells than fit and is shown shrunk, so the room looks bigger around a
+     * cat of its usual size. Things are sized for the grid it stands in for.
+     */
+    var zoom: Double = 1.0
+
     val area get() = Rect(0, 0, width, height)
 
     fun char(x: Int, y: Int) = chars[y * width + x]

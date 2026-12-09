@@ -6,6 +6,7 @@ import dev.thaumiel.catcompanion.core.content.Pose
 import dev.thaumiel.catcompanion.core.content.Size
 import dev.thaumiel.catcompanion.core.render.cat.CatImage
 import dev.thaumiel.catcompanion.core.render.cat.PlacedAcc
+import dev.thaumiel.catcompanion.core.render.cat.PoseSpec
 import java.io.File
 import kotlin.test.Test
 
@@ -92,6 +93,11 @@ class CatPreviewTest {
             html(paintLook(catCanvas(cat.variant, poseSpec(Pose.Sit, 0.0), Size.Large), cat.variant, 0.0, Fx.Rgb), out)
             for (size in listOf(Size.Medium, Size.Small)) html(paintLook(catCanvas(cat.look, poseSpec(Pose.Sit, 0.0), size), cat.look, 0.0, Fx.Rgb), out)
             for (f in 1..3) html(paintLook(catCanvas(cat.look, poseSpec(Pose.Tail, f / 6.0), Size.Large, mirrored = f == 3), cat.look, 0.0, Fx.Rgb), out)
+            out.append("</div><div class=row>")
+            // Playing with toys: every side-on move, frame by frame.
+            for ((m, frames) in cat.look.art.moves) for (f in frames.indices) {
+                html(paintLook(catCanvas(cat.look, PoseSpec(move = m, moveFrame = f), Size.Large), cat.look, 0.0, Fx.Rgb), out)
+            }
             out.append("</div><div class=row>")
             // The gallop, frame by frame, then a frame in mono and at the smaller sizes.
             for (f in 0 until 4) html(paintLook(catCanvas(cat.look, poseSpec(Pose.Run, f / 10.0), Size.Large), cat.look, 0.0, Fx.Rgb), out)

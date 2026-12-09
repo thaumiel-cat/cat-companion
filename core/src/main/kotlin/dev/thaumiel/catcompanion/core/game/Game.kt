@@ -234,7 +234,7 @@ class Game(
             focusPaused = timer.focusing && !timer.running,
             tailUnlocked = save.active().level >= TAIL_LEVEL,
             toyPlay = toy?.play == true,
-            romp = toy?.let { RompKind.forToy(it.placement, it.play) },
+            romp = toy?.let { RompKind.of(it) },
             napSpot = save.room.values.any { id -> reg.roomItem(id)?.napSpot == true },
         )
     }

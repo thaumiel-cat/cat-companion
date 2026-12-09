@@ -54,7 +54,7 @@ class Animator(private val rng: Rng) {
     private fun stopRomp(t: Double) {
         val r = romp ?: return
         romp = null
-        if (r.kind == RompKind.Chase) toyRest = if (t >= r.end) r.rest() else r.toyAt(t)
+        if (r.kind != RompKind.Dangle) toyRest = r.toyAt(minOf(t, r.end))
     }
 
     val romping: Boolean get() = romp != null
@@ -90,6 +90,8 @@ class Animator(private val rng: Rng) {
             stopRomp(t)
             until = t
         }
+        // A romp lasts as long as its choreography turns out to in the room it is drawn in.
+        romp?.let { if (t < it.end) return }
         if (t < until) return
         if (romp != null) {
             stopRomp(t)

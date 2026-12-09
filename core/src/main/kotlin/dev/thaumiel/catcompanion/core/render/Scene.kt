@@ -113,7 +113,8 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
     val cat = v.reg.cat(v.cat) ?: v.reg.cats.firstOrNull() ?: return Drawn()
     val camo = v.camo?.let { v.reg.camo(it) }
     val look = cat.lookFor(v.variant, camo?.id)
-    val size = chooseSize(look, area.width, wall.height, v.sizePref)
+    // Zoomed out, the cat keeps the size it has close up.
+    val size = chooseSize(look, (area.width * grid.zoom).toInt(), (wall.height * grid.zoom).toInt(), v.sizePref)
     val sitC = catCanvas(look, PoseSpec(), size)
     val (sitW, sitH) = cellsOf(sitC)
 
@@ -139,24 +140,20 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
     // The face is the cat's centre: poses keep it in place, and mirroring turns about it.
     val faceX = sitC.anchors["face"]?.first ?: (sitC.w / 2.0)
     val head = (faceX / 2).toInt()
+    val kind = toy?.let { RompKind.of(it) }
+    val romp = v.romp?.takeIf { it.kind == kind }
     val g = Geometry(
         left = area.left, right = area.right, top = area.top, floor = floorY,
         home = catX0 + head, catHw = maxOf(head, sitW - head), catTop = catRect.y,
         toyW = toyW, toyH = toyH,
-    )
-    val kind = toy?.let { RompKind.forToy(it.placement, it.play) }
-    val romp = v.romp?.takeIf { it.kind == kind }
-    val frame = when {
-        kind == RompKind.Chase && romp != null -> romp.chaseFrame(v.t, g)
-        kind == RompKind.Dangle && romp != null -> romp.dangleFrame(v.t, g)
-        else -> Frame.resting(g, v.pose, v.toyRest)
-    }
+    ).let { if (romp != null) sideOn(it, look, size) else it }
+    val frame = romp?.frameAt(v.t, g) ?: Frame.resting(g, v.pose, v.toyRest)
 
     val placed = placedAccessories(v, look)
-    val spec = poseSpec(frame.pose, v.t, v.t - v.poseStart)
+    val spec = frame.spec ?: poseSpec(frame.pose, v.t, v.t - v.poseStart)
     val c = catCanvas(look, spec, size, frame.facingLeft, placed)
     val floorAt = c.anchors["floor"]?.second ?: c.h.toDouble()
-    val fy = floorY * 2 - rnd(floorAt) - frame.hop * 2
+    val fy = floorY * 2 - rnd(floorAt) - rnd(frame.lift)
     val fx0 = if (spec.sleep) {
         // Napping: centred where it sits, moved to the least-covered spot inside the room.
         val (sleepW, sleepH) = cellsOf(c)
@@ -165,8 +162,11 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
             val r = rectOf(x, napY, sleepW, sleepH)
             occupied.drop(1).sumOf { it.intersection(r).area }
         } * 2
+    } else if (frame.spec != null) {
+        // Side on: the balance point follows the cat's path.
+        rnd(frame.x - (c.anchors["centre"] ?: c.anchors["back"])!!.first)
     } else {
-        frame.cat * 2 + 1 - rnd(c.anchors["face"]?.first ?: (c.w / 2.0))
+        rnd(frame.x) + 1 - rnd(c.anchors["face"]?.first ?: (c.w / 2.0))
     }
 
     val lure = if (toy?.placement == Placement.Dangle) lureAt(v.t, romp, g) else null
@@ -178,9 +178,10 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
         val tart = toy.artAt(v.t)
         when (toy.placement) {
             Placement.Beside, Placement.Front -> fixedToy?.let { grid.blit(area, it.x, it.y, tart, Style.BASE) }
-            Placement.Roam -> {
+            Placement.Roam -> if (frame.toyShown) {
                 val x = frame.toy - toyW / 2
-                grid.blitFlipped(area, x, floorY - tart.height, tart, if (frame.toyRight) frame.toy else null) { _, _, _ -> Style.BASE }
+                val style = if (kind == RompKind.Laser) Style.ACCENT else Style.BASE
+                grid.blitFlipped(area, x, floorY - tart.height - rnd(frame.toyLift / 2), tart, if (frame.toyRight) frame.toy else null) { _, _, _ -> style }
             }
             Placement.Dangle -> lure?.let { grid.blit(area, it.end.first - tart.width / 2, it.end.second, tart, Style.BASE) }
         }
@@ -192,6 +193,21 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
         grid.text(area, (fx0 + b[2]) / 2 - 1, (fy + b[1]) / 2 - 1, z, Style.DIM)
     }
     return drawn
+}
+
+/** [g] with the cat's size side on, which a romp plans its leaps and runs by. */
+private fun sideOn(g: Geometry, look: CatLook, size: Size): Geometry {
+    if (look.art.moves.isEmpty()) return g
+    val walk = catCanvas(look, PoseSpec(move = "walk"), size)
+    val rear = catCanvas(look, PoseSpec(move = "rear"), size)
+    val len = (walk.anchors["face"]?.first ?: walk.w.toDouble()) - (walk.anchors["tail"]?.first ?: 0.0)
+    val floorAt = walk.anchors["floor"]?.second ?: walk.h.toDouble()
+    val rearFloor = rear.anchors["floor"]?.second ?: rear.h.toDouble()
+    return g.copy(
+        bodyLen = maxOf(rnd(len), 6),
+        bodyH = maxOf(rnd(floorAt - walk.bounds()[1]), 4),
+        reachH = maxOf(rnd(rearFloor - rear.bounds()[1]), 6),
+    )
 }
 
 /** The accessories the cat wears in [v] (its breed's extras first), one per slot. */

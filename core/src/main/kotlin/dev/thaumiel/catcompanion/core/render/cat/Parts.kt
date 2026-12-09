@@ -125,8 +125,12 @@ class TailFrame(val mask: Mask, val front: Boolean)
 /** [run] streams behind a running cat; null draws the sleeping tail instead. */
 class TailArt(val id: String, val frames: List<TailFrame>, val sleep: TailFrame, val run: TailFrame? = null)
 
-/** Everything a breed is drawn from. [size] scales the whole cat (1 is a normal cat). */
-class CatArt(val base: BaseArt, val ears: EarArt, val tail: TailArt, val size: Double = 1.0)
+/**
+ * Everything a breed is drawn from. [size] scales the whole cat (1 is a normal
+ * cat). [moves] are the side-view poses for playing (walk, stalk, leap, ...),
+ * shared by every base.
+ */
+class CatArt(val base: BaseArt, val ears: EarArt, val tail: TailArt, val size: Double = 1.0, val moves: Map<String, List<Mask>> = emptyMap())
 
 /**
  * Accessory art: palette keys per fine cell (see-through '.' or ' '), at
@@ -146,6 +150,9 @@ data class PoseSpec(
     /** Running: [runFrame] picks the gallop frame (looped). */
     val run: Boolean = false,
     val runFrame: Int = 0,
+    /** A side-view play pose from cat_parts/moves.toml, and which of its frames; wins over [run]. */
+    val move: String? = null,
+    val moveFrame: Int = 0,
     val head: String = "neutral",
     val eyes: Eyes = Eyes.Open,
     /** "play" or "groom", and which of its frames. */
@@ -258,16 +265,19 @@ fun compose(art: CatArt, pose: PoseSpec, accs: List<PlacedAcc> = emptyList()): C
     val parts = mutableListOf<Placed>()
     val anchors = HashMap<String, Pt>()
     val base = art.base
-    val running = pose.run && base.run.isNotEmpty()
+    val moveFrames = pose.move?.let { art.moves[it] }?.takeIf { it.isNotEmpty() }
+    // Moves and the gallop are side on: their bodies include the head and its profile ears.
+    val running = moveFrames != null || (pose.run && base.run.isNotEmpty())
     val body = when {
         pose.sleep -> base.sleep
+        moveFrames != null -> moveFrames[Math.floorMod(pose.moveFrame, moveFrames.size)]
         running -> base.run[Math.floorMod(pose.runFrame, base.run.size)]
         else -> base.sit
     }
     parts += Placed(body, 0, 0, PartKind.Body, 1, 30)
     if (pose.sleep || running) {
         // The sleeping and running bodies include the head; ears and tail attach to them.
-        for (k in listOf("hat", "face", "neck", "back")) body.anchors[k]?.let { anchors[k] = it }
+        for (k in listOf("hat", "face", "neck", "back", "centre")) body.anchors[k]?.let { anchors[k] = it }
         // A running cat is side on and draws its own ears.
         if (!running) {
             val far = body.anchor("ear_far") - art.ears.far.anchor("base")

@@ -162,6 +162,7 @@ class Registry(
             val bases = sortedMapOf<String, T>()
             val ears = sortedMapOf<String, T>()
             val tails = sortedMapOf<String, T>()
+            val moves = sortedMapOf<String, T>()
             val cats = sortedMapOf<String, T>()
             val accessories = sortedMapOf<String, T>()
             val room = sortedMapOf<String, T>()
@@ -202,6 +203,7 @@ class Registry(
                         "cat_parts" -> {
                             t.tables("ears").forEach { ears[it.str("id")] = it }
                             t.tables("tail").forEach { tails[it.str("id")] = it }
+                            t.tables("move").forEach { moves[it.str("id")] = it }
                         }
                         "cats" -> cats[t.str("id")] = t.also { it.str("name"); it.str("base") }
                         "accessories" -> accessories[t.str("id")] = t
@@ -243,9 +245,10 @@ class Registry(
             val baseArt = parts(bases, ::resolveBase)
             val earArt = parts(ears, ::resolveEars)
             val tailArt = parts(tails, ::resolveTail)
+            val moveArt = parts(moves, ::resolveMove)
 
             val reg = Registry(
-                cats = finish(cats, { resolveCat(it, baseArt, earArt, tailArt, camoList) }, { it.meta }),
+                cats = finish(cats, { resolveCat(it, baseArt, earArt, tailArt, camoList, moveArt) }, { it.meta }),
                 accessories = finish(accessories, ::resolveAccessory, { it.meta }),
                 room = finish(room, ::resolveRoom, { it.meta }),
                 toys = finish(toys, ::resolveToy, { it.meta }),

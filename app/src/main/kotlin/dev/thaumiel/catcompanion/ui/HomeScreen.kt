@@ -1,5 +1,8 @@
 package dev.thaumiel.catcompanion.ui
 
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -56,11 +59,18 @@ fun HomeScreen(store: GameStore) {
     }
 }
 
+/** How far the camera pulls back while the cat plays with a toy: the room grows to 1/0.6 of its size each way. */
+private const val PLAY_ZOOM = 0.6f
+
 @Composable
 internal fun Scene(store: GameStore, modifier: Modifier) {
     store.frame.longValue
     val game = store.game
-    AsciiGrid(store.frame.longValue, modifier) { g ->
+    // Zoom out as a romp starts (it opens with the cat watching, so the camera has time), and back in once it's over.
+    val romping = game.anim.romping
+    val scale by animateFloatAsState(if (romping) PLAY_ZOOM else 1f, tween(900, easing = FastOutSlowInEasing), label = "camera")
+    val zoomed = romping || scale < 0.999f
+    AsciiGrid(store.frame.longValue, modifier, zoomed = zoomed, zoomOut = PLAY_ZOOM, scale = { scale }) { g ->
         val v = View.home(game.reg, game.save, game.t, game.pose(), game.particles).copy(romp = game.anim.romp, toyRest = game.anim.toyRest, poseStart = game.anim.poseStart)
         val drawn = drawView(g, g.area, v)
         game.anim.bubble?.let { speechBubble(g, drawn, it) }

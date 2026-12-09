@@ -89,6 +89,17 @@ internal fun resolveBase(raw: T): BaseArt {
     )
 }
 
+/** Anchors every move frame needs: the run's, plus the balance point the game moves the cat by. */
+internal val MOVE_ANCHORS = RUN_ANCHORS + "centre"
+
+/** A move (`[[move]]` in cat_parts/moves.toml): side-view frames for playing with toys, shared by every base. */
+internal fun resolveMove(raw: T): List<Mask> {
+    val id = raw.str("id")
+    val frames = raw.tables("frame").mapIndexed { i, f -> parseMask("move '$id' frame $i", f, MOVE_ANCHORS) }
+    if (frames.isEmpty()) throw ContentError("move '$id' has no frames")
+    return frames
+}
+
 /** Ears (`[[ears]]` in cat_parts/ears.toml): a far and a near ear, each anchored at its base. */
 internal fun resolveEars(raw: T): EarArt {
     val id = raw.str("id")
@@ -128,7 +139,7 @@ internal fun camoPattern(c: CamoDef): Pattern = c.pattern ?: when (c.subst["F"])
     else -> Pattern.Pinstripe
 }
 
-internal fun resolveCat(raw: T, bases: Map<String, BaseArt>, ears: Map<String, EarArt>, tails: Map<String, TailArt>, camos: List<CamoDef>): CatDef {
+internal fun resolveCat(raw: T, bases: Map<String, BaseArt>, ears: Map<String, EarArt>, tails: Map<String, TailArt>, camos: List<CamoDef>, moves: Map<String, List<Mask>> = emptyMap()): CatDef {
     val meta = raw.meta()
     val id = meta.id
     val baseName = raw.str("base")
@@ -140,6 +151,7 @@ internal fun resolveCat(raw: T, bases: Map<String, BaseArt>, ears: Map<String, E
         ears[earName] ?: throw ContentError("cat '$id': unknown ears '$earName' (use ${ears.keys.joinToString()})"),
         tails[tailName] ?: throw ContentError("cat '$id': unknown tail '$tailName' (use ${tails.keys.joinToString()})"),
         (raw.doubleOrNull("size") ?: 1.0).also { if (it !in 0.7..1.3) throw ContentError("cat '$id': size should be 0.7 to 1.3") },
+        moves,
     )
     val extras = raw.strings("extras")
     val style = parseStyle(raw, "style") ?: CatStyle.Normal

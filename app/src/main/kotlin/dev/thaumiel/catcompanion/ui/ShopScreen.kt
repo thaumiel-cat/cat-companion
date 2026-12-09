@@ -263,7 +263,7 @@ private fun previewView(game: Game, e: Entry, st: PreviewState): View? {
         }
         Kind.Toy -> {
             val toy = game.reg.toy(item.id) ?: return null
-            val kind = RompKind.forToy(toy.placement, toy.play)
+            val kind = RompKind.of(toy)
             if (kind != null) {
                 val r = st.romp
                 if (r == null || r.kind != kind || game.t >= r.end + 1.0) st.romp = Romp.new(kind, game.t, DEFAULT_REST, game.rng)

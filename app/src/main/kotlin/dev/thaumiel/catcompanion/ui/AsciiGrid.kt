@@ -1,7 +1,14 @@
 package dev.thaumiel.catcompanion.ui
 
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.requiredSize
+import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.layout.size
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -33,9 +40,23 @@ import dev.thaumiel.catcompanion.core.render.Style
  * terminal. [draw] fills a Grid of the size that fits; the cells are drawn as
  * one block of styled text, and the cat (the grid's fine layer) as a second
  * block at half the size on top. [frame] changes whenever it should be redrawn.
+ *
+ * The camera: while [zoomed], the grid has room for 1/[zoomOut] as many cells
+ * each way and is shown at [scale] about its bottom middle (the floor under
+ * the cat). At scale 1 it looks as it does close up, cropped to the space; at
+ * [zoomOut] all of it fits. Animating [scale] between them is a smooth zoom,
+ * since the grid itself stays the same.
  */
 @Composable
-fun AsciiGrid(frame: Long, modifier: Modifier = Modifier, fontSize: TextUnit = 12.sp, draw: (Grid) -> Unit) {
+fun AsciiGrid(
+    frame: Long,
+    modifier: Modifier = Modifier,
+    fontSize: TextUnit = 12.sp,
+    zoomed: Boolean = false,
+    zoomOut: Float = 1f,
+    scale: () -> Float = { 1f },
+    draw: (Grid) -> Unit,
+) {
     val palette = LocalPalette.current
     val measurer = rememberTextMeasurer()
     val style = remember(fontSize) {
@@ -58,21 +79,40 @@ fun AsciiGrid(frame: Long, modifier: Modifier = Modifier, fontSize: TextUnit = 1
         val w = measurer.measure("MMMMMMMMMM", half).size.width / 10f
         half.copy(letterSpacing = with(density) { (cell.first / 2 - w).toSp() })
     }
-    BoxWithConstraints(modifier) {
-        val cols = (constraints.maxWidth / cell.first).toInt().coerceAtLeast(1)
-        val rows = (constraints.maxHeight / cell.second).toInt().coerceAtLeast(1)
-        val grid = remember(cols, rows, frame, draw) { Grid(cols, rows).also(draw) }
-        BasicText(text = annotate(grid, palette), style = style.copy(color = palette.fg), softWrap = false, maxLines = rows)
-        val solid = LocalSolidCat.current
-        grid.fine?.let { layer ->
-            if (solid) SolidLayer(layer, palette, cell.first / 2, cell.second / 2)
-            else BasicText(
-                text = annotate(layer, palette),
-                style = fineStyle.copy(color = palette.fg),
-                softWrap = false,
-                maxLines = layer.h,
-                modifier = Modifier.offset { IntOffset((layer.x * cell.first / 2).roundToInt(), (layer.y * cell.second / 2).roundToInt()) },
-            )
+    BoxWithConstraints(modifier.clipToBounds()) {
+        val z = if (zoomed) zoomOut.coerceIn(0.2f, 1f) else 1f
+        // Zoomed, a bigger grid of the same cells; its width keeps the parity of the close-up one, so the middle stays put.
+        val baseCols = (constraints.maxWidth / cell.first).toInt().coerceAtLeast(1)
+        val cols = if (z < 1f) (baseCols / z).toInt().let { if ((it - baseCols) % 2 != 0) it + 1 else it } else baseCols
+        val rows = (constraints.maxHeight / z / cell.second).toInt().coerceAtLeast(1)
+        val grid = remember(cols, rows, frame, draw, z) { Grid(cols, rows).also { it.zoom = z.toDouble() }.also(draw) }
+        val density = LocalDensity.current
+        val w = with(density) { (cols * cell.first).toDp() }
+        val h = with(density) { (rows * cell.second).toDp() }
+        Box(
+            Modifier
+                .align(Alignment.BottomCenter)
+                .wrapContentSize(Alignment.BottomCenter, unbounded = true)
+                .requiredSize(w, h)
+                .graphicsLayer {
+                    val s = if (z < 1f) scale() else 1f
+                    scaleX = s
+                    scaleY = s
+                    transformOrigin = TransformOrigin(0.5f, 1f)
+                },
+        ) {
+            BasicText(text = annotate(grid, palette), style = style.copy(color = palette.fg), softWrap = false, maxLines = rows)
+            val solid = LocalSolidCat.current
+            grid.fine?.let { layer ->
+                if (solid) SolidLayer(layer, palette, cell.first / 2, cell.second / 2)
+                else BasicText(
+                    text = annotate(layer, palette),
+                    style = fineStyle.copy(color = palette.fg),
+                    softWrap = false,
+                    maxLines = layer.h,
+                    modifier = Modifier.offset { IntOffset((layer.x * cell.first / 2).roundToInt(), (layer.y * cell.second / 2).roundToInt()) },
+                )
+            }
         }
     }
 }
