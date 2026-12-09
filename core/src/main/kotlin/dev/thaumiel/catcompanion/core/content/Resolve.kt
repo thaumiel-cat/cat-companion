@@ -309,11 +309,17 @@ internal fun resolveWallFx(t: T, what: String): WallFx {
         speed = t.doubleOrNull("speed") ?: 1.0,
         pulse = t.doubleOrNull("pulse") ?: 0.0,
         glitch = t.doubleOrNull("glitch") ?: 0.0,
+        surge = t.doubleOrNull("surge") ?: 0.0,
+        cascade = t.doubleOrNull("cascade") ?: 0.0,
+        smear = t.doubleOrNull("smear") ?: 0.0,
+        dropout = t.doubleOrNull("dropout") ?: 0.0,
         color = color("color"),
         glow = color("glow"),
+        hot = color("hot"),
     )
     if (fx.warp < 0 || fx.speed < 0) throw ContentError("$what: wall fx warp and speed can't be negative")
-    if (fx.pulse !in 0.0..1.0 || fx.glitch !in 0.0..1.0) throw ContentError("$what: wall fx pulse and glitch go from 0 to 1")
+    val unit = listOf("pulse" to fx.pulse, "glitch" to fx.glitch, "surge" to fx.surge, "cascade" to fx.cascade, "smear" to fx.smear, "dropout" to fx.dropout)
+    unit.firstOrNull { it.second !in 0.0..1.0 }?.let { throw ContentError("$what: wall fx ${it.first} goes from 0 to 1") }
     return fx
 }
 

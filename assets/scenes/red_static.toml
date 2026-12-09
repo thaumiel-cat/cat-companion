@@ -14,52 +14,19 @@ floor = '''
  ,  . '  .  ,
 '''
 
-# The wall bends, tears and breathes in waves of red.
+# The wall surges, tears and streams like corrupted data, crimson on black.
 [wall_fx]
-warp = 1.5
+warp = 1.2
 speed = 1.0
-pulse = 0.45
-glitch = 0.06
-color = "#3d0812"
-glow = "#ff3a4a"
-
-# A tear in the static that flickers open and closed.
-[[features]]
-anchor = "center"
-dx = 6
-fps = 4.0
-frames = ['''
-   ______
-  /::::::\
- |::::::::|
- |::::::::|
-  \::::::/
-''', '''
-   ______
-  /::!:::\
- |:::!!:::|
- |::::!:::|
-  \::::::/
-''', '''
-   __ ___
-  /::  ::\
- |:::  :::|
- |::::::::|
-  \:: :::/
-''', '''
-   ______
-  /::::::\
- |::::::::|
- |::::::::|
-  \::::::/
-''', '''
-   ______
-  /=====:\
- |:::::===|
- |==::::::|
-  \::::::/
-''']
-dim = true
+pulse = 0.5
+glitch = 0.2
+surge = 1.0
+cascade = 0.22
+smear = 0.3
+dropout = 0.05
+color = "#22030a"
+glow = "#e0182e"
+hot = "#ffd0c8"
 
 # Glitch blocks that wink in and out across the wall.
 [[particles]]

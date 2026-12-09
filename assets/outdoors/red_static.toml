@@ -28,7 +28,7 @@ art = '''
 ||:|||!|:||||:|!|
 |!||:|||:|!|||:||
 '''
-fx = { warp = 1.0, pulse = 0.4, glitch = 0.05, color = "#3d0812", glow = "#ff3a4a" }
+fx = { warp = 1.0, pulse = 0.5, glitch = 0.2, surge = 0.8, cascade = 0.2, smear = 0.3, dropout = 0.05, color = "#22030a", glow = "#e0182e", hot = "#ffd0c8" }
 
 [[sky]]
 top = 3

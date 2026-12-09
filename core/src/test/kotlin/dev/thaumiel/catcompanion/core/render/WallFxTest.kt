@@ -42,6 +42,24 @@ class WallFxTest {
         assertTrue(seen.all { it.r >= fx.color!!.r && it.r <= fx.glow!!.r })
     }
 
+    private val wild = fx.copy(surge = 0.9, cascade = 0.25, smear = 0.2, dropout = 0.05, hot = Rgb(0xff, 0xd0, 0xc8))
+
+    @Test fun aSurgePressesOutFromOnePointAndSagsBack() {
+        // Somewhere in the first surge the wall is pushed hard; much later in it, barely.
+        val peak = (0 until 40).maxOf { x -> (0 until 12).maxOf { y -> surgePush(wild, 40, 12, x, y, 0.25) } }
+        val late = (0 until 40).maxOf { x -> (0 until 12).maxOf { y -> surgePush(wild, 40, 12, x, y, 2.5) } }
+        assertTrue(peak > 0.5, "peak push $peak")
+        assertTrue(late < peak / 4, "late push $late should have sagged from $peak")
+    }
+
+    @Test fun theWildWallFlaresHotAndKeepsMoving() {
+        fun g(t: Double) = Grid(60, 20).also { it.tileFx(Rect(0, 0, 60, 20), pattern, wild, t, Fx.Rgb) }
+        assertTrue((0 until 12).any { anyHot(g(it * 0.21), wild) }, "cascade heads, smears and surges should flare hot")
+        val frames = (0 until 6).map { g(it / 12.0).toString() }.toSet()
+        assertEquals(6, frames.size, "every twelfth of a second should look different")
+        assertEquals(g(3.3).toString(), g(3.3).toString())
+    }
+
     @Test fun monoUsesTheThemeNotColour() {
         val g = draw(1.0, Fx.Mono)
         assertTrue(colours(g).isEmpty())

@@ -312,9 +312,18 @@ data class WallFx(
     val pulse: Double = 0.0,
     /** Chance (0 to 1) that a band of rows tears sideways for a moment. */
     val glitch: Double = 0.0,
-    /** Colour at rest and at the bright crest of each wave. */
+    /** Strength (0 to 1) of surges: something pressing from behind bulges the wall out and lights it up. */
+    val surge: Double = 0.0,
+    /** Share of columns (0 to 1) where the pattern streams downward like falling code. */
+    val cascade: Double = 0.0,
+    /** Chance (0 to 1) that a stretch of a row or column smears into one stretched character. */
+    val smear: Double = 0.0,
+    /** Chance (0 to 1) that a block of the wall drops out to black for a moment. */
+    val dropout: Double = 0.0,
+    /** Colour at rest, at the bright crest of each wave, and at the hottest flare. */
     val color: Rgb? = null,
     val glow: Rgb? = null,
+    val hot: Rgb? = null,
 )
 
 class SceneDef(
