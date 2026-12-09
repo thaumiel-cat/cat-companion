@@ -17,6 +17,16 @@ goes, and it reaches the goal as the timer ends. A line above it alternates
 "put your phone down" nudges with quotes, each credited to who said it. On
 breaks the cat sleeps; with no session running it plays with its toy.
 
+## Screenshots
+
+| Home | Focus session | Session complete |
+| --- | --- | --- |
+| <img src="docs/screenshots/home.png" width="240" alt="Home screen: the cat sitting in the Cosy Apartment above a 25:00 timer"> | <img src="docs/screenshots/focus.png" width="240" alt="Focus session: the cat running to the park pond while the timer counts down"> | <img src="docs/screenshots/levelup.png" width="240" alt="Level-up dialog listing coins, XP and an achievement"> |
+
+| Cats | Shop | Awards |
+| --- | --- | --- |
+| <img src="docs/screenshots/cats.png" width="240" alt="Cats tab: cat level, accessory slots and camo progress"> | <img src="docs/screenshots/shop.png" width="240" alt="Shop tab: cat preview and list of cats to buy"> | <img src="docs/screenshots/awards.png" width="240" alt="Awards tab: achievement list with progress bars"> |
+
 ## Building
 
 The easiest way is Android Studio (2026.2 or newer): open the repo folder and
