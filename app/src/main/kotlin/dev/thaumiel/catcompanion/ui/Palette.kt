@@ -21,14 +21,24 @@ data class Palette(val fg: Color, val bg: Color, val dim: Color, val accent: Col
         Role.Accent -> accent
     }
 
-    /** Foreground colour of a grid cell. */
+    private val fgRgb = rgbOf(fg)
+    private val bgRgb = rgbOf(bg)
+    private val readable = HashMap<Rgb, Color>()
+
+    /**
+     * Foreground colour of a grid cell. Fixed colours (cat fur, eyes, camo
+     * effects) are nudged toward the text colour when they would vanish into
+     * the background; coat marks keep theirs (see [Style.mark]).
+     */
     fun color(s: Style): Color {
-        val c = s.rgb?.let { rgb(it) } ?: of(s.role)
+        val c = s.rgb?.let { r -> if (s.mark) rgb(r) else readable.getOrPut(r) { rgb(r.readableOn(bgRgb, fgRgb)) } } ?: of(s.role)
         return if (s.dim) c.copy(alpha = c.alpha * 0.55f) else c
     }
 
     companion object {
         fun rgb(c: Rgb) = Color(c.argb)
+
+        private fun rgbOf(c: Color) = Rgb((c.red * 255).toInt(), (c.green * 255).toInt(), (c.blue * 255).toInt())
 
         fun from(t: Theme, systemDark: Boolean): Palette {
             val fg = t.fg?.let(::rgb) ?: if (systemDark) Color(0xFFE4E4E4) else Color(0xFF1C1C1C)

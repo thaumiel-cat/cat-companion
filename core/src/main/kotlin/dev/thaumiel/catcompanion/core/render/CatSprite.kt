@@ -57,6 +57,8 @@ fun poseSpec(pose: Pose, t: Double, local: Double = t): PoseSpec = when (pose) {
         else -> PoseSpec()
     }
     Pose.Groom -> PoseSpec(head = "groom", paw = "groom", pawFrame = (local * 2.5).toInt())
+    // About ten strides a second: a full gallop every 0.4 s.
+    Pose.Run -> PoseSpec(run = true, runFrame = (t * 10).toInt())
 }
 
 private data class CanvasKey(val look: CatLook, val pose: PoseSpec, val size: Size, val mirrored: Boolean, val accs: List<PlacedAcc>)

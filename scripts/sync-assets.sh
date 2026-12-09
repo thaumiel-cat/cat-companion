@@ -3,8 +3,8 @@
 # source of the game content. Usage: scripts/sync-assets.sh [path-to-desktop-checkout]
 # Without a path it clones the desktop repo's default branch with `gh`.
 #
-# bases/, cats/, accessories/ and cat_parts/ are Android-only (the cats are
-# hand-drawn region masks for high-resolution ASCII), so they are kept. Files that changed upstream in those
+# bases/, cats/, accessories/, cat_parts/ and outdoors/ are Android-only (the cats are
+# hand-drawn region masks for high-resolution ASCII; outdoors/ is the focus run), so they are kept. Files that changed upstream in those
 # folders are listed so they can be merged by hand.
 set -euo pipefail
 here="$(cd "$(dirname "$0")/.." && pwd)"
@@ -16,7 +16,7 @@ if [ -z "$src" ]; then
   tmp+=("$src")
   gh repo clone thaumiel-cat/cat-companion-tui "$src" -- --depth 1 --quiet
 fi
-own=(bases cats accessories cat_parts)
+own=(bases cats accessories cat_parts outdoors)
 keep="$(mktemp -d)"
 tmp+=("$keep")
 for d in "${own[@]}"; do cp -r "$here/assets/$d" "$keep/$d"; done

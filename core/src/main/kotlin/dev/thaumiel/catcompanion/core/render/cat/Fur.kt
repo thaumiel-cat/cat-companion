@@ -167,3 +167,43 @@ fun inkFor(pat: Pattern, base: Rgb, colors: CatColors, region: Region): Rgb = wh
         base.mix(colors.outline, 0.75)
     } else CatColors.shade(base, 0.45)
 }
+
+/**
+ * Coat marks for the flat style: fewer and bigger than [markAt], so they read
+ * at a glance. 0 or 1. Patterns without a bold form fall back to [markAt].
+ */
+fun markBold(pat: Pattern, f: FurPoint, seed: Int): Double {
+    val head = f.kind == PartKind.Head
+    val tail = f.kind == PartKind.Tail
+    if (f.letter == 'c' || f.letter == 'i') return 0.0
+    return when (pat) {
+        Pattern.Tabby -> when {
+            tail -> if (f.along > 0.82 || sin(f.along * 13) > 0.2) 1.0 else 0.0
+            f.letter == 'f' -> 0.0
+            head -> when {
+                // A bold "M": three short bars on the forehead, and a cheek stripe each side.
+                f.ny < 0.3 && listOf(0.37, 0.45, 0.53).any { abs(f.nx - it) < 0.035 } -> 1.0
+                (f.nx < 0.2 || f.nx > 0.82) && f.ny in 0.5..0.62 -> 1.0
+                else -> 0.0
+            }
+            f.kind != PartKind.Body -> 0.0
+            // A few wide bands down the body.
+            else -> if (sin(0.36 * f.x + 0.9 * sin(0.09 * f.y) + 0.6) > 0.35) 1.0 else 0.0
+        }
+        Pattern.Spots -> when {
+            tail -> if (sin(f.along * 12) > 0.3 || f.along > 0.85) 1.0 else 0.0
+            f.letter == 'f' -> 0.0
+            else -> {
+                val k = if (head) 0.3 else 0.13
+                if (cells2(f.x * k, f.y * k, seed + 3) < 0.3) 1.0 else 0.0
+            }
+        }
+        else -> if (markAt(pat, f, seed) >= 0.5) 1.0 else 0.0
+    }
+}
+
+/** A mark colour well away from the fur it sits on: dark ink on light fur, light on dark. */
+fun inkBold(pat: Pattern, base: Rgb, colors: CatColors, region: Region): Rgb = when (pat) {
+    Pattern.Stars, Pattern.Tortie -> inkFor(pat, base, colors, region)
+    else -> if (base.luminance > 0.12) base.mix(colors.line().mix(Rgb.BLACK, 0.3), 0.85) else base.mix(Rgb.WHITE, 0.35)
+}

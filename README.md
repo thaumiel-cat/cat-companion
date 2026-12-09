@@ -10,6 +10,13 @@ phone is fine. Switching to another app starts a grace period (10 s by default)
 and shows a "Your cat noticed you left!" notification. If you come back in
 time, the cat reacts. If you don't, the session is abandoned.
 
+During a focus session the cat runs side-on through an outdoor strip that
+matches the scene (a park pond for the apartment, a star for the space
+station), with the scenery scrolling behind it. A progress track fills as it
+goes, and it reaches the goal as the timer ends. A line above it alternates
+"put your phone down" nudges with quotes, each credited to who said it. On
+breaks the cat sleeps; with no session running it plays with its toy.
+
 ## Building
 
 The easiest way is Android Studio (2026.2 or newer): open the repo folder and
@@ -76,6 +83,7 @@ All paths are under `core/src/main/kotlin/dev/thaumiel/catcompanion/core/`.
 | `render/Grid.kt` | ratatui's `Buffer` + `Style` | A grid of chars with a style per cell. |
 | `render/Scene.kt` | `render/mod.rs` (`draw_view`) + `render/sprite.rs` | The room, cat, toys and features drawn into a `Grid`. |
 | `render/CatSprite.kt`, `render/cat/` | none (Android-only) | Cats: parts stacked per pose (`Parts.kt`), coat patterns (`Fur.kt`), characters and colours (`Paint.kt`), cached per pose and size, drawn as the grid's fine layer. |
+| `render/Run.kt` | none (Android-only) | The focus-session run: scrolling outdoors, goal, progress track and messages, all worked out from the timer so pausing freezes it. |
 | `render/Romp.kt`, `Anim.kt`, `Particles.kt`, `Fx.kt` | `render/romp.rs`, `anim.rs`, `particles.rs`, `fx.rs` | Animation and camo effects. `Anim.kt` also has the Android-only reactions and speech bubble. |
 | `render/Theme.kt` | `theme/mod.rs` | Themes from `themes.toml`. "terminal" and "auto" map to the system light/dark colours. |
 | `game/Game.kt` | `app.rs` | The `App` struct minus terminal I/O: screens, popups, shop and collection actions, settings, and leave detection (`onBackground`, `onForeground`, the grace deadline). `tick(now)` plays the role of the main loop's tick. |
@@ -114,11 +122,14 @@ happened, as when the Rust timer catches up after a suspend.
 
 `assets/` is copied from the desktop repo (`scripts/sync-assets.sh`, with the
 commit recorded in `assets/.upstream-commit`), except `bases/`, `cats/`,
-`accessories/` and `cat_parts/`, which are Android-only: cats are hand-drawn
+`accessories/`, `cat_parts/` and `outdoors/`, which are Android-only: cats are hand-drawn
 region masks turned into high-resolution ASCII (`core/.../render/cat/`), drawn
 in finer text over the room. A base holds the body, heads and raised paws,
 `cat_parts/` the ears and tails; a cat picks `ears`, `tail` and `size` and adds
-colours and a fur `pattern`; an accessory adds `[fine]` art.
+colours and a fur `pattern`; an accessory adds `[fine]` art. Bases also hold
+four `[[run]]` gallop frames, and tails a `[tail.run]` frame.
+`outdoors/<scene>.toml` holds each scene's run strip (sky layers, ground and
+goal), and `outdoors/messages.toml` the nudges and credited quotes.
 `./gradlew :core:test --tests '*CatPreviewTest*'` writes
 `core/build/cat-preview.html` to look at them all.
 The sync script keeps those folders and lists upstream changes in them to merge

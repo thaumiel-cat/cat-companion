@@ -2,6 +2,7 @@ package dev.thaumiel.catcompanion.core.render
 
 import dev.thaumiel.catcompanion.core.content.AccessoryDef
 import dev.thaumiel.catcompanion.core.content.Anchor
+import dev.thaumiel.catcompanion.core.content.CatLook
 import dev.thaumiel.catcompanion.core.content.Layer
 import dev.thaumiel.catcompanion.core.content.Placement
 import dev.thaumiel.catcompanion.core.content.Pose
@@ -150,13 +151,7 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
         else -> Frame.resting(g, v.pose, v.toyRest)
     }
 
-    val accs = mutableListOf<AccessoryDef>()
-    for (id in look.extras + v.accessories) {
-        val a = v.reg.accessory(id) ?: continue
-        accs.removeAll { it.slot == a.slot }
-        accs += a
-    }
-    val placed = accs.mapNotNull { a -> a.fine?.let { PlacedAcc(it, a.slot.key, a.layer == Layer.Behind) } }
+    val placed = placedAccessories(v, look)
     val spec = poseSpec(frame.pose, v.t, v.t - v.poseStart)
     val c = catCanvas(look, spec, size, frame.facingLeft, placed)
     val floorAt = c.anchors["floor"]?.second ?: c.h.toDouble()
@@ -198,11 +193,22 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
     return drawn
 }
 
+/** The accessories the cat wears in [v] (its breed's extras first), one per slot. */
+internal fun placedAccessories(v: View, look: CatLook): List<PlacedAcc> {
+    val accs = mutableListOf<AccessoryDef>()
+    for (id in look.extras + v.accessories) {
+        val a = v.reg.accessory(id) ?: continue
+        accs.removeAll { it.slot == a.slot }
+        accs += a
+    }
+    return accs.mapNotNull { a -> a.fine?.let { PlacedAcc(it, a.slot.key, a.layer == Layer.Behind) } }
+}
+
 /**
  * Put the cat's fine layer on the grid, trimmed to [area]: room cells under
  * any of its characters are cleared so the two layers don't mix.
  */
-private fun placeFine(grid: Grid, area: Rect, layer: FineLayer) {
+internal fun placeFine(grid: Grid, area: Rect, layer: FineLayer) {
     val img = layer.img
     val chars = img.chars.copyOf()
     for (y in 0 until img.h) for (x in 0 until img.w) {

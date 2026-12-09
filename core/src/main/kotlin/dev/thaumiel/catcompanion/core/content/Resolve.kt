@@ -64,6 +64,9 @@ private fun parseMask(what: String, t: T, need: List<String>): Mask {
     return m
 }
 
+/** Anchors every running frame needs, so the tail and accessories attach (it draws its own ears). */
+internal val RUN_ANCHORS = listOf("tail", "hat", "face", "neck", "back")
+
 internal fun resolveBase(raw: T): BaseArt {
     val id = raw.str("id")
     val what = "base '$id'"
@@ -82,6 +85,7 @@ internal fun resolveBase(raw: T): BaseArt {
         heads = heads,
         paws = paws,
         fluffy = raw.bool("fluffy", false),
+        run = raw.tables("run").mapIndexed { i, f -> parseMask("$what run[$i]", f, RUN_ANCHORS) },
     )
 }
 
@@ -98,7 +102,11 @@ internal fun resolveTail(raw: T): TailArt {
     fun frame(what: String, t: T) = TailFrame(parseMask("tail '$id' $what", t, listOf("root")), t.bool("front", false))
     val frames = raw.tables("frame").mapIndexed { i, f -> frame("frame $i", f) }
     if (frames.isEmpty()) throw ContentError("tail '$id' has no frames")
-    return TailArt(id, frames, frame("sleep", raw.tableOrNull("sleep") ?: throw ContentError("tail '$id': missing [tail.sleep]")))
+    return TailArt(
+        id, frames,
+        frame("sleep", raw.tableOrNull("sleep") ?: throw ContentError("tail '$id': missing [tail.sleep]")),
+        raw.tableOrNull("run")?.let { frame("run", it) },
+    )
 }
 
 private fun parsePattern(what: String, s: String?): Pattern? = s?.let {
@@ -294,4 +302,45 @@ internal fun resolveTheme(raw: T): ThemeDef = ThemeDef(
     bg = raw.strOrNull("bg") ?: "reset",
     dim = raw.strOrNull("dim") ?: "dim",
     accent = raw.strOrNull("accent") ?: "reset",
+)
+
+/** An outdoors file (Android): the run strip for one scene. */
+internal fun resolveOutdoor(raw: T): OutdoorDef {
+    val scene = raw.str("scene")
+    val what = "outdoors '$scene'"
+    fun art(t: T, key: String) = Art.parse(t.str(key)).also { if (it.width == 0) throw ContentError("$what: `$key` is empty") }
+    val goal = raw.tableOrNull("goal") ?: throw ContentError("$what: missing [goal]")
+    val mark = goal.strOrNull("mark") ?: "*"
+    if (mark.codePointCount(0, mark.length) != 1) throw ContentError("$what: goal mark should be one character")
+    val layers = raw.tables("sky").map { l ->
+        OutdoorLayer(
+            art = art(l, "art"),
+            speed = l.doubleOrNull("speed") ?: 0.0,
+            lift = l.intOrNull("lift") ?: 0,
+            top = l.intOrNull("top"),
+            gap = l.intOrNull("gap") ?: 0,
+            dim = l.bool("dim", false),
+        )
+    }
+    val speed = raw.doubleOrNull("speed") ?: 4.0
+    if (speed <= 0) throw ContentError("$what: speed should be above 0")
+    return OutdoorDef(
+        scene = scene,
+        goal = goal.str("name"),
+        far = art(goal, "far"),
+        near = art(goal, "near"),
+        mark = mark[0],
+        sink = (goal.intOrNull("sink") ?: 0).coerceIn(0, 2),
+        layers = layers,
+        ground = art(raw, "ground"),
+        speed = speed,
+    )
+}
+
+/** outdoors/messages.toml: nudges and credited quotes for the run screen. */
+internal fun resolveMessages(raw: T): Messages = Messages(
+    nudges = raw.tables("nudge").map { it.str("text") },
+    quotes = raw.tables("quote").map { q ->
+        Quote(q.str("text"), q.str("who").also { if (it.isBlank()) throw ContentError("messages: a quote has no `who`") }, q.strOrNull("source"))
+    },
 )

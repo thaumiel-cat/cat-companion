@@ -19,9 +19,9 @@ mask = '''
 ...bbccccccccccccbbbbbbbbb
 ...bbbcccc"cccccbbbbbbbbbbbb
 ....bbbccccccccbbbbbbbbbbbbbb
-....bbbbccc"ccbbbbb(bbbbbbbbbb
-.....bbbbccccbbbbbb(bbbbbbbbbbb
-.....bbbbbccbbbbbbb(bbbbbbbbbbbb
+....bbbbbbb"bbbbbbb(bbbbbbbbbb
+.....bbbbbbbbbbbbbb(bbbbbbbbbbb
+.....bbbbbbbbbbbbbb(bbbbbbbbbbbb
 .....bbbbbbbbbbbbbbb(bbbbbbbbbbbb
 .....bbbbb|bbbbbbbbb(bbbbbbbbbbbb
 .....bbbbb|bbbbbbbbbb\bbbbbbbbbbb
@@ -175,4 +175,104 @@ mask = '''
 bbbbbb
 bbbbbb
 .bbbbb
+'''
+
+# Running (focus sessions), side view facing right: a four-frame gallop.
+# Includes the head and its own small profile ears (the ear parts are drawn
+# for a cat facing the camera); the tail attaches at `tail`.
+[[run]]
+anchors = { tail = [5, 8], hat = [41, 4], face = [45, 6], neck = [35, 9], back = [20, 6] }
+mask = '''
+.
+.....................................p......p
+....................................bi.....bib
+...................................biib...biibb
+..................................bbbbbbbbbbbbbb
+.................................bbbbbbbbbbbbeebb
+...........bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbekbbb
+.......bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcnww
+.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcc_/
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbcccc..www
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbbbbcccc
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcc
+.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc
+.......bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+......bbbbbb...................bbb.bbb
+.....bbbbbb......................bbbbbb
+....bbbbbb........................bbb.bbb
+...bbbbbb..........................bbb.bbb
+..fffffff..........................ffffffff
+'''
+
+[[run]]
+anchors = { tail = [5, 7], hat = [41, 3], face = [45, 5], neck = [35, 8], back = [20, 5] }
+mask = '''
+.....................................p......p
+....................................bi.....bib
+...................................biib...biibb
+..................................bbbbbbbbbbbbbb
+.................................bbbbbbbbbbbbeebb
+...........bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbekbbb
+.......bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcnww
+.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcc_/
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbcccc..www
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbbbbcccc
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcc
+.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc
+.......bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+.........bbbbbb..............bbb.bbb
+.........bbbbbb...............bbbbbb
+..........bbbbbb..............bbb.bbb
+..........bbbbbb..............bbb.bbb
+..........fffffff.............ffffffff
+'''
+
+[[run]]
+anchors = { tail = [5, 7], hat = [41, 3], face = [45, 5], neck = [35, 8], back = [20, 5] }
+mask = '''
+.....................................p......p
+....................................bi.....bib
+...................................biib...biibb
+..................................bbbbbbbbbbbbbb
+.................................bbbbbbbbbbbbeebb
+...........bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbekbbb
+.......bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcnww
+.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcc_/
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbcccc..www
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbbbbcccc
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcc
+.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc
+.......bbbbbbbbbbbbbbbbbbbbbbbbbbbb
+...........bbbbbb.........bbb.bbb
+............bbb.bbb......bbbbbb
+..............bbbbbb....bbbbbb
+..............fffffff..fffffff
+'''
+
+[[run]]
+anchors = { tail = [5, 8], hat = [41, 4], face = [45, 6], neck = [35, 9], back = [20, 6] }
+mask = '''
+.
+.....................................p......p
+....................................bi.....bib
+...................................biib...biibb
+..................................bbbbbbbbbbbbbb
+.................................bbbbbbbbbbbbeebb
+...........bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbekbbb
+.......bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcnww
+.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcc_/
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbccbbbbbbbbcccc..www
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcccbbbbcccc
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccc
+....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbcc
+.....bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbc
+.......bbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+.........bbbb...................bbbbbb
+.........bbb......................bbbbbb
+.........bbbb.....................fffffff
+........bbbbb
+.......fffffff
 '''

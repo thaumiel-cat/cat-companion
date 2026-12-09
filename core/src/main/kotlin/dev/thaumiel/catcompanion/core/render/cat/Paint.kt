@@ -10,48 +10,29 @@ import dev.thaumiel.catcompanion.core.render.Style
 import dev.thaumiel.catcompanion.core.render.fxStyle
 
 /*
- * Turning a composed Canvas into characters, like a picture turned into
- * ASCII art: fur is a dense fill whose characters get heavier toward the
- * middle of each part (so parts look rounded), edges get a dotted line, and
- * eyes, nose and mouth get their own characters.
+ * Turning a composed Canvas into characters in the flat "sticker" style:
+ * every fur cell is one dense character in its region's flat colour, the
+ * silhouette is a solid line in the theme's text colour, and coat marks are
+ * big, bold and in a strong ink. Without colour (Fx.Mono) each region and
+ * the marks get their own character instead, so patterns still show.
  */
 
 /** Characters and styles for every cell of a canvas; ' ' cells are see-through. */
 class CatImage(val w: Int, val h: Int, val chars: CharArray, val styles: Array<Style>)
 
-/** Fill characters from light to heavy. */
-private val RAMP = arrayOf(":;", "+=;", "*+=", "xo*", "xoae", "%&$", "#@8%", "@#8")
+/** The one fill character for fur in colour. */
+internal const val FUR = '@'
 
-private fun ramp(tone: Double, h: Double): Char {
-    val r = RAMP[(tone.coerceIn(0.0, 0.999) * RAMP.size).toInt()]
-    return r[(h * r.length).toInt().coerceIn(0, r.length - 1)]
+/** Fill characters without colour, by region, and for marks. */
+internal fun monoFill(region: Region): Char = when (region) {
+    Region.Chest -> ':'
+    Region.Points -> '%'
+    Region.Patch -> 'x'
+    Region.Patch2, Region.Patch3 -> '&'
+    else -> 'o'
 }
 
-/**
- * Distance from each filled cell to the edge of its part, in cell widths
- * (a cell is about twice as tall as it is wide, so a step down counts 2).
- */
-private fun edgeDistance(c: Canvas): FloatArray {
-    val big = 1e6f
-    val d = FloatArray(c.w * c.h) { i -> if (c.filled(i)) big else 0f }
-    fun same(i: Int, j: Int) = c.filled(j) && c.group[j] == c.group[i]
-    fun relax(i: Int, x: Int, y: Int, cost: Float) {
-        if (!c.inside(x, y)) { d[i] = minOf(d[i], cost); return }
-        val j = c.idx(x, y)
-        d[i] = minOf(d[i], if (same(i, j)) d[j] + cost else cost)
-    }
-    for (y in 0 until c.h) for (x in 0 until c.w) {
-        val i = c.idx(x, y)
-        if (!c.filled(i)) continue
-        relax(i, x - 1, y, 1f); relax(i, x, y - 1, 2f); relax(i, x - 1, y - 1, 2.2f); relax(i, x + 1, y - 1, 2.2f)
-    }
-    for (y in c.h - 1 downTo 0) for (x in c.w - 1 downTo 0) {
-        val i = c.idx(x, y)
-        if (!c.filled(i)) continue
-        relax(i, x + 1, y, 1f); relax(i, x, y + 1, 2f); relax(i, x + 1, y + 1, 2.2f); relax(i, x - 1, y + 1, 2.2f)
-    }
-    return d
-}
+internal const val MONO_MARK = '#'
 
 /** Whether the cell at (x, y) is outside the part of cell [i] and below it (so [i] shows an edge there). */
 private fun outside(c: Canvas, i: Int, x: Int, y: Int): Boolean {
@@ -63,7 +44,7 @@ private fun outside(c: Canvas, i: Int, x: Int, y: Int): Boolean {
     return c.group[j] != c.group[i] && c.z[j] < c.z[i]
 }
 
-/** The outline character for an edge cell, from which sides face outward. */
+/** The outline character for an edge cell, from which sides face outward: a solid line. */
 private fun edgeChar(c: Canvas, i: Int, x: Int, y: Int, fluffy: Boolean, h: Double): Char? {
     val up = outside(c, i, x, y - 1)
     val dn = outside(c, i, x, y + 1)
@@ -76,18 +57,9 @@ private fun edgeChar(c: Canvas, i: Int, x: Int, y: Int, fluffy: Boolean, h: Doub
         up && rt -> '\\'
         dn && lf -> '\\'
         dn && rt -> '/'
-        up -> {
-            val ul = outside(c, i, x - 1, y - 1)
-            val ur = outside(c, i, x + 1, y - 1)
-            when {
-                fluffy && h < 0.3 -> '\''
-                !ul && ur -> '.'
-                ul && !ur -> '.'
-                else -> if (h < 0.5) '.' else '-'
-            }
-        }
+        up -> if (fluffy && h < 0.3) '\'' else '-'
         dn -> '_'
-        else -> if (fluffy && h < 0.25) (if (lf) '(' else ')') else (if (h < 0.5) ':' else '|')
+        else -> if (fluffy && h < 0.25) (if (lf) '(' else ')') else '|'
     }
 }
 
@@ -112,7 +84,6 @@ fun paintCat(c: Canvas, paint: CatPaint, style: CatStyle, t: Double, fx: Fx, flu
     val chars = CharArray(n) { ' ' }
     val styles = Array(n) { Style.BASE }
     val colors = paint.colors
-    val dist = edgeDistance(c)
     val line = colors.line()
     val pattern = paint.camo ?: paint.pattern
     val strength = if (paint.camo != null) 0.9 else paint.strength
@@ -125,13 +96,12 @@ fun paintCat(c: Canvas, paint: CatPaint, style: CatStyle, t: Double, fx: Fx, flu
         val col = rgb?.let { fx.color(it) }
         return if (col != null) base.copy(rgb = col, bold = bold) else base.copy(bold = bold)
     }
-    // The silhouette is drawn in the theme's own text colour (light on dark
-    // themes, dark on light ones), like a dotted outline; lines inside the
-    // cat (mouth, legs, toes) in the breed's line colour.
+    // The silhouette is a solid line in the theme's own text colour (light on
+    // dark themes, dark on light ones); lines inside the cat (mouth, legs,
+    // toes) are in the breed's line colour.
     val edgeStyle = if (paint.alpha < 1.0) Style.BASE.dimmed() else Style.BASE
     val lineStyle = if (fx == Fx.Mono) Style.DIM else st(line, bold = false)
-    // Thickness that counts as "the middle" of a part, in this canvas's cells.
-    val depth = 6.5 / c.unit
+    val mono = fx == Fx.Mono
 
     for (y in 0 until c.h) for (x in 0 until c.w) {
         val i = c.idx(x, y)
@@ -147,7 +117,7 @@ fun paintCat(c: Canvas, paint: CatPaint, style: CatStyle, t: Double, fx: Fx, flu
             chars[i] = accArt.glyphs[ch] ?: when {
                 !ch.isLetterOrDigit() -> ch
                 dark -> edgeChar(c, i, x, y, false, h) ?: '%'
-                else -> ramp(0.55 + 0.4 * smooth(dist[i] / depth), h)
+                else -> if (mono) '%' else '#'
             }
             styles[i] = if (dark) edgeStyle else st(rgb, bold = false)
             continue
@@ -189,27 +159,31 @@ fun paintCat(c: Canvas, paint: CatPaint, style: CatStyle, t: Double, fx: Fx, flu
             CellKind.Fill -> {
                 val f = FurPoint(c.kind[i], ch, c.lx[i].toDouble(), c.ly[i] * 2.0, c.nx[i].toDouble(), c.ny[i].toDouble(), c.along[i].toDouble())
                 val region = regionAt(paint, f)
-                var rgb = colors.fill(region)
-                val mark = markAt(pattern, f, paint.seed) * strength
-                if (mark > 0) rgb = rgb.mix(inkFor(pattern, rgb, colors, region), mark)
+                val rgb = colors.fill(region)
                 val edge = edgeChar(c, i, x, y, fluffy, h)
                 if (edge != null && region != Region.InnerEar) {
                     chars[i] = edge
                     styles[i] = edgeStyle
                     continue
                 }
-                // Rounded: heavier characters toward the middle of each part, a little darker low down.
-                val shade = smooth(dist[i] / depth)
-                // Coat marks are drawn in lighter characters as well as their own colour, so stripes read as bands.
-                val tone = (0.18 + 0.72 * shade + 0.1 * h - 0.12 * c.ny[i]) * (1 - 0.45 * mark)
-                var cell = rgb.mix(Rgb.BLACK, 0.2 * (1 - shade)).mix(Rgb.WHITE, 0.1 * shade * (1 - c.ny[i]))
-                if (region == Region.InnerEar) cell = rgb
-                chars[i] = if (region == Region.InnerEar) ramp(0.35 + 0.2 * h, h) else ramp(tone, hash3(x, y, 3, paint.seed))
-                var s = st(cell)
+                if (region == Region.InnerEar) {
+                    chars[i] = '='
+                    styles[i] = st(rgb, bold = false)
+                    continue
+                }
+                // Camos keep their own marks; breed coats get the big, bold ones.
+                val mark = if (paint.camo != null) markAt(pattern, f, paint.seed) * strength else markBold(pattern, f, paint.seed)
+                var s = if (mark >= 0.5) {
+                    chars[i] = if (mono) MONO_MARK else FUR
+                    st(inkBold(pattern, rgb, colors, region), bold = true).copy(mark = true)
+                } else {
+                    chars[i] = if (mono) monoFill(region) else FUR
+                    st(rgb, bold = false)
+                }
                 if (paint.effect != CamoEffect.None) s = fxStyle(paint.effect, s, fx, x, y, t, chars[i])
                 if (paint.shiny && hash3(x / 2, y, (t * 2).toInt(), paint.seed) < 0.025) {
                     chars[i] = '*'
-                    s = st(Rgb.WHITE.mix(cell, 0.2), bold = true)
+                    s = st(Rgb.WHITE.mix(rgb, 0.2), bold = true)
                 }
                 styles[i] = s
             }

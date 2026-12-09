@@ -1,0 +1,50 @@
+scene = "library"
+speed = 3.5
+ground = '''
+",.",.",.",.",.,
+ . ' . ' . ' . '
+'''
+
+[goal]
+name = "reading tree"
+mark = "T"
+far = '''
+(T)
+'''
+near = '''
+   .#####.
+  ##########
+ ###########
+   ##|  |##
+     |  |[]
+    _|__|_
+'''
+
+[[sky]]
+top = 1
+speed = 0.25
+gap = 18
+dim = true
+art = '''
+  .--.
+ (    )
+  '--'
+'''
+
+[[sky]]
+speed = 0.6
+gap = 4
+dim = true
+art = '''
+  ##    ###
+ ####  #####
+'''
+
+[[sky]]
+speed = 1.8
+gap = 20
+art = '''
+ _____
+ \___/
+   |
+'''

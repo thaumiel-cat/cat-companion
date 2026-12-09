@@ -52,7 +52,10 @@ enum class Size(val key: String) {
  */
 enum class Pose(val key: String, val loops: Boolean = true) {
     Sit("sit"), Blink("blink"), Tail("tail"), Play("play"), Sleep("sleep"),
-    Yawn("yawn", loops = false), Groom("groom");
+    Yawn("yawn", loops = false), Groom("groom"),
+
+    /** Running through the outdoors during a focus session (Android). */
+    Run("run");
 }
 
 /** Accessory slots. Declaration order is the save file's key order (Rust's derived Ord). */
@@ -84,9 +87,35 @@ data class Rgb(val r: Int, val g: Int, val b: Int) {
         return Rgb(m(r, o.r), m(g, o.g), m(b, o.b))
     }
 
+    /** WCAG contrast ratio with [o], 1 (same) to 21 (black on white). */
+    fun contrast(o: Rgb): Double {
+        val a = luminance
+        val b = o.luminance
+        return (maxOf(a, b) + 0.05) / (minOf(a, b) + 0.05)
+    }
+
+    /**
+     * This colour, moved toward [toward] (the theme's text colour) just far
+     * enough to reach [min] contrast with [bg], so a black cat stays visible on
+     * a dark theme and a white one on a light theme.
+     */
+    fun readableOn(bg: Rgb, toward: Rgb, min: Double = MIN_CONTRAST): Rgb {
+        if (contrast(bg) >= min) return this
+        var k = 0.0
+        while (k < 1.0) {
+            k += 0.05
+            val c = mix(toward, k)
+            if (c.contrast(bg) >= min) return c
+        }
+        return toward
+    }
+
     companion object {
         val BLACK = Rgb(0, 0, 0)
         val WHITE = Rgb(255, 255, 255)
+
+        /** Contrast every cat colour keeps with the background. */
+        const val MIN_CONTRAST = 2.4
     }
 }
 
@@ -406,3 +435,52 @@ val CAMO_KEYS = listOf("F", "G", "C", "P")
 
 /** Cat art placeholders: E eyes, N nose, F/G markings, C chest, P points. */
 val PLACEHOLDERS = listOf('E', 'N', 'F', 'G', 'C', 'P')
+
+/*
+ * The outdoors (Android): where the cat runs during a focus session. One per
+ * scene, in assets/outdoors/<scene>.toml, plus the messages shown above it.
+ */
+
+/** A scrolling band of scenery. Repeats every [Art.width] + [gap] cells. */
+data class OutdoorLayer(
+    val art: Art,
+    /** Cells per second the band moves left. */
+    val speed: Double,
+    /** Rows above the ground (0 sits on it). */
+    val lift: Int = 0,
+    /** Rows from the top of the sky instead, when set. */
+    val top: Int? = null,
+    val gap: Int = 0,
+    val dim: Boolean = false,
+)
+
+data class OutdoorDef(
+    val scene: String,
+    /** What the cat is running to, as it reads after "Running to": "the koi pond". */
+    val goal: String,
+    /** The goal far off, on the horizon. */
+    val far: Art,
+    /** The goal up close, on the ground. */
+    val near: Art,
+    /** One character for the goal at the end of the progress track. */
+    val mark: Char,
+    /** Rows the near goal sinks into the ground (a pond lies in it; a sign stands on it). */
+    val sink: Int = 0,
+    /** Back to front. */
+    val layers: List<OutdoorLayer>,
+    /** Tiled along the bottom; scrolls at [speed]. */
+    val ground: Art,
+    val speed: Double,
+)
+
+/** A motivational quote, credited to whoever said or wrote it. */
+data class Quote(val text: String, val who: String, val source: String? = null) {
+    val credit: String get() = if (source != null) "$who, $source" else who
+}
+
+/** What the run screen says: nudges to put the phone down ({name} is the cat), and quotes. */
+data class Messages(val nudges: List<String>, val quotes: List<Quote>) {
+    companion object {
+        val EMPTY = Messages(emptyList(), emptyList())
+    }
+}

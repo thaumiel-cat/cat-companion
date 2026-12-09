@@ -1,0 +1,51 @@
+scene = "rainy_window"
+speed = 3.5
+ground = '''
+_._,_._,_._,_._,
+ ' , ' , ' , ' ,
+'''
+
+[goal]
+sink = 1
+name = "puddle and umbrella"
+mark = "J"
+far = '''
+.^.
+'''
+near = '''
+     ___
+   .'   '.
+  /_______\
+      |
+   .~~J~~.
+  '~~~~~~~'
+'''
+
+[[sky]]
+top = 0
+speed = 0.2
+gap = 4
+dim = true
+art = '''
+  .--.   .-.
+-(    )-(   )-
+'''
+
+[[sky]]
+speed = 0.8
+gap = 3
+dim = true
+art = '''
+ __   ____
+|  |_|    |
+|[]|_|[][]|
+'''
+
+[[sky]]
+speed = 2.0
+gap = 16
+art = '''
+ _|_
+  |
+  |
+'''

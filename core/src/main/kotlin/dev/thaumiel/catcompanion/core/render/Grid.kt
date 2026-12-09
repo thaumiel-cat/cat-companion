@@ -23,6 +23,12 @@ data class Style(
     val bold: Boolean = false,
     val dim: Boolean = false,
     val reversed: Boolean = false,
+    /**
+     * A coat mark: its colour only needs to stand out from the fur around it
+     * (the outline separates it from the background), so the app doesn't
+     * lift it the way it lifts fur that would vanish into the background.
+     */
+    val mark: Boolean = false,
 ) {
     fun bold() = copy(bold = true)
     fun dimmed() = copy(dim = true)
@@ -123,6 +129,34 @@ class Grid(val width: Int, val height: Int) {
             if (row.isEmpty()) continue
             for (x in rect.left until rect.right) {
                 val ch = row.getOrElse((x - rect.left) % pattern.width) { ' ' }
+                if (ch != ' ' && ch != TRANSPARENT) put(rect, x, y, ch, style)
+            }
+        }
+    }
+
+    /**
+     * Repeat [art] along a row band starting at [y], one copy every
+     * `art.width + gap` cells, shifted left by [offset] cells. Outer spaces
+     * stay transparent, as in [blit].
+     */
+    fun strip(clip: Rect, y: Int, art: Art, gap: Int, offset: Int, style: Style) {
+        val period = art.width + maxOf(gap, 0)
+        if (period <= 0) return
+        var x = clip.left - Math.floorMod(offset, period)
+        while (x < clip.right) {
+            blit(clip, x, y, art, style)
+            x += period
+        }
+    }
+
+    /** [tile], with the pattern shifted left by [dx] cells. */
+    fun tileScrolled(rect: Rect, pattern: Art, style: Style, dx: Int) {
+        if (pattern.width == 0 || pattern.height == 0) return
+        for (y in rect.top until rect.bottom) {
+            val row = pattern.rows[(y - rect.top) % pattern.height]
+            if (row.isEmpty()) continue
+            for (x in rect.left until rect.right) {
+                val ch = row.getOrElse(Math.floorMod(x - rect.left + dx, pattern.width)) { ' ' }
                 if (ch != ' ' && ch != TRANSPARENT) put(rect, x, y, ch, style)
             }
         }

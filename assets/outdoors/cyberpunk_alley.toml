@@ -1,0 +1,49 @@
+scene = "cyberpunk_alley"
+speed = 4.5
+ground = '''
+=-=-=-=-=-=-=-=-
+ .  :  .  :  .
+'''
+
+[goal]
+name = "arcade sign"
+mark = "A"
+far = '''
+[A]
+'''
+near = '''
+ .-----------.
+ | A R C A D |
+ | E  >>  <> |
+ '-----------'
+      | |
+      | |
+'''
+
+[[sky]]
+top = 1
+speed = 0.2
+gap = 20
+dim = true
+art = '''
+ <=O=>
+'''
+
+[[sky]]
+speed = 0.7
+gap = 1
+dim = true
+art = '''
+ _   __    _
+| |_|  |__| |
+|:|:|::|::|:|
+'''
+
+[[sky]]
+speed = 2.2
+gap = 14
+art = '''
+ [##]
+  ||
+  ||
+'''

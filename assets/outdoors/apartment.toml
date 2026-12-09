@@ -1,0 +1,54 @@
+# The park down the street. Layers are drawn back to front; `top` counts rows
+# from the top of the sky, `lift` rows up from the ground. Speeds are cells a
+# second; the ground scrolls at `speed`. A goal with `sink = 1` lies in the
+# ground (a pond) instead of standing on it.
+scene = "apartment"
+speed = 4.0
+ground = '''
+,.;'.,`,.;,'.,;.
+ . ' , .  ' . ,
+'''
+
+[goal]
+sink = 1
+name = "park pond"
+mark = "o"
+far = '''
+.~~~.
+'''
+near = '''
+  ,  .~~~~~~~.  ,
+ \|/(  ~  ><> )\|/
+     '~~~~~~~'
+'''
+
+[[sky]]
+top = 1
+speed = 0.3
+gap = 10
+dim = true
+art = '''
+   .--.
+.-(    ).
+(___.__)_)
+'''
+
+[[sky]]
+speed = 0.8
+gap = 3
+dim = true
+art = '''
+ _   ___
+| |_|   |__
+|_|_|_|_|__|
+'''
+
+[[sky]]
+speed = 2.0
+gap = 16
+art = '''
+  ###
+ #####
+  #|#
+   |
+'''

@@ -1,0 +1,50 @@
+# What the run screen says during a focus session. Nudges alternate with quotes.
+# {name} is the cat's name. Nudges are written for this app; every quote is
+# credited to the person who said or wrote it, with where it comes from.
+
+[[nudge]]
+text = "Phone down. {name} has this."
+
+[[nudge]]
+text = "Lock the screen. The run keeps going."
+
+[[nudge]]
+text = "{name} is running. You get to work."
+
+[[nudge]]
+text = "Nothing new in here. Back to it."
+
+[[nudge]]
+text = "Picked up the phone? Put it face down."
+
+[[nudge]]
+text = "Each step is one minute you stayed."
+
+[[quote]]
+text = "How we spend our days is, of course, how we spend our lives."
+who = "Annie Dillard"
+source = "The Writing Life"
+
+[[quote]]
+text = "Everywhere means nowhere."
+who = "Seneca"
+source = "Letters to Lucilius, 2"
+
+[[quote]]
+text = "Bird by bird, buddy. Just take it bird by bird."
+who = "Anne Lamott's father"
+source = "Bird by Bird"
+
+[[quote]]
+text = "My experience is what I agree to attend to."
+who = "William James"
+source = "The Principles of Psychology"
+
+[[quote]]
+text = "Attention is the beginning of devotion."
+who = "Mary Oliver"
+source = "Upstream"
+
+[[quote]]
+text = "Attention is the rarest and purest form of generosity."
+who = "Simone Weil"

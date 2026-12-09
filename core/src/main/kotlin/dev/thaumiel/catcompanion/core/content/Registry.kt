@@ -106,7 +106,7 @@ internal class T(val table: TomlTable, private val what: String) {
 }
 
 /** Keys whose string values (at any depth below them) are drawn as art. */
-private val ART_KEYS = setOf("art", "text", "sit", "tail", "play", "sleep", "frames", "night", "wall", "floor", "subst", "glyphs")
+private val ART_KEYS = setOf("art", "text", "sit", "tail", "play", "sleep", "frames", "night", "wall", "floor", "subst", "glyphs", "far", "near", "ground")
 private const val MAX_ART_PROBLEMS = 4
 
 class Registry(
@@ -122,7 +122,12 @@ class Registry(
     val camos: List<CamoDef>,
     /** Problems found while loading; shown in the UI instead of crashing. */
     val errors: List<String>,
+    /** Where the cat runs during focus, by scene (Android). */
+    val outdoors: List<OutdoorDef> = emptyList(),
+    val messages: Messages = Messages.EMPTY,
 ) {
+    fun outdoor(scene: String) = outdoors.firstOrNull { it.scene == scene }
+
     fun camo(id: String) = camos.firstOrNull { it.id == id }
     fun cat(id: String) = cats.firstOrNull { it.meta.id == id }
     fun accessory(id: String) = accessories.firstOrNull { it.meta.id == id }
@@ -166,6 +171,8 @@ class Registry(
             val perks = sortedMapOf<String, PerkDef>()
             val achievements = sortedMapOf<String, AchievementDef>()
             val camos = sortedMapOf<String, CamoDef>()
+            val outdoors = sortedMapOf<String, OutdoorDef>()
+            var messages = Messages.EMPTY
 
             fun <R> attempt(label: String, f: () -> R): R? = try {
                 f()
@@ -202,6 +209,7 @@ class Registry(
                         "toys" -> toys[t.str("id")] = t
                         "scenes" -> scenes[t.str("id")] = t
                         "themes" -> themes[t.str("id")] = t.also { it.meta() }
+                        "outdoors" -> if (f.rel.endsWith("/messages.toml")) messages = resolveMessages(t) else resolveOutdoor(t).let { outdoors[it.scene] = it }
                         else -> throw ContentError("unknown content folder '$top'")
                     }
                 }
@@ -249,7 +257,9 @@ class Registry(
                 errors = emptyList(),
             )
             reg.validate(errors)
-            return Registry(reg.cats, reg.accessories, reg.room, reg.toys, reg.scenes, reg.themes, reg.perks, reg.achievements, reg.camos, errors)
+            for (o in outdoors.keys) if (reg.scene(o) == null) errors += "outdoors '$o': no scene with that id"
+            for (sc in reg.scenes) if (sc.meta.id !in outdoors) errors += "scene '${sc.meta.id}': no outdoors (add outdoors/${sc.meta.id}.toml)"
+            return Registry(reg.cats, reg.accessories, reg.room, reg.toys, reg.scenes, reg.themes, reg.perks, reg.achievements, reg.camos, errors, outdoors.values.toList(), messages)
         }
 
         /** Report art that loading had to change (tabs, control characters, wide characters). */

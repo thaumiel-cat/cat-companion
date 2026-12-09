@@ -12,6 +12,8 @@ data class AnimCtx(
     val toyPlay: Boolean = false,
     val romp: RompKind? = null,
     val napSpot: Boolean = false,
+    /** A focus session is on hold: the runner stops and sits. */
+    val focusPaused: Boolean = false,
 )
 
 class Animator(private val rng: Rng) {
@@ -38,7 +40,8 @@ class Animator(private val rng: Rng) {
 
     fun startRomp(t: Double, ctx: AnimCtx): Boolean {
         val kind = ctx.romp ?: return false
-        if (ctx.onBreak) return false
+        // Toys are for between sessions: breaks are for napping, focus for running.
+        if (ctx.onBreak || ctx.focusing || ctx.focusPaused) return false
         lastT = t
         stopRomp(t)
         val r = Romp.new(kind, t, toyRest, rng)
@@ -69,6 +72,13 @@ class Animator(private val rng: Rng) {
     fun update(t: Double, ctx: AnimCtx) {
         lastT = t
         if (bubble != null && t >= reactionUntil) bubble = null
+        // Focusing: the cat runs the whole session (a pat only adds a bubble), and sits while it is paused.
+        if (ctx.focusing || ctx.focusPaused) {
+            stopRomp(t)
+            pose = if (ctx.focusing) Pose.Run else Pose.Sit
+            until = t
+            return
+        }
         if (bubble != null) return
         if (ctx.onBreak) {
             stopRomp(t)
@@ -91,8 +101,8 @@ class Animator(private val rng: Rng) {
             6,
             3,
             if (ctx.tailUnlocked) 3 else 0,
-            if (ctx.toyPlay || ctx.romp != null) (if (ctx.focusing) 1 else 2) else 0,
-            if (ctx.napSpot && !ctx.focusing) 1 else 0,
+            if (ctx.toyPlay || ctx.romp != null) 2 else 0,
+            if (ctx.napSpot) 1 else 0,
             1,
             1,
         )
@@ -100,7 +110,7 @@ class Animator(private val rng: Rng) {
             0 -> Pose.Sit to rng.rangeF32(2f, 5f)
             1 -> Pose.Blink to 0.25f
             2 -> Pose.Tail to rng.rangeF32(1f, 2f)
-            3 -> if (ctx.romp != null && !(ctx.focusing && rng.chance(0.5f))) {
+            3 -> if (ctx.romp != null) {
                 startRomp(t, ctx)
                 return
             } else Pose.Play to rng.rangeF32(2f, 3.5f)
@@ -113,7 +123,7 @@ class Animator(private val rng: Rng) {
     }
 
     /** Poses that animate: the app redraws faster while one is showing. */
-    fun busy(): Boolean = romp != null || pose in setOf(Pose.Tail, Pose.Play, Pose.Yawn, Pose.Groom, Pose.Sleep)
+    fun busy(): Boolean = romp != null || pose in setOf(Pose.Tail, Pose.Play, Pose.Yawn, Pose.Groom, Pose.Sleep, Pose.Run)
 
     fun displayPose(@Suppress("UNUSED_PARAMETER") t: Double): Pose = pose
 }

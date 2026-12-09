@@ -236,9 +236,26 @@ class RenderTest {
         var t = 0.0
         repeat(500) {
             t += 0.5
-            a.update(t, AnimCtx(focusing = true))
+            a.update(t, AnimCtx(focusPaused = true))
             assertTrue(a.pose !in setOf(Pose.Tail, Pose.Play, Pose.Sleep), "${a.pose}")
         }
+    }
+
+    @Test fun runsWhileFocusingSitsWhenPausedAndNeverRomps() {
+        val a = Animator(Rng(3))
+        var t = 0.0
+        repeat(2_000) {
+            t += 0.1
+            a.update(t, AnimCtx(focusing = true, romp = RompKind.Chase, toyPlay = true))
+            assertEquals(Pose.Run, a.pose)
+            assertFalse(a.romping)
+        }
+        a.update(t + 0.1, AnimCtx(focusPaused = true, romp = RompKind.Chase, toyPlay = true))
+        assertEquals(Pose.Sit, a.pose)
+        assertFalse(a.startRomp(t + 0.2, AnimCtx(focusing = true, romp = RompKind.Chase)))
+        assertFalse(a.startRomp(t + 0.2, AnimCtx(onBreak = true, romp = RompKind.Chase)))
+        a.update(t + 0.3, AnimCtx(onBreak = true))
+        assertEquals(Pose.Sleep, a.pose)
     }
 
     @Test fun rompsHappenOnTheirOwnAndFinish() {

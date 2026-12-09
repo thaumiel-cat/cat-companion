@@ -138,4 +138,14 @@ class RegistryTest {
         assertEquals("Do 5 hours of uninterrupted work", dev.thaumiel.catcompanion.core.economy.challengeText(reg.camo("opaline")!!))
         assertEquals("Complete 5 sessions", dev.thaumiel.catcompanion.core.economy.challengeText(reg.camo("pinstripe")!!))
     }
+
+    @Test fun everyBaseRunsWithItsAnchorsAndEveryTailStreams() {
+        val reg = TestContent.registry
+        for (c in reg.cats) {
+            val base = c.look.art.base
+            assertEquals(4, base.run.size, "${c.meta.id}: run frames")
+            for (m in base.run) for (k in RUN_ANCHORS) assertTrue(k in m.anchors, "${c.meta.id}: run frame lacks '$k'")
+            assertTrue(c.look.art.tail.run != null, "${c.meta.id}: tail has no run frame")
+        }
+    }
 }

@@ -1,0 +1,47 @@
+scene = "moonlit_rooftop"
+speed = 4.0
+ground = '''
+/\/\/\/\/\/\/\/\
+\/\/\/\/\/\/\/\/
+'''
+
+[goal]
+name = "moon"
+mark = "C"
+far = '''
+(
+'''
+near = '''
+    .--.
+  .'  o '.
+ ( o   .  )
+  '. .  o'
+    '--'
+'''
+
+[[sky]]
+top = 0
+speed = 0.1
+gap = 7
+dim = true
+art = '''
+ .   '
+'''
+
+[[sky]]
+speed = 0.7
+gap = 2
+dim = true
+art = '''
+ ___    _
+|   |__| |_
+|_[]|[]|_[]|
+'''
+
+[[sky]]
+speed = 2.0
+gap = 18
+art = '''
+ _|_
+ | |
+'''

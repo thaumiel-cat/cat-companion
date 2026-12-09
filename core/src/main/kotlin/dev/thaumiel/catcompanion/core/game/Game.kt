@@ -231,6 +231,7 @@ class Game(
         return AnimCtx(
             onBreak = timer.phase.isBreak,
             focusing = timer.focusing && timer.running,
+            focusPaused = timer.focusing && !timer.running,
             tailUnlocked = save.active().level >= TAIL_LEVEL,
             toyPlay = toy?.play == true,
             romp = toy?.let { RompKind.forToy(it.placement, it.play) },
@@ -437,7 +438,8 @@ class Game(
             return
         }
         val lines = listOf("Purr!", "Mrrp?", "*headbutt*", "Meow!", "*slow blink*")
-        anim.react(t, lines[rng.index(lines.size)], if (rng.chance(0.5f)) Pose.Blink else Pose.Tail, 1.8)
+        val pose = if (timer.focusing && timer.running) Pose.Run else if (rng.chance(0.5f)) Pose.Blink else Pose.Tail
+        anim.react(t, lines[rng.index(lines.size)], pose, 1.8)
     }
 
     // ----- Cats, shop, collection -----

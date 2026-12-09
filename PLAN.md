@@ -38,6 +38,17 @@ room cell). Breeds pick ears and a tail; only breeds with big tails get the
 plume. The sync script keeps those folders and prints upstream changes to
 merge by hand.
 
+Since 2026-12-09 the cats are drawn in a flat "sticker" style: one dense
+character per cell in each region's flat colour, a solid outline in the
+theme's text colour, and fewer, bolder coat marks. With colour off each region
+and the marks get their own character instead. The app lifts fixed colours
+that would be too dark (or too light) to read on the theme's background,
+except coat marks, which keep their ink.
+
+`outdoors/` (Android-only, same date) gives every scene a strip for the focus
+run: scrolling sky layers, a ground and a goal. A missing strip is reported as
+a content error, and the run falls back to a plain meadow.
+
 ### Time
 
 The timer is the Rust state machine, fed `SystemClock.elapsedRealtimeNanos()`
@@ -181,3 +192,10 @@ Export/import uses the system file picker (`CreateDocument` /
   back 34, variant 42, each at most an hour of focus after the last. The save
   format is unchanged; a desktop save just levels on the desktop curve there.
   Player levels are not affected.
+- **The cat runs during focus, sleeps on breaks, and plays only when idle.**
+  The owner turns the screen off while focusing; seeing the cat running when
+  they pick the phone up is the reminder to put it down. The run, the goal
+  and the message line are worked out from the timer alone, so nothing new is
+  saved: the scene freezes while paused, and the cat reaches its goal in the
+  last 4 s. Messages change every 90 s, alternating nudges written for the app
+  with quotes from real people, each credited with its source.

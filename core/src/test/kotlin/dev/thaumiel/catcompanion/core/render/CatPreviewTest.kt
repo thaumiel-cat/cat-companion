@@ -17,6 +17,11 @@ import kotlin.test.Test
 class CatPreviewTest {
     private val reg = TestContent.registry
 
+    private companion object {
+        val BG = dev.thaumiel.catcompanion.core.content.Rgb(0x10, 0x10, 0x12)
+        val FG = dev.thaumiel.catcompanion.core.content.Rgb(0xd8, 0xd8, 0xdc)
+    }
+
     private fun html(img: CatImage, out: StringBuilder) {
         out.append("<pre>")
         for (y in 0 until img.h) {
@@ -25,7 +30,8 @@ class CatPreviewTest {
                 val ch = img.chars[i]
                 if (ch == ' ') { out.append(' '); continue }
                 val s = img.styles[i]
-                val rgb = s.rgb ?: when (s.role) { Role.Dim -> dev.thaumiel.catcompanion.core.content.Rgb(0x80, 0x80, 0x88); Role.Base -> dev.thaumiel.catcompanion.core.content.Rgb(0xd8, 0xd8, 0xdc); else -> CatColors.DEFAULT_BODY }
+                // As the app shows it: fixed colours kept readable on the background.
+                val rgb = s.rgb?.let { if (s.mark) it else it.readableOn(BG, FG) } ?: when (s.role) { Role.Dim -> dev.thaumiel.catcompanion.core.content.Rgb(0x80, 0x80, 0x88); Role.Base -> dev.thaumiel.catcompanion.core.content.Rgb(0xd8, 0xd8, 0xdc); else -> CatColors.DEFAULT_BODY }
                 val esc = when (ch) { '<' -> "&lt;"; '>' -> "&gt;"; '&' -> "&amp;"; else -> ch.toString() }
                 val op = if (s.dim) ";opacity:.55" else ""
                 out.append("<span style=\"color:#%02x%02x%02x%s%s\">%s</span>".format(rgb.r, rgb.g, rgb.b, if (s.bold) ";font-weight:bold" else "", op, esc))
@@ -33,6 +39,33 @@ class CatPreviewTest {
             out.append('\n')
         }
         out.append("</pre>")
+    }
+
+    private fun span(ch: Char, s: Style, out: StringBuilder) {
+        if (ch == ' ') { out.append(' '); return }
+        val rgb = s.rgb?.let { if (s.mark) it else it.readableOn(BG, FG) } ?: when (s.role) { Role.Dim -> dev.thaumiel.catcompanion.core.content.Rgb(0x80, 0x80, 0x88); Role.Accent -> dev.thaumiel.catcompanion.core.content.Rgb(0xf0, 0xb0, 0x60); else -> FG }
+        val esc = when (ch) { '<' -> "&lt;"; '>' -> "&gt;"; '&' -> "&amp;"; else -> ch.toString() }
+        val op = if (s.dim || s.role == Role.Dim) ";opacity:.6" else ""
+        out.append("<span style=\"color:#%02x%02x%02x%s%s\">%s</span>".format(rgb.r, rgb.g, rgb.b, if (s.bold) ";font-weight:bold" else "", op, esc))
+    }
+
+    /** A grid as the app shows it: cells, with the cat's fine layer at half size on top. */
+    private fun gridHtml(g: Grid, out: StringBuilder) {
+        out.append("<div style=\"position:relative;border:1px solid #333\"><pre>")
+        for (y in 0 until g.height) {
+            for (x in 0 until g.width) span(g.char(x, y), g.style(x, y), out)
+            out.append('\n')
+        }
+        out.append("</pre>")
+        g.fine?.let { f ->
+            out.append("<pre style=\"position:absolute;margin:0;font:7.5px/8.85px monospace;left:calc(4px + ${f.x}ch);top:${4 + f.y * 8.85}px\">")
+            for (y in 0 until f.h) {
+                for (x in 0 until f.w) span(f.char(x, y), f.img.styles[y * f.w + x], out)
+                out.append('\n')
+            }
+            out.append("</pre>")
+        }
+        out.append("</div>")
     }
 
     @Test fun writePreview() {
@@ -59,6 +92,11 @@ class CatPreviewTest {
             html(paintLook(catCanvas(cat.variant, poseSpec(Pose.Sit, 0.0), Size.Large), cat.variant, 0.0, Fx.Rgb), out)
             for (size in listOf(Size.Medium, Size.Small)) html(paintLook(catCanvas(cat.look, poseSpec(Pose.Sit, 0.0), size), cat.look, 0.0, Fx.Rgb), out)
             for (f in 1..3) html(paintLook(catCanvas(cat.look, poseSpec(Pose.Tail, f / 6.0), Size.Large, mirrored = f == 3), cat.look, 0.0, Fx.Rgb), out)
+            out.append("</div><div class=row>")
+            // The gallop, frame by frame, then a frame in mono and at the smaller sizes.
+            for (f in 0 until 4) html(paintLook(catCanvas(cat.look, poseSpec(Pose.Run, f / 10.0), Size.Large), cat.look, 0.0, Fx.Rgb), out)
+            html(paintLook(catCanvas(cat.look, poseSpec(Pose.Run, 0.0), Size.Large), cat.look, 0.0, Fx.Mono), out)
+            for (size in listOf(Size.Medium, Size.Small)) html(paintLook(catCanvas(cat.look, poseSpec(Pose.Run, 0.0), size), cat.look, 0.0, Fx.Rgb), out)
             out.append("</div>")
         }
         val tabby = reg.cat("tabby")!!.look
@@ -77,7 +115,21 @@ class CatPreviewTest {
             val look = reg.cat("tabby")!!.camoLooks(camo.id)!!.first
             html(paintLook(catCanvas(look, poseSpec(Pose.Sit, 0.0), Size.Medium), look, 0.0, Fx.Rgb), out)
         }
-        out.append("</div></body></html>")
+        out.append("</div><h3>Outdoors (focus run): start, middle, arrived</h3>")
+        val save = dev.thaumiel.catcompanion.core.persist.Save.new(reg)
+        val target = 25 * 60.0
+        for (sc in reg.scenes) {
+            out.append("<div class=row>")
+            save.activeScene = sc.meta.id
+            for (e in listOf(20.0, target * 0.62, target - 2)) {
+                val g = Grid(56, 22)
+                val v = View.home(reg, save, e, Pose.Run, null, java.time.LocalTime.NOON)
+                drawRun(g, g.area, v, RunClock(e, target, target - e))
+                gridHtml(g, out)
+            }
+            out.append("</div>")
+        }
+        out.append("</body></html>")
         File("build").mkdirs()
         File("build/cat-preview.html").writeText(out.toString())
         File("build/cat-preview.txt").writeText(txt.toString())

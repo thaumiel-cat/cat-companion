@@ -1,0 +1,47 @@
+scene = "beach"
+speed = 4.0
+ground = '''
+.:.,.:,.:.,.:.,.
+,.:.,.:.,.:.,.:.
+'''
+
+[goal]
+sink = 1
+name = "tide pool"
+mark = "o"
+far = '''
+.~.
+'''
+near = '''
+    .~~~~~~.
+ (  ~ * ~ o  )
+    '~~~~~~'
+'''
+
+[[sky]]
+top = 1
+speed = 0.2
+gap = 14
+dim = true
+art = '''
+  v
+     v
+'''
+
+[[sky]]
+speed = 1.0
+gap = 0
+dim = true
+art = '''
+~~~-~~~~~-~~
+'''
+
+[[sky]]
+speed = 2.0
+gap = 24
+art = '''
+ __/\__
+/  ||  \
+   ||
+   ||
+'''

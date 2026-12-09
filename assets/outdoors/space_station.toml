@@ -1,0 +1,47 @@
+scene = "space_station"
+speed = 5.0
+ground = '''
+=#=#=#=#=#=#=#=#
+ ' ' ' ' ' ' ' '
+'''
+
+[goal]
+name = "star"
+mark = "*"
+far = '''
++
+'''
+near = '''
+    \ | /
+  -- (*) --
+    / | \
+'''
+
+[[sky]]
+top = 0
+speed = 0.1
+gap = 9
+dim = true
+art = '''
+ .     *
+     .
+'''
+
+[[sky]]
+top = 2
+speed = 0.25
+gap = 30
+dim = true
+art = '''
+  ___
+ (___)==
+'''
+
+[[sky]]
+speed = 2.5
+gap = 10
+art = '''
+ [=]
+  |
+ _|_
+'''
