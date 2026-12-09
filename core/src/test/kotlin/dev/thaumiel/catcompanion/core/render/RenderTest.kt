@@ -342,6 +342,53 @@ class RenderTest {
         assertNull(a.bubble)
     }
 
+    /** The camera sampled at 120 Hz from [from] to [to]: no step between frames bigger than an eased 0.9 s glide allows. */
+    private fun assertGlides(a: Animator, from: Double, to: Double, drive: (Double) -> Unit = {}) {
+        var prev = a.camera(from)
+        var t = from
+        while (t < to) {
+            t += 1.0 / 120
+            drive(t)
+            val c = a.camera(t)
+            // FastOutSlowIn's steepest slope is under 3x the linear one (0.4 over 0.9 s): ~0.01 a frame at most. A snap is 0.4.
+            assertTrue(abs(c - prev) < 0.015, "camera jumped ${"%.3f".format(prev)} -> ${"%.3f".format(c)} at t=${"%.3f".format(t)}")
+            prev = c
+        }
+    }
+
+    @Test fun cameraGlidesOutAndBackInAroundARomp() {
+        val a = Animator(Rng(4))
+        val ctx = AnimCtx(romp = RompKind.Laser, toyPlay = true)
+        assertEquals(1.0, a.camera(0.0))
+        assertTrue(a.startRomp(1.0, ctx))
+        assertTrue(a.zoomed(1.0))
+        assertEquals(1.0, a.camera(1.0), 1e-9, "starts close up")
+        assertTrue(a.camera(1.0 + CAMERA_SECS / 2) in PLAY_ZOOM + 0.01..0.99, "halfway out is in between")
+        assertEquals(PLAY_ZOOM, a.camera(1.0 + CAMERA_SECS), 1e-9)
+        val end = a.romp!!.end
+        assertGlides(a, 1.0, end + 2 * CAMERA_SECS) { a.update(it, ctx) }
+        assertEquals(1.0, a.camera(end + 2 * CAMERA_SECS), 1e-9, "back close up")
+        assertFalse(a.zoomed(end + 2 * CAMERA_SECS))
+    }
+
+    @Test fun cameraCutShortTurnsBackFromWhereItIs() {
+        val a = Animator(Rng(5))
+        a.startRomp(0.0, AnimCtx(romp = RompKind.Chase, toyPlay = true))
+        val mid = a.camera(0.3)
+        a.react(0.3, "!", Pose.Play)
+        assertEquals(mid, a.camera(0.3), 1e-9, "no jump when a pat stops play mid-zoom")
+        assertTrue(a.zoomed(0.3), "still drawn zoomed until the camera is back")
+        assertGlides(a, 0.3, 0.3 + 2 * CAMERA_SECS)
+        assertEquals(1.0, a.camera(0.3 + CAMERA_SECS), 1e-9)
+    }
+
+    @Test fun easingRunsFromZeroToOne() {
+        assertEquals(0.0, fastOutSlowIn(0.0))
+        assertEquals(1.0, fastOutSlowIn(1.0))
+        var prev = 0.0
+        for (i in 1..100) fastOutSlowIn(i / 100.0).also { assertTrue(it >= prev); prev = it }
+    }
+
     // fx.rs
 
     @Test fun effectsColourWhenAllowedAndShimmerWhenNot() {

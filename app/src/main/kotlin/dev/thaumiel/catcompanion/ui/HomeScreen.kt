@@ -1,8 +1,5 @@
 package dev.thaumiel.catcompanion.ui
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +12,9 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -33,16 +33,19 @@ import dev.thaumiel.catcompanion.core.economy.PLAYER_MAX_LEVEL
 import dev.thaumiel.catcompanion.core.economy.playerXpToNext
 import dev.thaumiel.catcompanion.core.economy.preview
 import dev.thaumiel.catcompanion.core.economy.xpToNext
+import dev.thaumiel.catcompanion.core.game.NANOS
 import dev.thaumiel.catcompanion.core.game.hm
 import dev.thaumiel.catcompanion.core.persist.Clock
 import dev.thaumiel.catcompanion.core.render.Drawn
 import dev.thaumiel.catcompanion.core.render.Grid
+import dev.thaumiel.catcompanion.core.render.PLAY_ZOOM
 import dev.thaumiel.catcompanion.core.render.Style
 import dev.thaumiel.catcompanion.core.render.View
 import dev.thaumiel.catcompanion.core.render.drawView
 import dev.thaumiel.catcompanion.core.timer.FOCUS_MIN_RANGE
 import dev.thaumiel.catcompanion.core.timer.Phase
 import kotlin.math.ceil
+import kotlinx.coroutines.delay
 
 /** Home: the cat's room and the timer (src/ui/home.rs). */
 @Composable
@@ -59,18 +62,23 @@ fun HomeScreen(store: GameStore) {
     }
 }
 
-/** How far the camera pulls back while the cat plays with a toy: the room grows to 1/0.6 of its size each way. */
-private const val PLAY_ZOOM = 0.6f
-
 @Composable
 internal fun Scene(store: GameStore, modifier: Modifier) {
     store.frame.longValue
     val game = store.game
-    // Zoom out as a romp starts (it opens with the cat watching, so the camera has time), and back in once it's over.
-    val romping = game.anim.romping
-    val scale by animateFloatAsState(if (romping) PLAY_ZOOM else 1f, tween(900, easing = FastOutSlowInEasing), label = "camera")
-    val zoomed = romping || scale < 0.999f
-    AsciiGrid(store.frame.longValue, modifier, zoomed = zoomed, zoomOut = PLAY_ZOOM, scale = { scale }) { g ->
+    // The camera pulls back as a romp starts (it opens with the cat watching, so there's time) and comes back in once
+    // it's over. The game eases it in game time; every display frame reads where it is now, so it glides at the
+    // screen's own rate whatever the game ticks at and whatever the system's animation scale is.
+    val anim = game.anim
+    val camera = remember { mutableFloatStateOf(1f) }
+    LaunchedEffect(anim) {
+        while (true) {
+            withFrameNanos { camera.floatValue = anim.camera(store.now() / NANOS.toDouble()).toFloat() }
+            if (!anim.cameraMoving(store.now() / NANOS.toDouble())) delay(50)
+        }
+    }
+    val zoomed = anim.zoomed(game.t) || camera.floatValue < 0.999f
+    AsciiGrid(store.frame.longValue, modifier, zoomed = zoomed, zoomOut = PLAY_ZOOM.toFloat(), scale = { camera.floatValue }) { g ->
         val v = View.home(game.reg, game.save, game.t, game.pose(), game.particles).copy(romp = game.anim.romp, toyRest = game.anim.toyRest, poseStart = game.anim.poseStart)
         val drawn = drawView(g, g.area, v)
         game.anim.bubble?.let { speechBubble(g, drawn, it) }
