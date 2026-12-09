@@ -109,6 +109,7 @@ enum class Setting(val label: String) {
     FocusMin("Focus length"), ShortMin("Short break"), LongMin("Long break"), LongEvery("Long break every"),
     AutoBreaks("Auto-start breaks"), AutoFocus("Auto-start focus"), Bell("Vibrate when done"),
     Notifications("Notifications"), LeaveGrace("Grace after leaving"), CamoColors("Cat colours"),
+    CatStyle("Cat style"),
     ArtSize("Cat size"), Theme("Theme"),
 }
 
@@ -141,7 +142,6 @@ class Game(
     private var focusStarted: OffsetDateTime? = null
     val anim = Animator(Rng(rng.nextU64()))
     val particles = ParticleSystem()
-    val previewParticles = ParticleSystem()
 
     /** Seconds, for animation: elapsed realtime of the last tick. */
     var t: Double = 0.0
@@ -592,6 +592,7 @@ class Game(
             Setting.Notifications -> onOff(st.notifications)
             Setting.LeaveGrace -> "${st.leaveGraceSecs} s"
             Setting.CamoColors -> onOff(st.camoColors)
+            Setting.CatStyle -> if (st.solidCats) "solid" else "text"
             Setting.ArtSize -> st.artSize?.key ?: "auto"
             Setting.Theme -> if (save.theme == "auto") "auto" else reg.theme(save.theme)?.meta?.name ?: save.theme
         }
@@ -617,6 +618,7 @@ class Game(
                 st.leaveGraceSecs = GRACE_STEPS[(i + step).coerceIn(0, GRACE_STEPS.lastIndex)]
             }
             Setting.CamoColors -> st.camoColors = !st.camoColors
+            Setting.CatStyle -> st.solidCats = !st.solidCats
             Setting.ArtSize -> st.artSize = cycle(listOf(null, Size.Small, Size.Medium, Size.Large), st.artSize, step)
             Setting.Theme -> save.theme = cycle(themeChoices(), save.theme, step)
         }

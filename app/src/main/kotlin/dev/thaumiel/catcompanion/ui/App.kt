@@ -64,7 +64,9 @@ fun CatCompanionApp(store: GameStore) {
     // In a focus session Back would send the app to the background and start
     // the leave countdown; the way out is the Abandon button.
     BackHandler(enabled = focusing) { }
-    CompositionLocalProvider(LocalPalette provides palette) {
+    // Solid blocks need the cat's colours; without them every region would be one flat shape.
+    val solid = game.save.settings.solidCats && game.save.settings.camoColors
+    CompositionLocalProvider(LocalPalette provides palette, LocalSolidCat provides solid) {
         Box(Modifier.fillMaxSize().background(palette.bg)) {
             if (focusing) {
                 Box(Modifier.fillMaxSize().safeDrawingPadding().padding(horizontal = 6.dp)) {

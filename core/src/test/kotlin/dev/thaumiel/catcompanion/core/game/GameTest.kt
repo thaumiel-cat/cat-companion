@@ -8,6 +8,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -170,5 +171,16 @@ class GameTest {
         assertEquals(3, g.save.settings.leaveGraceSecs)
         g.adjust(Setting.FocusMin, 1)
         assertEquals(30, g.nextFocusMin)
+    }
+
+    @Test fun catStyleSwitchesBetweenTextAndSolidAndIsSaved() {
+        val g = game()
+        assertEquals("text", g.settingValue(Setting.CatStyle))
+        g.adjust(Setting.CatStyle, 1)
+        assertEquals("solid", g.settingValue(Setting.CatStyle))
+        val back = dev.thaumiel.catcompanion.core.persist.SaveJson.decode(dev.thaumiel.catcompanion.core.persist.SaveJson.encode(g.save))
+        assertTrue(back.settings.solidCats)
+        g.adjust(Setting.CatStyle, -1)
+        assertFalse(g.save.settings.solidCats)
     }
 }

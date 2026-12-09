@@ -9,6 +9,7 @@ import dev.thaumiel.catcompanion.core.economy.addPlayerXp
 import dev.thaumiel.catcompanion.core.economy.recordCatSession
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import java.time.LocalDate
@@ -98,7 +99,15 @@ data class Settings(
             unknown[LEAVE_GRACE_KEY] = JsonPrimitive(v.coerceIn(LEAVE_GRACE_RANGE))
         }
 
+    /** Draw the cat as solid blocks of colour instead of characters (Android only). */
+    var solidCats: Boolean
+        get() = unknown[CAT_STYLE_KEY]?.jsonPrimitive?.contentOrNull == "solid"
+        set(v) {
+            unknown[CAT_STYLE_KEY] = JsonPrimitive(if (v) "solid" else "text")
+        }
+
     companion object {
+        const val CAT_STYLE_KEY = "android_cat_style"
         const val LEAVE_GRACE_KEY = "android_leave_grace_secs"
         const val DEFAULT_LEAVE_GRACE_SECS = 10
         val LEAVE_GRACE_RANGE = 3..120

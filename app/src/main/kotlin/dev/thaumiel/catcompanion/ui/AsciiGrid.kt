@@ -1,6 +1,10 @@
 package dev.thaumiel.catcompanion.ui
 
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -59,14 +63,50 @@ fun AsciiGrid(frame: Long, modifier: Modifier = Modifier, fontSize: TextUnit = 1
         val rows = (constraints.maxHeight / cell.second).toInt().coerceAtLeast(1)
         val grid = remember(cols, rows, frame, draw) { Grid(cols, rows).also(draw) }
         BasicText(text = annotate(grid, palette), style = style.copy(color = palette.fg), softWrap = false, maxLines = rows)
+        val solid = LocalSolidCat.current
         grid.fine?.let { layer ->
-            BasicText(
+            if (solid) SolidLayer(layer, palette, cell.first / 2, cell.second / 2)
+            else BasicText(
                 text = annotate(layer, palette),
                 style = fineStyle.copy(color = palette.fg),
                 softWrap = false,
                 maxLines = layer.h,
                 modifier = Modifier.offset { IntOffset((layer.x * cell.first / 2).roundToInt(), (layer.y * cell.second / 2).roundToInt()) },
             )
+        }
+    }
+}
+
+/**
+ * The cat as pixel art: each of its cells is a solid rectangle in the cell's
+ * colour (the same colours the text mode prints in), so outline, fur, marks
+ * and eyes read as flat blocks. Runs of one colour are drawn as one rectangle.
+ */
+@Composable
+private fun SolidLayer(layer: FineLayer, palette: Palette, cw: Float, ch: Float) {
+    val density = LocalDensity.current
+    val w = with(density) { (layer.w * cw).toDp() }
+    val h = with(density) { (layer.h * ch).toDp() }
+    Canvas(
+        Modifier
+            .offset { IntOffset((layer.x * cw).roundToInt(), (layer.y * ch).roundToInt()) }
+            .size(w, h),
+    ) {
+        for (y in 0 until layer.h) {
+            var x = 0
+            while (x < layer.w) {
+                if (layer.char(x, y) == ' ') { x++; continue }
+                val s = layer.style(x, y)
+                var end = x + 1
+                while (end < layer.w && layer.char(end, y) != ' ' && layer.style(end, y) == s) end++
+                // A hair of overlap hides seams between neighbouring rectangles.
+                drawRect(
+                    color = if (s.reversed) palette.bg else palette.color(s),
+                    topLeft = Offset(x * cw, y * ch),
+                    size = Size((end - x) * cw + 0.6f, ch + 0.6f),
+                )
+                x = end
+            }
         }
     }
 }

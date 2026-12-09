@@ -48,6 +48,9 @@ data class Palette(val fg: Color, val bg: Color, val dim: Color, val accent: Col
     }
 }
 
+/** Draw the cat (the grid's fine layer) as solid blocks of colour instead of characters. */
+val LocalSolidCat = staticCompositionLocalOf { false }
+
 val LocalPalette = staticCompositionLocalOf { Palette(Color.White, Color.Black, Color.Gray, Color.White, Border.Plain) }
 
 val Mono = FontFamily.Monospace
