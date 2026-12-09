@@ -105,7 +105,7 @@ class Animator(private val rng: Rng) {
             6,
             3,
             if (ctx.tailUnlocked) 3 else 0,
-            if (ctx.toyPlay || ctx.romp != null) 2 else 0,
+            if (ctx.toyPlay || ctx.romp != null) 1 else 0,
             if (ctx.napSpot) 1 else 0,
             1,
             1,

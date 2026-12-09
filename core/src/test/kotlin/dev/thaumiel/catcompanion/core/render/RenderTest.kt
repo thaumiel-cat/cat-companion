@@ -178,7 +178,7 @@ class RenderTest {
             assertEquals(Triple(room.home, null, 0.0), Triple(first.cat, first.spec, first.lift), "$kind seed $seed starts")
             val end = r.frameAt(r.end, room)
             assertEquals(Triple(room.home, null, 0.0), Triple(end.cat, end.spec, end.lift), "$kind seed $seed")
-            assertTrue(r.end - r.start in 8.0..30.0, "$kind seed $seed lasts ${r.end - r.start}")
+            assertTrue(r.end - r.start in 2.0..30.0, "$kind seed $seed lasts ${r.end - r.start}")
         }
     }
 
@@ -201,53 +201,45 @@ class RenderTest {
         }
     }
 
-    @Test fun leapsAreArcsFromCrouchToLanding() {
-        var leaps = 0
-        for (seed in 0L until 20L) {
-            val r = romp(RompKind.Chase, seed)
-            val frames = sample(r, 1.0 / 60.0).map { r.frameAt(it, room) }.toList()
-            for ((i, f) in frames.withIndex()) {
-                if (f.spec?.move != "leap" || frames[i - 1].spec?.move == "leap") continue
-                leaps++
-                assertEquals("crouch", frames[i - 1].spec?.move, "seed $seed: gathers before it springs")
-                val air = frames.drop(i).takeWhile { it.spec?.move == "leap" }
-                val peak = air.maxOf { it.lift }
-                assertTrue(peak > 2.0, "seed $seed: a leap off the floor, peak $peak")
-                // Up then down, through takeoff, stretch and reach.
-                val top = air.indexOfFirst { it.lift == peak }
-                assertTrue(air.take(top + 1).zipWithNext().all { (a, b) -> b.lift >= a.lift }, "seed $seed rises")
-                assertTrue(air.drop(top).zipWithNext().all { (a, b) -> b.lift <= a.lift }, "seed $seed falls")
-                assertEquals(listOf(0, 1, 2), air.map { it.spec!!.moveFrame }.distinct(), "seed $seed")
-                assertEquals("land", frames[i + air.size].spec?.move, "seed $seed lands")
+    @Test fun theCatWalksOverSwatsOnceAndWalksBack() {
+        for (kind in RompKind.entries) for (seed in 0L until 40L) {
+            for (rest in listOf(0.05, 0.3, 0.5, 0.95)) {
+                val r = romp(kind, seed, rest = rest)
+                val frames = sample(r, 1.0 / 60.0).map { r.frameAt(it, room) }.toList()
+                val moves = frames.mapNotNull { it.spec?.move }.toSet()
+                val swat = if (kind == RompKind.Dangle) "rear" else "pin"
+                assertTrue(swat in moves && moves.all { it == "walk" || it == swat }, "$kind seed $seed rest $rest: only walks and swats, $moves")
+                assertTrue(frames.all { it.lift == 0.0 && it.spec?.run != true }, "$kind seed $seed: never leaves the floor or gallops")
+                // One swat: a single unbroken run of swatting frames.
+                val bouts = frames.map { it.spec?.move == swat }.zipWithNext().count { (a, b) -> !a && b }
+                assertEquals(1, bouts, "$kind seed $seed rest $rest swats")
+                if (kind != RompKind.Dangle) {
+                    val hit = frames.first { it.spec?.move == swat }
+                    assertTrue(abs(hit.toyX - hit.x) <= room.bodyLen * 0.6, "$kind seed $seed rest $rest: swatted from too far: $hit")
+                    assertEquals(hit.toyX < hit.x, hit.facingLeft, "$kind seed $seed rest $rest: faces the toy")
+                }
             }
         }
-        assertTrue(leaps > 40, "only $leaps leaps")
     }
 
-    @Test fun theLaserSkipsUpTheWallsAndTheCatSpringsAtIt() {
-        var climbs = 0
-        var jumps = 0
-        var gallops = 0
+    @Test fun theLaserFlicksAwayAndGoesOutAfterTheSwat() {
         for (seed in 0L until 30L) {
             val r = romp(RompKind.Laser, seed)
-            for (t in sample(r, 1.0 / 30.0)) {
-                val f = r.frameAt(t, room)
-                if (f.toyShown && f.toyLift > 0) climbs++
-                if (f.spec?.move == "jump" && f.lift > 4) jumps++
-                if (f.spec?.run == true) gallops++
-                assertTrue(f.toyX >= room.left * 2 && f.toyX <= room.right * 2, "seed $seed: $f")
-            }
-            assertFalse(r.frameAt(r.end, room).toyShown, "seed $seed: the laser is off at the end")
+            val frames = sample(r, 1.0 / 30.0).map { r.frameAt(it, room) }.toList()
+            for (f in frames) assertTrue(f.toyLift == 0.0 && f.toyX >= room.left * 2 && f.toyX <= room.right * 2, "seed $seed: $f")
+            val swatAt = frames.indexOfFirst { it.spec?.move == "pin" }
+            assertTrue(frames[swatAt].toyShown, "seed $seed: the dot is there when the paw comes down")
+            assertFalse(frames.last().toyShown, "seed $seed: the laser is off at the end")
         }
-        assertTrue(climbs > 0 && jumps > 0 && gallops > 0, "climbs $climbs jumps $jumps gallops $gallops")
     }
 
     @Test fun legsKeepPaceWithTheGround() {
-        // Walk and gallop frames advance with the distance covered: the same distance, the same frame.
-        val r = romp(RompKind.Chase, 5)
-        val moving = sample(r, 1.0 / 120.0).map { r.frameAt(it, room) }.filter { it.spec?.run == true }.toList()
+        // Walk frames advance with the distance covered: the same distance, the same frame.
+        val r = romp(RompKind.Chase, 5, rest = 0.95)
+        val moving = sample(r, 1.0 / 120.0).map { r.frameAt(it, room) }.filter { it.spec?.move == "walk" }.toList()
         assertTrue(moving.size > 10)
-        for ((a, b) in moving.zipWithNext()) if (a.x == b.x) assertEquals(a.spec!!.runFrame, b.spec!!.runFrame)
+        assertTrue(moving.map { it.spec!!.moveFrame }.distinct().size > 1, "the legs move")
+        for ((a, b) in moving.zipWithNext()) if (a.x == b.x) assertEquals(a.spec!!.moveFrame, b.spec!!.moveFrame)
     }
 
     @Test fun aBattedToyRollsSmoothlyAndStops() {
@@ -269,19 +261,21 @@ class RenderTest {
             val l = lureAt(i * 0.1, null, g)
             assertTrue(l.end.second + g.toyH < g.catTop, "$l")
         }
-        var reared = 0
-        var sprang = 0
         for (seed in 0L until 20L) {
             val r = romp(RompKind.Dangle, seed)
+            var reared = 0
             for (t in sample(r, 0.05)) {
                 val l = lureAt(t, r, g)
                 assertTrue(l.end.first >= g.left && l.end.first < g.right && l.end.second + g.toyH <= g.floor && l.end.second > l.tip.second, "$l")
                 val f = r.frameAt(t, g)
-                if (f.spec?.move == "rear") reared++
-                if (f.spec?.move == "jump" && f.lift > 2) sprang++
+                if (f.spec?.move == "rear") {
+                    reared++
+                    // Batting it: the lure is within a body length or so, still swinging.
+                    assertTrue(abs(l.end.first * 2.0 + 1 - f.x) <= g.bodyLen * 1.5, "seed $seed t $t: rears at nothing, $l $f")
+                }
             }
+            assertTrue(reared > 0, "seed $seed never went for it")
         }
-        assertTrue(reared > 0 && sprang > 0, "reared $reared sprang $sprang")
     }
 
     // anim.rs

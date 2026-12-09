@@ -12,13 +12,12 @@ import kotlin.math.cos
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 /*
- * Play with toys (Android). The room zooms out (the app's camera) and the cat
- * plays across all of it, side on: it stalks, wiggles, leaps in an arc,
- * lands, pins, gallops after a laser dot that skips up the walls, and rears
- * up or springs straight up at a lure swinging from a wand.
+ * Play with toys (Android). The room zooms out (the app's camera) and the cat,
+ * side on, walks over to the toy, swats it once and walks back to the middle:
+ * a ball rolls off, the laser dot flicks away and goes out, and a lure on a
+ * wand gets batted from up on the hind legs. No leaps or crouches.
  *
  * A romp is a choreography worked out once for a room (its Geometry), from a
  * seed, as a list of timed moves: each gives the cat's position, height off
@@ -31,6 +30,9 @@ import kotlin.math.sqrt
 
 const val DEFAULT_REST = 0.8
 private const val TAU = 2 * PI
+
+/** Walking pace, in body lengths a second. */
+private const val WALK = 1.2
 
 /** Roam toys the cat can't catch: a light that skips about, up the walls too. Toys are synced from the desktop game, so this is by id. */
 private val POINTER_TOYS = setOf("laser")
@@ -188,8 +190,6 @@ private class Choreo(val g: Geometry, val rng: Rng) {
     var left = false
     var sitting = true
     val L = maxOf(g.bodyLen.toDouble(), 8.0)
-    /** Gravity, fine rows a second squared: scaled to the cat, so a big cat's leap takes as long as a small one's. */
-    val grav = g.bodyH * 22.0
 
     fun add(dur: Double, at: (Double) -> CatAt) {
         if (dur <= 0.0) return
@@ -237,120 +237,16 @@ private class Choreo(val g: Geometry, val rng: Rng) {
         x = target
     }
 
-    /** Gallop to [to]: speed up, run, slow down; the gallop frames keep pace with the ground. */
-    fun run(to: Double) {
-        stand()
-        val target = g.clampCat(to)
-        face(target)
-        val x0 = x
-        val d = abs(target - x0)
-        if (d < 1.0) return
-        val dir = sign(target - x0)
-        val vmax = 3.4 * L
-        val acc = 10.0 * L
-        val ta: Double
-        val tc: Double
-        val vpk: Double
-        if (d < vmax * vmax / acc) {
-            vpk = sqrt(d * acc); ta = vpk / acc; tc = 0.0
-        } else {
-            vpk = vmax; ta = vmax / acc; tc = (d - vmax * vmax / acc) / vmax
-        }
-        val dur = 2 * ta + tc
-        val l = left
-        add(dur) { u ->
-            val (s, v) = when {
-                u < ta -> 0.5 * acc * u * u to acc * u
-                u < ta + tc -> 0.5 * acc * ta * ta + vpk * (u - ta) to vpk
-                else -> (d - 0.5 * acc * (dur - u) * (dur - u)) to acc * (dur - u)
-            }
-            val spec = if (v < 0.9 * L) move("walk", floor(s / (L * 0.15)).toInt()) else PoseSpec(run = true, runFrame = floor(s / (L * 0.24)).toInt())
-            CatAt(x0 + dir * s.coerceIn(0.0, d), 0.0, l, Pose.Sit, spec)
-        }
-        x = target
-    }
-
-    /** Creep low toward [to]. */
-    fun stalk(to: Double, dur: Double) {
-        stand()
-        val target = g.clampCat(to)
-        face(target)
-        val x0 = x
-        val d = target - x0
-        val l = left
-        add(dur) { u ->
-            val s = abs(d) * smoothstep(u / dur)
-            CatAt(x0 + sign(d) * s, 0.0, l, Pose.Sit, move("stalk", floor(s / (L * 0.1)).toInt()))
-        }
-        x = target
-    }
-
-    /** Rump wiggle, gathering for a pounce. */
-    fun wiggle(dur: Double) {
+    /** One swat at the floor in front: paws come down on the toy, then back to standing. */
+    fun swat() {
         stand()
         val x0 = x
         val l = left
-        val hz = rng.rangeF32(6f, 8f).toDouble()
-        add(dur) { u -> CatAt(x0, 0.0, l, Pose.Sit, if (u > dur - 0.12) move("crouch", 0) else move("stalk", (u * hz).toInt())) }
-    }
-
-    /**
-     * Leap to land at [to]: gather, push off, stretch out over the top, reach
-     * down, land. Returns when the forepaws come down.
-     */
-    fun leap(to: Double, rise: Double? = null): Double {
-        stand()
-        val target = g.clampCat(to)
-        face(target)
-        val x0 = x
-        val d = target - x0
-        val l = left
-        add(0.14) { CatAt(x0, 0.0, l, Pose.Sit, move("crouch", 0)) }
-        val h = (rise ?: (abs(d) * 0.16 + g.bodyH * 0.1)).coerceIn(2.0, g.wallRows * 0.6)
-        val dur = 2 * sqrt(2 * h / grav)
-        add(dur) { u ->
-            val q = (u / dur).coerceIn(0.0, 1.0)
-            val frame = when {
-                q < 0.3 -> 0
-                q < 0.62 -> 1
-                else -> 2
-            }
-            CatAt(x0 + d * q, 4 * h * q * (1 - q), l, Pose.Sit, move("leap", frame))
-        }
-        x = target
-        val down = t
-        add(0.13) { CatAt(target, 0.0, l, Pose.Sit, move("land", 0)) }
-        return down
-    }
-
-    /** Spring straight up, forepaws high, to [rise] fine rows. Returns when it is at the top. */
-    fun jumpUp(rise: Double): Double {
-        stand()
-        val x0 = x
-        val l = left
-        add(0.22) { CatAt(x0, 0.0, l, Pose.Sit, move("crouch", 0)) }
-        val h = rise.coerceIn(2.0, g.wallRows * 0.7)
-        val dur = 2 * sqrt(2 * h / grav)
-        val top = t + dur / 2
-        add(dur) { u ->
-            val q = (u / dur).coerceIn(0.0, 1.0)
-            CatAt(x0, 4 * h * q * (1 - q), l, Pose.Sit, move("jump", 0))
-        }
-        add(0.16) { CatAt(x0, 0.0, l, Pose.Sit, move("crouch", 0)) }
-        return top
-    }
-
-    /** Hold the last pose a moment. */
-    fun hold(dur: Double) {
-        val s = segs.last()
-        add(dur) { s.at(s.dur) }
-    }
-
-    fun pin(dur: Double) {
-        stand()
-        val x0 = x
-        val l = left
-        add(dur) { CatAt(x0, 0.0, l, Pose.Sit, move("pin", 0)) }
+        // Standing as the walk left it (legs mid-stride), or square if it didn't need to walk.
+        val legs = segs.lastOrNull()?.let { it.at(it.dur).spec }?.takeIf { it.move == "walk" } ?: move("walk", 0)
+        add(0.12) { CatAt(x0, 0.0, l, Pose.Sit, legs) }
+        add(0.3) { CatAt(x0, 0.0, l, Pose.Sit, move("pin", 0)) }
+        add(0.15) { CatAt(x0, 0.0, l, Pose.Sit, legs) }
     }
 
     /** Up on the hind legs batting, shuffling after [follow] (fine x at a time), paws in turn. */
@@ -379,176 +275,80 @@ private class Choreo(val g: Geometry, val rng: Rng) {
         x = end
     }
 
-    /** Back to where it sits, then sit facing the room until [len]. */
-    fun home(len: Double) {
+    /** Walk back to where it sits, then sit facing the room until [len] (a moment at least). */
+    fun home(len: Double = 0.0) {
         // Stand where sitting down puts the face at home, facing the way it came (no turning on the spot).
         stand()
         val far = abs(g.home * 2.0 - x) > L * 0.3
         val faceLeft = if (far) g.home * 2.0 < x else left
         val h = g.home * 2.0 - (if (faceLeft) -1 else 1) * L * 0.18
-        when {
-            abs(h - x) > L * 2.5 -> run(h)
-            abs(h - x) > 0.5 -> walk(h, turn = far)
-        }
+        if (abs(h - x) > 0.5) walk(h, WALK, turn = far)
         left = faceLeft
         x = h
         sit(maxOf(len - t, 0.3))
     }
 }
 
-private fun laserPlan(len: Double, g: Geometry, rng: Rng, rest: Double): Plan {
-    val c = Choreo(g, rng)
-    val L = c.L
-    var dotX = g.toyFine(rest).coerceIn(g.toyLo, g.toyHi)
-    var dotLift = 0.0
-    val start = dotX to 0.0
-    fun dart(at: Double, x: Double, lift: Double, dur: Double = 0.16) {
-        c.toyMoves += ToyMove(at, dur, dotX, dotLift, x, lift, roll = false)
-        dotX = x
-        dotLift = lift
-    }
-    /** The next spot: a skip along the floor, often past the cat, sometimes up the wall. */
-    fun next(first: Boolean): Pair<Double, Double> {
-        if (!first && rng.chance(0.3f) && g.wallRows > g.reachH + 4) {
-            val x = (c.x + (rng.f32() - 0.5) * L * 3).coerceIn(g.catLo, g.catHi)
-            val lift = rng.rangeF32(g.reachH * 0.75f, minOf(g.reachH + g.bodyH * 0.7f, g.wallRows - 3f)).toDouble()
-            return x to lift
-        }
-        val dir = if (rng.chance(0.55f)) (if (c.left) -1.0 else 1.0) else (if (c.left) 1.0 else -1.0)
-        var x = c.x + dir * rng.rangeF32(1.8f, 4.5f) * L
-        if (x < g.toyLo || x > g.toyHi) x = c.x - dir * rng.rangeF32(1.8f, 3.5f) * L
-        return x.coerceIn(g.toyLo, g.toyHi) to 0.0
-    }
+/** How far from a toy the cat stands to swat it: its balance point, so the forepaws land on the toy. */
+private const val SWAT_REACH = 0.42
 
-    c.face(dotX)
-    c.sit(0.9)
-    var first = true
-    val on = 0.3
-    while (c.t < len - 3.5) {
-        // The first time it goes for the dot where it is; after that the dot has always just moved.
-        if (!first) {
-            val (tx, tl) = next(false)
-            dart(c.t, tx, tl, if (tl > 0 || dotLift > 0) 0.22 else 0.16)
-        }
-        first = false
-        // A beat to react.
-        if (c.sitting) c.sit(rng.rangeF32(0.15f, 0.35f).toDouble()) else c.hold(0.12)
-        c.face(dotX)
-        val dir = sign(dotX - c.x)
-        if (dotLift > 0) {
-            // Up the wall: run beneath it and spring.
-            c.run(dotX - dir * L * 0.2)
-            c.face(dotX)
-            c.wiggle(rng.rangeF32(0.25f, 0.5f).toDouble())
-            val top = c.jumpUp(dotLift - g.reachH + 3)
-            // It slides off down the wall just as the paws get there.
-            val nx = (dotX + (rng.f32() - 0.5) * L * 4).coerceIn(g.toyLo, g.toyHi)
-            dart(top - 0.05, nx, 0.0, 0.3)
-            continue
-        }
-        if (abs(dotX - c.x) > L * 2.4) c.run(dotX - dir * L * 1.5)
-        c.face(dotX)
-        if (rng.chance(0.65f)) {
-            c.stalk(c.x + sign(dotX - c.x) * L * rng.rangeF32(0.1f, 0.3f), rng.rangeF32(0.35f, 0.7f).toDouble())
-            c.wiggle(rng.rangeF32(0.35f, 0.7f).toDouble())
-        }
-        val landAt = dotX - sign(dotX - c.x) * L * 0.42
-        val before = c.t
-        val down = c.leap(landAt)
-        if (rng.chance(0.65f)) {
-            // Gone just before the paws come down.
-            val (nx, nl) = next(false)
-            dart(before + (down - before) * 0.8, nx, nl, if (nl > 0) 0.25 else 0.18)
-            if (nl > 0) {
-                c.sit(0.25)
-                c.face(dotX)
-            }
-        } else {
-            // Caught! ... and it slips out from under the paws.
-            c.pin(rng.rangeF32(0.4f, 0.7f).toDouble())
-        }
-    }
-    val off = c.t
-    c.sit(0.5)
-    c.home(len)
-    return Plan(maxOf(len, c.t), c.segs, start, c.toyMoves, on..off, emptyList())
+/** A beat, then a walk to stand by [toyX] (fine columns) facing it. */
+private fun Choreo.walkTo(toyX: Double) {
+    face(toyX)
+    sit(rng.rangeF32(0.6f, 1.0f).toDouble())
+    walk(toyX - sign(toyX - x) * L * SWAT_REACH, WALK)
+    face(toyX)
 }
 
-private fun chasePlan(len: Double, g: Geometry, rng: Rng, rest: Double): Plan {
+/** The laser dot: walk over, swat at it, it flicks away and goes off, walk back. */
+private fun laserPlan(g: Geometry, rng: Rng, rest: Double): Plan {
     val c = Choreo(g, rng)
-    val L = c.L
-    var toyX = g.toyFine(rest).coerceIn(g.toyLo, g.toyHi)
-    val start = toyX to 0.0
-    fun bat(at: Double, dir: Double) {
-        var to = toyX + dir * rng.rangeF32(2.5f, 5f) * L
-        // Off a wall it comes back.
-        if (to > g.toyHi) to = 2 * g.toyHi - to
-        if (to < g.toyLo) to = 2 * g.toyLo - to
-        to = to.coerceIn(g.toyLo, g.toyHi)
-        c.toyMoves += ToyMove(at, 0.9 + abs(to - toyX) / (L * 6), toyX, 0.0, to, 0.0, roll = true)
-        toyX = to
-    }
-    c.face(toyX)
-    c.sit(0.8)
-    var bouts = 0
-    while (c.t < len - 3.5 || bouts == 0) {
-        bouts++
-        c.face(toyX)
-        val dir = sign(toyX - c.x)
-        if (abs(toyX - c.x) > L * 2.2) c.run(toyX - dir * L * 1.4)
-        c.face(toyX)
-        if (rng.chance(0.6f)) c.wiggle(rng.rangeF32(0.3f, 0.6f).toDouble())
-        c.leap(toyX - sign(toyX - c.x) * L * 0.42)
-        c.pin(rng.rangeF32(0.25f, 0.5f).toDouble())
-        // A swat sends it off, mostly onward, sometimes back past the cat.
-        bat(c.t, if (rng.chance(0.7f)) (if (c.left) -1.0 else 1.0) else (if (c.left) 1.0 else -1.0))
-        c.sit(rng.rangeF32(0.15f, 0.4f).toDouble())
-    }
-    c.home(len)
-    return Plan(maxOf(len, c.t), c.segs, start, c.toyMoves, 0.0..Double.MAX_VALUE, emptyList())
+    val dotX = g.toyFine(rest).coerceIn(g.toyLo, g.toyHi)
+    c.walkTo(dotX)
+    val hit = c.t
+    c.swat()
+    // It slips out from under the paw, away from the cat, and goes off.
+    var away = dotX + (if (c.left) -1 else 1) * c.L * rng.rangeF32(1f, 1.8f)
+    if (away < g.toyLo || away > g.toyHi) away = dotX - (if (c.left) -1 else 1) * c.L * 1.2
+    val flick = hit + 0.12
+    c.toyMoves += ToyMove(flick, 0.2, dotX, 0.0, away.coerceIn(g.toyLo, g.toyHi), 0.0, roll = false)
+    c.sit(rng.rangeF32(0.4f, 0.7f).toDouble())
+    c.home()
+    return Plan(c.t, c.segs, dotX to 0.0, c.toyMoves, 0.3..flick + 0.2, emptyList())
 }
 
+/** A toy on the floor: walk over, one swat sends it rolling a little way, watch it, walk back. */
+private fun chasePlan(g: Geometry, rng: Rng, rest: Double): Plan {
+    val c = Choreo(g, rng)
+    val toyX = g.toyFine(rest).coerceIn(g.toyLo, g.toyHi)
+    c.walkTo(toyX)
+    val hit = c.t + 0.12
+    c.swat()
+    // Onward, away from the cat; off a wall it comes back.
+    var to = toyX + (if (c.left) -1 else 1) * rng.rangeF32(1f, 2f) * c.L
+    if (to > g.toyHi) to = 2 * g.toyHi - to
+    if (to < g.toyLo) to = 2 * g.toyLo - to
+    to = to.coerceIn(g.toyLo, g.toyHi)
+    c.toyMoves += ToyMove(hit, 0.8 + abs(to - toyX) / (c.L * 6), toyX, 0.0, to, 0.0, roll = true)
+    c.sit(rng.rangeF32(0.6f, 1.0f).toDouble())
+    c.home()
+    return Plan(c.t, c.segs, toyX to 0.0, c.toyMoves, 0.0..Double.MAX_VALUE, emptyList())
+}
+
+/** A lure on a wand: walk to where it will be, rear up and swat it once, walk back. */
 private fun danglePlan(len: Double, g: Geometry, rng: Rng, romp: Romp): Plan {
     val c = Choreo(g, rng)
-    val L = c.L
     val kicks = c.kicks
-    fun lure(local: Double): Pair<Double, Double> {
-        val l = lureWith(romp.start + local, romp, g, kicks)
-        // Fine column of its middle, and how far its bottom is off the floor (fine rows).
-        return (l.end.first * 2.0 + 1) to ((g.floor - l.end.second - g.toyH) * 2.0)
-    }
-    c.sit(0.8)
-    while (c.t < len - 3.0) {
-        val (lx, ll) = lure(c.t + 0.4)
-        c.face(lx)
-        val reach = g.reachH.toDouble()
-        when {
-            abs(lx - c.x) > L * 1.0 -> {
-                // Follow it: predict where it'll be when we get there.
-                val (fx, _) = lure(c.t + abs(lx - c.x) / (2.5 * L))
-                if (abs(fx - c.x) > L * 2.5) c.run(fx - sign(fx - c.x) * L * 0.3)
-                else if (rng.chance(0.5f)) c.leap(fx - sign(fx - c.x) * L * 0.3) else c.walk(fx - sign(fx - c.x) * L * 0.3, 1.4)
-            }
-            ll < reach + 2 -> {
-                // In reach standing: up on the hind legs and bat it about.
-                val dur = rng.rangeF32(0.8f, 1.5f).toDouble()
-                val t0 = c.t
-                c.rear(dur) { t -> lure(t).first }
-                var k = t0 + 0.2
-                while (k < t0 + dur) {
-                    kicks += Kick(k, if (rng.chance(0.5f)) 1.0 else -1.0, rng.rangeF32(0.15f, 0.3f).toDouble())
-                    k += rng.rangeF32(0.3f, 0.55f)
-                }
-            }
-            ll < reach + g.bodyH * 0.9 -> {
-                // Overhead: spring up at it.
-                c.wiggle(rng.rangeF32(0.2f, 0.45f).toDouble())
-                val top = c.jumpUp(ll - reach + 3)
-                kicks += Kick(top, if (c.left) -1.0 else 1.0, rng.rangeF32(0.35f, 0.6f).toDouble())
-            }
-            else -> if (rng.chance(0.5f)) c.sit(rng.rangeF32(0.4f, 0.8f).toDouble()) else c.wiggle(rng.rangeF32(0.4f, 0.8f).toDouble())
-        }
-    }
+    fun lureX(local: Double) = lureWith(romp.start + local, romp, g, kicks).end.first * 2.0 + 1
+    c.sit(rng.rangeF32(0.8f, 1.2f).toDouble())
+    // Aim for where it will be on arrival: a second guess with the walk the first one needs.
+    var aim = lureX(c.t)
+    repeat(2) { aim = lureX(c.t + abs(aim - c.x) / (WALK * c.L)) }
+    c.walk(aim - sign(aim - c.x) * c.L * 0.3, WALK)
+    c.face(lureX(c.t))
+    val t0 = c.t
+    c.rear(0.7) { t -> lureX(t) }
+    kicks += Kick(t0 + 0.3, if (c.left) -1.0 else 1.0, rng.rangeF32(0.3f, 0.5f).toDouble())
     c.home(len)
     return Plan(maxOf(len, c.t), c.segs, 0.0 to 0.0, emptyList(), 0.0..Double.MAX_VALUE, kicks)
 }
@@ -560,8 +360,8 @@ class Romp private constructor(val kind: RompKind, val start: Double, private va
         plan?.let { (pg, p) -> if (pg == g) return p }
         val rng = Rng(seed)
         val p = when (kind) {
-            RompKind.Laser -> laserPlan(nominal, g, rng, rest)
-            RompKind.Chase -> chasePlan(nominal, g, rng, rest)
+            RompKind.Laser -> laserPlan(g, rng, rest)
+            RompKind.Chase -> chasePlan(g, rng, rest)
             RompKind.Dangle -> danglePlan(nominal, g, rng, this)
         }
         plan = g to p
@@ -599,10 +399,11 @@ class Romp private constructor(val kind: RompKind, val start: Double, private va
     companion object {
         fun new(kind: RompKind, start: Double, rest: Double, rng: Rng): Romp {
             val phase = rng.f32() * TAU
+            // Floor toys end when the cat is home again; this is only a guess until the room is known. The lure
+            // swings for this long, so the cat gets there and back while it is still swinging.
             val len = when (kind) {
-                RompKind.Laser -> rng.rangeF32(12f, 16f)
-                RompKind.Chase -> rng.rangeF32(10f, 14f)
-                RompKind.Dangle -> rng.rangeF32(10f, 14f)
+                RompKind.Laser, RompKind.Chase -> 7f
+                RompKind.Dangle -> rng.rangeF32(8f, 10f)
             }.toDouble()
             return Romp(kind, start, len, rng.nextU64(), rest, phase)
         }
