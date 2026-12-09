@@ -42,7 +42,7 @@ class RegistryTest {
 
     @Test
     fun theCountsMatchTheReadme() {
-        assertEquals(25, reg.cats.size)
+        assertEquals(26, reg.cats.size)
         assertEquals(25, reg.accessories.size)
         assertEquals(15, reg.room.size)
         assertEquals(13, reg.toys.size)

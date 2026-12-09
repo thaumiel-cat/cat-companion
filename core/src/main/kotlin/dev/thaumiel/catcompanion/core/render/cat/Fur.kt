@@ -18,7 +18,7 @@ import kotlin.math.sin
 enum class Pattern(val key: String) {
     Solid("solid"), Tabby("tabby"), Spots("spots"), Calico("calico"), Tortie("tortie"), Tuxedo("tuxedo"), Points("points"),
     Robo("robo"), Scales("scales"), Stars("stars"), Pinstripe("pinstripe"), Speckle("speckle"), Brindle("brindle"),
-    Chevron("chevron"), Crescent("crescent"), Check("check"), Weave("weave"), Marble("marble");
+    Chevron("chevron"), Crescent("crescent"), Check("check"), Weave("weave"), Marble("marble"), Ocelot("ocelot");
 
     companion object {
         fun parse(s: String): Pattern? = entries.firstOrNull { it.key == s }
@@ -156,6 +156,40 @@ fun markAt(pat: Pattern, f: FurPoint, seed: Int): Double {
         }
         Pattern.Weave -> if ((sin(x * 0.9) > 0.5) != (sin(y * 0.9) > 0.5)) 1.0 else 0.0
         Pattern.Marble -> if (sin(x * 0.35 + 5 * noise2(x * 0.09, y * 0.09, seed + 2)) > 0.55) 1.0 else 0.0
+        Pattern.Ocelot -> ocelot(f, seed, bold = false)
+    }
+}
+
+/**
+ * An ocelot's coat: open rosettes (dark rims, fur showing through) stretched
+ * and linked into chains down the body, solid stripes on the neck, bold lines
+ * from the eyes and across the forehead, small spots on the feet, and a
+ * ringed tail with a dark tip. [bold] gives fewer, bigger marks.
+ */
+internal fun ocelot(f: FurPoint, seed: Int, bold: Boolean): Double {
+    val x = f.x
+    val y = f.y
+    return when (f.kind) {
+        PartKind.Tail -> if (f.along > 0.86 || sin(f.along * (if (bold) 15.0 else 19.0)) > 0.25) 1.0 else 0.0
+        PartKind.Head -> when {
+            // Two lines up the forehead and a cheek line from each eye.
+            f.ny < 0.34 && listOf(0.41, 0.51).any { abs(f.nx - it) < (if (bold) 0.035 else 0.025) } -> 1.0
+            (f.nx < 0.22 || f.nx > 0.8) && f.ny in 0.42..0.52 -> 1.0
+            (f.nx < 0.17 || f.nx > 0.85) && f.ny in 0.6..0.68 -> 1.0
+            else -> 0.0
+        }
+        PartKind.Ear -> if (f.ny > 0.55 && f.letter != 'i') 1.0 else 0.0
+        PartKind.Paw -> if (cells2(x * 0.4, y * 0.4, seed + 17) < 0.22) 1.0 else 0.0
+        else -> {
+            if (f.letter == 'f') return if (cells2(x * 0.4, y * 0.4, seed + 17) < 0.22) 1.0 else 0.0
+            // The neck: a few solid stripes running down from the head.
+            if (f.ny < 0.2) return if (sin(x * (if (bold) 0.55 else 0.75) + 0.8) > 0.45) 1.0 else 0.0
+            // Rosettes stretched down the body (which runs top to bottom when
+            // sitting), so they line up in chains; only the rim is dark.
+            val k = if (bold) 0.11 else 0.15
+            val d = cells2(x * k * 1.5, y * k, seed + 41)
+            if (d in (if (bold) 0.17..0.36 else 0.2..0.33)) 1.0 else 0.0
+        }
     }
 }
 
@@ -190,6 +224,7 @@ fun markBold(pat: Pattern, f: FurPoint, seed: Int): Double {
             // A few wide bands down the body.
             else -> if (sin(0.36 * f.x + 0.9 * sin(0.09 * f.y) + 0.6) > 0.35) 1.0 else 0.0
         }
+        Pattern.Ocelot -> ocelot(f, seed, bold = true)
         Pattern.Spots -> when {
             tail -> if (sin(f.along * 12) > 0.3 || f.along > 0.85) 1.0 else 0.0
             f.letter == 'f' -> 0.0

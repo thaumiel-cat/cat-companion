@@ -1,0 +1,13 @@
+id = "ocelot"
+name = "Ocelot"
+description = "Chains of rosettes, a ringed tail, and the patience of a jungle hunter."
+price = 3000
+tier = 4
+base = "shorthair"
+pattern = "ocelot"
+subst = { F = "*", G = "o" }
+colors = { body = "#d6a356", chest = "#f5ead2", outline = "#2b1a0a", eyes = "#c48a2a" }
+[variant]
+name = "Silver Ocelot"
+colors = { body = "#b9b2a4", chest = "#f2efe8", outline = "#1c1a18", eyes = "#7fb0a0" }
+subst = { F = "*", G = "o", E = "*" }
