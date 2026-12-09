@@ -21,15 +21,35 @@ art = '''
 [[features]]
 anchor = "bottom-left"
 dim = true
-art = '''
+fps = 0.4
+frames = ['''
      _          ___
  ___| |___     |[] |__
 |[] [] [] |  __|[] [] |
 |[] [] [] | |[]|[] [] |
-'''
+''', '''
+     _          ___
+ ___| |___     |[] |__
+|[] .. [] |  __|[] [] |
+|[] [] [] | |[]|[] .. |
+''', '''
+     _          ___
+ ___| |___     |.. |__
+|[] .. [] |  __|[] [] |
+|.. [] [] | |[]|[] .. |
+''']
 
 [[particles]]
 kind = "twinkle"
 glyphs = ".*+*."
 count = 40
 area = [0.0, 0.0, 1.0, 0.6]
+
+# A shooting star now and then.
+[[particles]]
+kind = "drift"
+glyphs = "-"
+rate = 0.12
+vx = -1.5
+vy = 0.2
+area = [0.0, 0.0, 1.0, 0.35]

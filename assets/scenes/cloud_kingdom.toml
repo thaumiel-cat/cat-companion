@@ -11,12 +11,23 @@ floor = '''
 anchor = "top-left"
 dx = 3
 dy = 1
-art = '''
+fps = 2.0
+frames = ['''
  |>      |>
  /\      /\
 |[]|____|[]|
 |   [  ]   |
-'''
+''', '''
+ |~      |>
+ /\      /\
+|[]|____|[]|
+|   [  ]   |
+''', '''
+ |>      |~
+ /\      /\
+|[]|____|[]|
+|   [  ]   |
+''']
 [[features]]
 anchor = "top-right"
 dx = -4
@@ -33,4 +44,13 @@ glyphs = "~"
 rate = 0.6
 vx = 0.05
 area = [0.0, 0.1, 1.0, 0.6]
+dim = true
+
+# Birds far below the castle.
+[[particles]]
+kind = "drift"
+glyphs = "v"
+rate = 0.25
+vx = 0.1
+area = [0.0, 0.3, 1.0, 0.7]
 dim = true

@@ -12,11 +12,16 @@ floor = '''
 anchor = "top-right"
 dx = -4
 dy = 1
-art = '''
+fps = 1.0
+frames = ['''
   \ | /
  - (_) -
   / | \
-'''
+''', '''
+   \ /
+ -=(_)=-
+   / \
+''']
 [[features]]
 anchor = "bottom-left"
 fps = 1.0
@@ -30,13 +35,20 @@ dim = true
 anchor = "bottom-left"
 dx = 2
 dy = -1
-art = '''
+fps = 0.7
+frames = ['''
   __/\__
  /  ||  \
     ||
     ||
     ||
-'''
+''', '''
+   _/\___
+  / ||   \
+    ||
+    ||
+    ||
+''']
 
 [[particles]]
 kind = "drift"

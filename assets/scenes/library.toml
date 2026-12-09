@@ -13,3 +13,20 @@ floor = '''
 ====
 ~  ~
 '''
+
+# Dust hanging in the quiet.
+[[particles]]
+kind = "drift"
+glyphs = ".'"
+rate = 0.8
+vx = -0.02
+wobble = 0.5
+area = [0.0, 0.05, 1.0, 0.9]
+dim = true
+
+# Gilt spines catching the light.
+[[particles]]
+kind = "twinkle"
+glyphs = "*"
+count = 4
+rate = 4.0

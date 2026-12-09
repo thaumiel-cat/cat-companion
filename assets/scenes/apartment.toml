@@ -13,3 +13,13 @@ floor = '''
 ====
  .
 '''
+
+# Dust motes turning slowly in the light.
+[[particles]]
+kind = "drift"
+glyphs = ".'."
+rate = 1.2
+vx = 0.03
+wobble = 0.6
+area = [0.0, 0.1, 1.0, 0.8]
+dim = true

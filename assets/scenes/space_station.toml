@@ -37,3 +37,23 @@ glyphs = ".+"
 count = 8
 area = [0.0, 0.0, 1.0, 0.3]
 dim = true
+
+# Status lights blinking on a console.
+[[features]]
+anchor = "bottom-left"
+dx = 2
+fps = 3.0
+frames = ['''
+ _______
+|o . o .|
+|_______|
+''', '''
+ _______
+|. o . o|
+|_______|
+''', '''
+ _______
+|o o . .|
+|_______|
+''']
+dim = true

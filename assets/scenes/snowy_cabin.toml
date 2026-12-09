@@ -25,10 +25,23 @@ art = '''
 [[features]]
 anchor = "bottom-right"
 dx = -2
-art = '''
+fps = 4.0
+frames = ['''
+   ) (
+  ( ) )
   (O)(O)
  (O)(O)(O)
-'''
+''', '''
+  (  )
+   ( ()
+  (O)(O)
+ (O)(O)(O)
+''', '''
+   ( )
+  ) ( (
+  (O)(O)
+ (O)(O)(O)
+''']
 
 [[particles]]
 kind = "fall"
@@ -37,3 +50,12 @@ rate = 12.0
 vy = 0.35
 wobble = 0.4
 clip = 0
+
+# Sparks from the fire.
+[[particles]]
+kind = "rise"
+glyphs = ".'*"
+rate = 3.0
+vy = -0.5
+wobble = 0.4
+area = [0.82, 0.6, 0.97, 0.95]

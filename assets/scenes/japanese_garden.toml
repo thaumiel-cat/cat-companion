@@ -12,13 +12,20 @@ floor = '''
 anchor = "top-left"
 dx = 2
 dy = 1
-art = '''
+fps = 1.2
+frames = ['''
   .:*:.:*.
  *:.*:.:*:.
   ':*.:*:'
      ||
      ||
-'''
+''', '''
+   .:*:.:*.
+ *:.:*:.*:.
+  '*:.:*.'
+     ||
+     ||
+''']
 [[features]]
 anchor = "bottom-right"
 dx = -3

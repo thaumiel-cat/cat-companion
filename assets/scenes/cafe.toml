@@ -17,14 +17,36 @@ __##
 anchor = "top-right"
 dx = -2
 dy = 1
-art = '''
+fps = 0.5
+frames = ['''
+ ____________
+| CAT  CAFE *|
+| latte   3c |
+| mocha   4c |
+| tuna    9c |
+|____________|
+''', '''
  ____________
 | CAT  CAFE  |
 | latte   3c |
 | mocha   4c |
 | tuna    9c |
 |____________|
-'''
+''', '''
+ ____________
+| CAT  CAFE *|
+| latte   3c |
+| mocha   4c |
+| tuna  SOLD |
+|____________|
+''', '''
+ ____________
+| CAT  CAFE  |
+| latte   3c |
+| mocha   4c |
+| tuna  SOLD |
+|____________|
+''']
 [[features]]
 anchor = "bottom-left"
 dx = 2
