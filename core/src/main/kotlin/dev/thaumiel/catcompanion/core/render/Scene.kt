@@ -102,7 +102,8 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
     val floorH = scene.floor.height.coerceIn(1, maxOf(area.height / 4, 1))
     val floorY = area.bottom - floorH
     val wall = Rect(area.x, area.y, area.width, floorY - area.y)
-    grid.tile(wall, scene.wall, Style.DIM)
+    val wallFx = scene.wallFx
+    if (wallFx != null) grid.tileFx(wall, scene.wall, wallFx, v.t, fx) else grid.tile(wall, scene.wall, Style.DIM)
     grid.tile(Rect(area.x, floorY, area.width, floorH), scene.floor, Style.BASE)
 
     v.particles?.draw(grid, scene, wall, emptyList(), false, v.t)

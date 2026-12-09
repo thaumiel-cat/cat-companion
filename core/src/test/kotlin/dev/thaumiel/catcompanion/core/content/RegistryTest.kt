@@ -46,8 +46,8 @@ class RegistryTest {
         assertEquals(25, reg.accessories.size)
         assertEquals(15, reg.room.size)
         assertEquals(13, reg.toys.size)
-        assertEquals(12, reg.scenes.size)
-        assertEquals(10, reg.themes.size)
+        assertEquals(13, reg.scenes.size)
+        assertEquals(11, reg.themes.size)
         assertEquals(45, reg.achievements.size)
     }
 

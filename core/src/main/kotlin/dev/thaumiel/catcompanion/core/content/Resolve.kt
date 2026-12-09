@@ -293,7 +293,28 @@ internal fun resolveScene(raw: T): SceneDef {
     val blocks = raw.strings("blocks").map { RoomSlot.parse(it) ?: throw ContentError("scene '$id': unknown room slot '$it'") }
     val floorSrc = raw.strOrNull("floor") ?: ""
     val floor = if (floorSrc.isBlank()) Art.parse("=") else Art.parse(floorSrc)
-    return SceneDef(meta, Art.parse(raw.strOrNull("wall") ?: ""), floor, features, particles, blocks)
+    val wallFx = raw.tableOrNull("wall_fx")?.let { resolveWallFx(it, "scene '$id'") }
+    return SceneDef(meta, Art.parse(raw.strOrNull("wall") ?: ""), floor, features, particles, blocks, wallFx)
+}
+
+internal fun resolveWallFx(t: T, what: String): WallFx {
+    fun color(key: String): Rgb? = t.strOrNull(key)?.let { s ->
+        val hex = s.trim().removePrefix("#").takeIf { s.trim().startsWith("#") && it.length == 6 && it.all { c -> c.isDigit() || c.lowercaseChar() in 'a'..'f' } }
+            ?: throw ContentError("$what: wall fx $key '$s' must look like \"#ff8899\"")
+        val v = hex.toInt(16)
+        Rgb((v shr 16) and 0xFF, (v shr 8) and 0xFF, v and 0xFF)
+    }
+    val fx = WallFx(
+        warp = t.doubleOrNull("warp") ?: 0.0,
+        speed = t.doubleOrNull("speed") ?: 1.0,
+        pulse = t.doubleOrNull("pulse") ?: 0.0,
+        glitch = t.doubleOrNull("glitch") ?: 0.0,
+        color = color("color"),
+        glow = color("glow"),
+    )
+    if (fx.warp < 0 || fx.speed < 0) throw ContentError("$what: wall fx warp and speed can't be negative")
+    if (fx.pulse !in 0.0..1.0 || fx.glitch !in 0.0..1.0) throw ContentError("$what: wall fx pulse and glitch go from 0 to 1")
+    return fx
 }
 
 internal fun resolveTheme(raw: T): ThemeDef = ThemeDef(
@@ -320,6 +341,7 @@ internal fun resolveOutdoor(raw: T): OutdoorDef {
             top = l.intOrNull("top"),
             gap = l.intOrNull("gap") ?: 0,
             dim = l.bool("dim", false),
+            fx = l.tableOrNull("fx")?.let { resolveWallFx(it, what) },
         )
     }
     val speed = raw.doubleOrNull("speed") ?: 4.0

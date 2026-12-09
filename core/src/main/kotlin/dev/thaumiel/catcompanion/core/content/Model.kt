@@ -299,6 +299,24 @@ data class ParticleDef(
     val dim: Boolean = false,
 )
 
+/**
+ * A living wall: rows ripple sideways and the colour pulses in slow waves.
+ * Set on a scene's wall (`[wall_fx]`) or on an outdoor sky layer (`fx`).
+ */
+data class WallFx(
+    /** How far rows ripple sideways, in cells. */
+    val warp: Double = 0.0,
+    /** Overall speed of the ripple and the pulse; 1 is a slow breath. */
+    val speed: Double = 1.0,
+    /** How much the whole wall brightens and darkens together, 0 to 1. */
+    val pulse: Double = 0.0,
+    /** Chance (0 to 1) that a band of rows tears sideways for a moment. */
+    val glitch: Double = 0.0,
+    /** Colour at rest and at the bright crest of each wave. */
+    val color: Rgb? = null,
+    val glow: Rgb? = null,
+)
+
 class SceneDef(
     val meta: Meta,
     val wall: Art,
@@ -306,6 +324,7 @@ class SceneDef(
     val features: List<Feature>,
     val particles: List<ParticleDef>,
     val blocks: List<RoomSlot>,
+    val wallFx: WallFx? = null,
 )
 
 class ThemeDef(
@@ -452,6 +471,7 @@ data class OutdoorLayer(
     val top: Int? = null,
     val gap: Int = 0,
     val dim: Boolean = false,
+    val fx: WallFx? = null,
 )
 
 data class OutdoorDef(

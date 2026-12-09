@@ -1,0 +1,9 @@
+id = "red_static"
+name = "Red Static"
+description = "Hot red on black, like a screen about to tear."
+price = 5
+currency = "stars"
+fg = "#ff2a3d"
+bg = "#0a0204"
+dim = "#c43848"
+accent = "#ffb3a8"

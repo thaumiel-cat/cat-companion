@@ -133,7 +133,11 @@ fun drawRun(grid: Grid, area: Rect, v: View, clock: RunClock, fx: Fx = if (v.sav
 
     for (l in out.layers) {
         val ly = if (l.top != null) sky.top + l.top else groundTop - l.lift - l.art.height
-        grid.strip(sky, ly, l.art, l.gap, rnd(moved * l.speed), if (l.dim) Style.DIM else Style.BASE)
+        val style = if (l.dim) Style.DIM else Style.BASE
+        // A living band is tiled edge to edge (its gap is ignored) so it can ripple.
+        // It runs on elapsed time, like the rest of the run, so pausing freezes it.
+        if (l.fx != null) grid.tileFx(Rect(sky.left, ly, sky.width, l.art.height).intersection(sky), l.art, l.fx, clock.elapsed, fx, style, rnd(moved * l.speed))
+        else grid.strip(sky, ly, l.art, l.gap, rnd(moved * l.speed), style)
     }
     if (scene != null) v.particles?.draw(grid, scene, sky, emptyList(), false, v.t)
 

@@ -1,0 +1,49 @@
+scene = "red_static"
+speed = 4.0
+ground = '''
+. , ' . , ' . , ' . , '
+ '  .  ,  '  .  ,  '  .
+'''
+
+[goal]
+name = "quiet gap"
+mark = "O"
+far = '''
+|O|
+'''
+near = '''
+ ||:|!|   |!|:||
+ |:||!|   |!||:|
+ ||:||| . |||:||
+ |!|:|| . ||:|!|
+'''
+
+[[sky]]
+top = 0
+speed = 0.1
+gap = 1
+dim = true
+art = '''
+|:||!|:|||:|!||:|
+||:|||!|:||||:|!|
+|!||:|||:|!|||:||
+'''
+fx = { warp = 1.0, pulse = 0.4, glitch = 0.05, color = "#3d0812", glow = "#ff3a4a" }
+
+[[sky]]
+top = 3
+speed = 0.4
+gap = 11
+dim = true
+art = '''
+ ==#=
+'''
+
+[[sky]]
+speed = 2.0
+gap = 13
+art = '''
+ !
+ |
+ |
+'''
