@@ -128,22 +128,6 @@ data class Art(val rows: List<String>) {
     val height: Int = rows.size
     val isEmpty: Boolean get() = rows.isEmpty()
 
-    fun substitute(map: Map<Char, Char>): Art =
-        Art(rows.map { r -> buildString(r.length) { r.forEach { c -> append(map[c]?.let { cleanChar(it.code) } ?: c) } } })
-
-    /** Replace (or append) a whole row. */
-    fun patchRow(row: Int, text: String): Art {
-        val chars = cleanLine(text.trimEnd())
-        val out = rows.toMutableList()
-        if (row < out.size) {
-            out[row] = chars
-        } else {
-            while (out.size < row) out.add("")
-            out.add(chars)
-        }
-        return Art(out)
-    }
-
     companion object {
         val EMPTY = Art(emptyList())
 

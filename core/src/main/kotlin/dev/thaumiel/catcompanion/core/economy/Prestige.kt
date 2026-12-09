@@ -22,12 +22,6 @@ fun playerLevel(save: Save): Int = save.player.level
 
 fun shopTier(level: Int): Int = TIER_LEVELS.indexOfLast { level >= it }.let { if (it < 0) 1 else it + 1 }
 
-/** The next tier and the player level it needs. */
-fun nextTier(level: Int): Pair<Int, Int>? {
-    val t = shopTier(level)
-    return TIER_LEVELS.getOrNull(t)?.let { (t + 1) to it }
-}
-
 /** Paw Stars for prestiging: a flat 5, plus one per 10 hours focused this run. */
 fun starsFor(level: Int, runFocusHours: Double): Long = if (level < PRESTIGE_LEVEL) 0 else 5 + floor(runFocusHours / 10.0).toLong()
 

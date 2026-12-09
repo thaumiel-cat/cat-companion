@@ -210,9 +210,7 @@ class AccessoryDef(
     val art: Map<Size, Pair<Art, Cell>>,
     /** Art for the fine-text cat (Android). */
     val fine: FineArt? = null,
-) {
-    fun artFor(size: Size): Pair<Art, Cell>? = size.nearest().firstNotNullOfOrNull { art[it] }
-}
+)
 
 /** Room slots, in save-file key order. */
 enum class RoomSlot(val key: String, val displayName: String) {
@@ -460,9 +458,6 @@ data class CamoDef(
 
 /** Placeholders a camo may recolour (never eyes or nose). */
 val CAMO_KEYS = listOf("F", "G", "C", "P")
-
-/** Cat art placeholders: E eyes, N nose, F/G markings, C chest, P points. */
-val PLACEHOLDERS = listOf('E', 'N', 'F', 'G', 'C', 'P')
 
 /*
  * The outdoors (Android): where the cat runs during a focus session. One per

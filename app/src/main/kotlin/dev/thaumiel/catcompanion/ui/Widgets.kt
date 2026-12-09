@@ -77,5 +77,3 @@ fun bar(ratio: Double, width: Int): String {
 
 fun mmss(secs: Long): String = "${secs / 60}:${"%02d".format(secs % 60)}"
 
-@Composable
-fun Centered(content: @Composable () -> Unit) = Box(Modifier, contentAlignment = Alignment.Center) { content() }

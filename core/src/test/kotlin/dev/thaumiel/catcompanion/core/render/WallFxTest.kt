@@ -65,3 +65,22 @@ class WallFxTest {
         assertTrue(colours(g).isEmpty())
     }
 }
+
+/** How far the surge pushes at a cell. */
+private fun surgePush(fx: WallFx, w: Int, h: Int, x: Int, row: Int, t: Double): Double {
+    val sg = surgeAt(fx, w, h, t * fx.speed) ?: return 0.0
+    val d = kotlin.math.sqrt(((x - sg.cx) / 2.0).let { it * it } + (row - sg.cy).let { it * it }) / (sg.radius / 2)
+    val k = (1 - d).coerceAtLeast(0.0)
+    return sg.strength * k * k
+}
+
+/** Whether any cell is lit hotter than the glow colour. */
+private fun anyHot(g: Grid, fx: WallFx): Boolean {
+    val glow = fx.glow ?: return false
+    val hot = fx.hot ?: return false
+    for (y in 0 until g.height) for (x in 0 until g.width) {
+        val c = g.style(x, y).rgb ?: continue
+        if (c != glow && kotlin.math.abs(c.g - hot.g) < kotlin.math.abs(glow.g - hot.g)) return true
+    }
+    return false
+}

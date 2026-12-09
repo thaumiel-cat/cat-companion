@@ -82,8 +82,6 @@ class ProgressionTest {
         assertEquals(2, shopTier(10))
         assertEquals(3, shopTier(25))
         assertEquals(4, shopTier(55))
-        assertEquals(3 to 25, nextTier(12))
-        assertNull(nextTier(45))
     }
 
     @Test

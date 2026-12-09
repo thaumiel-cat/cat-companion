@@ -126,7 +126,7 @@ fun buy(save: Save, reg: Registry, kind: Kind, id: String): Result<String> = run
     val event = Event.now("purchase").item(key)
     save.log(if (m.currency == Currency.Coins) event.coins(-price) else event.stars(-price))
     if (m.currency == Currency.Stars || kind.permanent) save.perm += key else if (kind != Kind.Cat) save.owned += key
-    if (kind == Kind.Cat) save.cats.getOrPut(id) { dev.thaumiel.catcompanion.core.persist.CatProgress() }
+    if (kind == Kind.Cat && id !in save.cats) save.cats[id] = dev.thaumiel.catcompanion.core.persist.CatProgress()
     save.stats.purchases += 1
     // Auto-equip so a purchase is visible straight away.
     val equipNote = if (equip(save, reg, kind, id).isSuccess) " and equipped" else ""

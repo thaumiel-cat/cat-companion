@@ -36,8 +36,4 @@ class Rng(seed: Long) {
         }
         return weights.size - 1
     }
-
-    companion object {
-        fun fromTime(): Rng = Rng(System.nanoTime() xor System.currentTimeMillis() xor -0x61c8864680b583ebL)
-    }
 }

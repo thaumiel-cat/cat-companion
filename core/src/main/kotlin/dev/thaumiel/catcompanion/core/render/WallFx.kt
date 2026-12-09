@@ -3,7 +3,6 @@ package dev.thaumiel.catcompanion.core.render
 import dev.thaumiel.catcompanion.core.content.Art
 import dev.thaumiel.catcompanion.core.content.TRANSPARENT
 import dev.thaumiel.catcompanion.core.content.WallFx
-import kotlin.math.abs
 import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.roundToInt
@@ -80,28 +79,26 @@ internal fun wallShift(fx: WallFx, row: Int, t: Double): Int {
     return shift.roundToInt()
 }
 
-/** How bright the wall's waves are at (x, row) at time t, 0 to 1. Exposed for tests. */
-internal fun wallGlow(fx: WallFx, x: Int, row: Int, t: Double): Double {
-    val s = t * fx.speed
-    val wave = 0.5 + 0.5 * sin(x * 0.19 + 2.4 * sin(row * 0.17 + s * 0.7) - s * 1.3)
-    val breath = 0.5 + 0.5 * sin(s * 1.9)
-    return (wave * (1 - fx.pulse + fx.pulse * breath)).coerceIn(0.0, 1.0)
+/** The style for each brightness step, from gone (0) to hot. */
+private fun levelStyles(fx: WallFx, colour: Fx, base: Style): Array<Style> = Array(LEVELS) { i ->
+    val k = i.toDouble() / (LEVELS - 1) * HOT
+    val from = fx.color
+    if (colour == Fx.Mono || from == null) {
+        when {
+            k > 1.15 -> Style.ACCENT
+            k > 0.62 -> Style.BASE
+            else -> Style.DIM
+        }
+    } else {
+        val glow = fx.glow ?: from
+        val rgb = if (k <= 1.0) lerp(from, glow, k) else lerp(glow, fx.hot ?: glow, (k - 1.0) / (HOT - 1.0))
+        // Marked so the app keeps these exact colours: lifting the dark end for
+        // readability would flatten the pulse.
+        base.copy(rgb = rgb, mark = true)
+    }
 }
 
-private fun styleAt(fx: WallFx, bright: Double, colour: Fx, base: Style): Style {
-    val from = fx.color
-    if (colour == Fx.Mono || from == null) return when {
-        bright > 1.15 -> Style.ACCENT
-        bright > 0.62 -> Style.BASE
-        else -> Style.DIM
-    }
-    val glow = fx.glow ?: from
-    val k = floor(bright.coerceIn(0.0, HOT) / HOT * (LEVELS - 1) + 0.5) / (LEVELS - 1) * HOT
-    val rgb = if (k <= 1.0) lerp(from, glow, k) else lerp(glow, fx.hot ?: glow, (k - 1.0) / (HOT - 1.0))
-    // Marked so the app keeps these exact colours: lifting the dark end for
-    // readability would flatten the pulse.
-    return base.copy(rgb = rgb, mark = true)
-}
+private fun level(bright: Double): Int = floor(bright.coerceIn(0.0, HOT) / HOT * (LEVELS - 1) + 0.5).toInt()
 
 /**
  * [Grid.tile] for a living wall: [pattern] across [rect], scrolled left by
@@ -114,6 +111,20 @@ fun Grid.tileFx(rect: Rect, pattern: Art, fx: WallFx, t: Double, colour: Fx, bas
     val w = rect.width
     val h = rect.height
     val sg = surgeAt(fx, w, h, s)
+    val styles = levelStyles(fx, colour, base)
+    // The whole wall breathes together.
+    val breath = 1 - fx.pulse + fx.pulse * (0.5 + 0.5 * sin(s * 1.9))
+    val drift = s * 1.3
+
+    // Falling code, per column: how far it has fallen (or -1 for a still column) and where its head is.
+    val fall = IntArray(w) { -1 }
+    val head = IntArray(w)
+    if (fx.cascade > 0) for (c in 0 until w) {
+        val ch = fxHash(c + dx, 97, 3)
+        if (!chance(ch, fx.cascade)) continue
+        fall[c] = floor(s * (5.0 + Math.floorMod(ch ushr 10, 9))).toInt()
+        head[c] = Math.floorMod(fall[c] + (ch ushr 6), h + 10)
+    }
 
     fun charAt(col: Int, row: Int): Char {
         val line = pattern.rows[Math.floorMod(row, pattern.height)]
@@ -133,6 +144,7 @@ fun Grid.tileFx(rect: Rect, pattern: Art, fx: WallFx, t: Double, colour: Fx, bas
 
     for (r in 0 until h) {
         val rowShift = wallShift(fx, r, t)
+        val rowPhase = 2.4 * sin(r * 0.17 + s * 0.7) - drift
         for (c in 0 until w) {
             val x = rect.left + c
             val y = rect.top + r
@@ -145,20 +157,14 @@ fun Grid.tileFx(rect: Rect, pattern: Art, fx: WallFx, t: Double, colour: Fx, bas
             val bulge = if (sg == null) 0 else (sign(c - sg.cx) * p * 10).roundToInt()
             var col = c + dx + rowShift - bulge
             var row = r
-            var bright = wallGlow(fx, c, r, t)
+            var bright = (0.5 + 0.5 * sin(c * 0.19 + rowPhase)) * breath
 
             // Falling code: the column's pattern streams down, with a bright head.
-            if (fx.cascade > 0) {
-                val ch = fxHash(c + dx, 97, 3)
-                if (chance(ch, fx.cascade)) {
-                    val rate = 5.0 + Math.floorMod(ch ushr 10, 9)
-                    val fall = floor(s * rate).toInt()
-                    row = r - fall
-                    val head = Math.floorMod(fall + (ch ushr 6), h + 10)
-                    val behind = head - r
-                    bright = maxOf(bright, 0.45)
-                    if (behind in 0..4) bright = maxOf(bright, 1.5 - behind * 0.22)
-                }
+            if (fall[c] >= 0) {
+                row = r - fall[c]
+                val behind = head[c] - r
+                bright = maxOf(bright, 0.45)
+                if (behind in 0..4) bright = maxOf(bright, 1.5 - behind * 0.22)
             }
 
             // Vertical smear: a column segment repeats the character at its top.
@@ -183,22 +189,7 @@ fun Grid.tileFx(rect: Rect, pattern: Art, fx: WallFx, t: Double, colour: Fx, bas
             if (ch == ' ' || ch == TRANSPARENT) continue
             bright += p * 1.6
             if (bright < 0.08) continue
-            put(rect, x, y, ch, styleAt(fx, bright, colour, base))
+            put(rect, x, y, ch, styles[level(bright)])
         }
     }
-}
-
-/** For tests: how far the surge pushes at a cell. */
-internal fun surgePush(fx: WallFx, w: Int, h: Int, x: Int, row: Int, t: Double): Double =
-    push(surgeAt(fx, w, h, t * fx.speed), x, row)
-
-/** For tests: whether any cell in a rect is lit hotter than the glow colour. */
-internal fun anyHot(g: Grid, fx: WallFx): Boolean {
-    val glow = fx.glow ?: return false
-    val hot = fx.hot ?: return false
-    for (y in 0 until g.height) for (x in 0 until g.width) {
-        val c = g.style(x, y).rgb ?: continue
-        if (c != glow && abs(c.g - hot.g) < abs(glow.g - hot.g)) return true
-    }
-    return false
 }

@@ -15,16 +15,6 @@ class ArtTest {
     }
 
     @Test
-    fun substitutionAndPatch() {
-        var a = Art.parse("E E\nFFF")
-        a = a.substitute(mapOf('E' to 'o', 'F' to '~'))
-        assertEquals("o o", a.rows[0])
-        a = a.patchRow(3, "xx")
-        assertEquals(4, a.height)
-        assertTrue(a.rows[2].isEmpty())
-    }
-
-    @Test
     fun mirroringSwapsPairedCharacters() {
         val flipped = "(@)-~/<".reversed().map(::mirrorChar).joinToString("")
         assertEquals(">\\~-(@)", flipped)
@@ -47,17 +37,6 @@ class ArtTest {
         assertEquals("??x", a.rows[1])
         assertEquals("e?", a.rows[2])
         assertEquals(3, a.width)
-    }
-
-    @Test
-    fun patchAndSubstitutionAreCleaned() {
-        var a = Art.parse("E")
-        a = a.substitute(mapOf('E' to '\u732b'))
-        assertEquals("?", a.rows[0])
-        a = a.patchRow(0, "\tz\u001b")
-        assertEquals("    z?", a.rows[0])
-        a = a.substitute(mapOf('z' to '\t'))
-        assertEquals("     ?", a.rows[0])
     }
 
     @Test

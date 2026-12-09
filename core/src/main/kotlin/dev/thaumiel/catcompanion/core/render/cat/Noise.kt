@@ -6,7 +6,6 @@ import kotlin.math.sqrt
 /* Small deterministic noise helpers for coat patterns and glyph variety. */
 
 internal fun clamp01(x: Double) = x.coerceIn(0.0, 1.0)
-internal fun smooth(x: Double): Double = clamp01(x).let { it * it * (3 - 2 * it) }
 internal fun mix(a: Double, b: Double, k: Double) = a + (b - a) * k
 internal fun fract(x: Double) = x - floor(x)
 
