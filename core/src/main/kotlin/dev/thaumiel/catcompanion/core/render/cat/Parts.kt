@@ -370,7 +370,8 @@ private fun priority(ch: Char): Int = when (kindOf(ch)) {
 
 /**
  * The canvas at [scale] (below 1 shrinks). Each new cell looks at the block
- * of old cells it covers: empty if mostly empty, else its eye, nose or line
+ * of old cells it covers, and blocks never overlap, so an eye or a nose is
+ * never drawn twice: empty if mostly empty, else its eye, nose or line
  * if one is there, else the most common letter.
  */
 fun resample(c: Canvas, scale: Double): Canvas {
@@ -383,8 +384,8 @@ fun resample(c: Canvas, scale: Double): Canvas {
     for (y in 0 until h) for (x in 0 until w) {
         val sx0 = floor(x / scale).toInt().coerceIn(0, c.w - 1)
         val sy0 = floor(y / scale).toInt().coerceIn(0, c.h - 1)
-        val sx1 = maxOf(sx0 + 1, minOf(c.w, ceil((x + 1) / scale).toInt()))
-        val sy1 = maxOf(sy0 + 1, minOf(c.h, ceil((y + 1) / scale).toInt()))
+        val sx1 = maxOf(sx0 + 1, minOf(c.w, floor((x + 1) / scale).toInt()))
+        val sy1 = maxOf(sy0 + 1, minOf(c.h, floor((y + 1) / scale).toInt()))
         java.util.Arrays.fill(counts, 0)
         var total = 0
         var filled = 0
