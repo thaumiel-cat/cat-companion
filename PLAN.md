@@ -62,8 +62,8 @@ A foreground service is not used: the timer doesn't need to run code while the
 app is away, only to know how long it was gone. While the app is in the
 background a notification shows a live countdown (the system draws it), and an
 `AlarmManager` alarm posts "focus complete / break over" when the phase ends:
-exact if the user allows exact alarms (Settings links to the permission),
-otherwise as close as Doze allows. The alarm also pays the session out, timed
+exact, through `USE_EXACT_ALARM` (granted at install on Android 13+; on 12
+`SCHEDULE_EXACT_ALARM`, which Settings links to if it was revoked). The alarm also pays the session out, timed
 at the moment it ended, as the Rust timer does after a suspend.
 
 ### Leave detection
@@ -166,9 +166,12 @@ Export/import uses the system file picker (`CreateDocument` /
   the alarm by about 8 s on the emulator, so the abandon came late. When the
   process is gone, the alarm is still the backup, and the deadline is applied
   at its real time either way.
-- **Exact alarms are optional.** Android 14+ doesn't grant them by default.
-  Settings has an "Allow exact alarms" button; without it, notifications can
-  arrive a little late but no result changes.
+- **Exact alarms come from `USE_EXACT_ALARM`.** Android 14+ denies
+  `SCHEDULE_EXACT_ALARM` by default, and the inexact fallback was held by Doze
+  until the screen came on: the session-end buzz only came then. The app isn't
+  on Play, so the timer-app permission is fine. Settings still offers "Allow
+  exact alarms" if `canScheduleExactAlarms()` is ever false (Android 12 with
+  the permission revoked).
 - **Unlocking straight into another app counts as leaving.** If the phone was
   locked during focus (allowed) and is then unlocked while another app is in
   front (`ACTION_USER_PRESENT`), the grace period starts then.
