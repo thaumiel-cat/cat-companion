@@ -17,7 +17,7 @@ timer. It needs Do Not Disturb access, which the app asks for.
 During a focus session the cat runs side-on through an outdoor strip that
 matches the scene (a park pond for the apartment, a star for the space
 station), with the scenery scrolling behind it. A progress track fills as it
-goes, and it reaches the goal as the timer ends. A line above it alternates
+goes, just above the time left, and it reaches the goal as the timer ends. A line above it alternates
 "put your phone down" nudges with quotes, each credited to who said it. On
 breaks the cat sleeps; with no session running it plays with its toy.
 

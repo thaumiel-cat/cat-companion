@@ -20,7 +20,7 @@ import kotlin.math.floor
  *   sky layers, slow to fast, with the scene's particles
  *   the cat, the goal ahead          <- ground line
  *   ground, scrolling at full speed
- *   [=========>·············· o]     <- progress
+ *   [=========>·············· o]     <- progress (unless [drawRun]'s track is off)
  */
 
 /** The last seconds of a session, when the cat has arrived and sits by its goal. */
@@ -106,7 +106,14 @@ private fun runSize(look: CatLook, spec: PoseSpec, accs: List<PlacedAcc>, w: Int
  * [View.pose] (Run while the timer runs, Sit when paused); it sits once it
  * has arrived. Returns where the cat is, for a speech bubble.
  */
-fun drawRun(grid: Grid, area: Rect, v: View, clock: RunClock, fx: Fx = if (v.save.settings.camoColors) Fx.Rgb else Fx.Mono): Drawn {
+fun drawRun(
+    grid: Grid,
+    area: Rect,
+    v: View,
+    clock: RunClock,
+    fx: Fx = if (v.save.settings.camoColors) Fx.Rgb else Fx.Mono,
+    track: Boolean = true,
+): Drawn {
     if (area.width < 12 || area.height < 8) return Drawn()
     grid.fill(area, Style.BASE)
     grid.fine = null
@@ -125,7 +132,8 @@ fun drawRun(grid: Grid, area: Rect, v: View, clock: RunClock, fx: Fx = if (v.sav
     }
 
     // Bottom up: the track, then the ground; the sky is what is left.
-    val trackY = area.bottom - 1
+    // Without the track (the app shows its own) the ground sits on the bottom row.
+    val trackY = if (track) area.bottom - 1 else area.bottom
     val groundH = out.ground.height.coerceIn(1, 2)
     val groundTop = trackY - groundH
     val sky = Rect(area.x, y, area.width, maxOf(groundTop - y, 0))
@@ -176,8 +184,10 @@ fun drawRun(grid: Grid, area: Rect, v: View, clock: RunClock, fx: Fx = if (v.sav
     val img = paintLook(c, look, v.t, fx)
     placeFine(grid, area, FineLayer(catX * 2, groundTop * 2 - c.h, img))
 
-    val track = runTrack(clock.progress, minOf(area.width, 48), out.mark)
-    grid.text(area, area.x + (area.width - track.length) / 2, trackY, track, Style.BASE)
+    if (track) {
+        val bar = runTrack(clock.progress, minOf(area.width, 48), out.mark)
+        grid.text(area, area.x + (area.width - bar.length) / 2, trackY, bar, Style.BASE)
+    }
 
     if (clock.arrived) {
         val s = "( Made it! )"

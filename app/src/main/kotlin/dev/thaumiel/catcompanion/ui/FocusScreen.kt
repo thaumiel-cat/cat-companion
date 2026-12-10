@@ -2,6 +2,7 @@ package dev.thaumiel.catcompanion.ui
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -9,9 +10,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import dev.thaumiel.catcompanion.GameStore
@@ -19,6 +22,7 @@ import dev.thaumiel.catcompanion.core.render.MEADOW
 import dev.thaumiel.catcompanion.core.render.RunClock
 import dev.thaumiel.catcompanion.core.render.View
 import dev.thaumiel.catcompanion.core.render.drawRun
+import dev.thaumiel.catcompanion.core.render.runTrack
 import kotlin.math.ceil
 
 /**
@@ -29,7 +33,8 @@ import kotlin.math.ceil
 fun FocusScreen(store: GameStore, modifier: Modifier = Modifier) {
     store.rev.intValue
     val game = store.game
-    val goal = (game.reg.outdoor(game.save.activeScene) ?: MEADOW).goal
+    val out = game.reg.outdoor(game.save.activeScene) ?: MEADOW
+    val goal = out.goal
     Column(modifier.fillMaxSize()) {
         Panel("Running to the $goal", Modifier.weight(1f).fillMaxWidth()) {
             RunScene(
@@ -39,7 +44,36 @@ fun FocusScreen(store: GameStore, modifier: Modifier = Modifier) {
                     .clickable(onClickLabel = "Pet the cat") { game.pet() },
             )
         }
+        RunProgress(store, out.mark)
         FocusTimer(store)
+    }
+}
+
+/**
+ * How far the cat has got, right above the time left. It used to be the
+ * scene's bottom row, where it sat under the ground and could be clipped.
+ */
+@Composable
+private fun RunProgress(store: GameStore, mark: Char) {
+    store.frame.longValue
+    val timer = store.game.timer
+    val target = timer.target / 1e9
+    val remaining = timer.remainingAt(store.now()) / 1e9
+    val clock = RunClock(elapsed = target - remaining, target = target, remaining = remaining)
+    val style = mono(16, LocalPalette.current.accent, bold = true)
+    val measurer = rememberTextMeasurer()
+    val charW = remember(style) { measurer.measure("MMMMMMMMMM", style).size.width / 10f }
+    BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 10.dp, start = 8.dp, end = 8.dp)) {
+        val width = (constraints.maxWidth / charW).toInt().coerceIn(8, 48)
+        val pct = (clock.progress * 100).toInt()
+        Text(
+            runTrack(clock.progress, width, mark),
+            style = style,
+            textAlign = TextAlign.Center,
+            softWrap = false,
+            maxLines = 1,
+            modifier = Modifier.fillMaxWidth().semantics { contentDescription = "$pct% of the way there" },
+        )
     }
 }
 
@@ -54,7 +88,7 @@ private fun RunScene(store: GameStore, modifier: Modifier) {
         val remaining = timer.remainingAt(store.now()) / 1e9
         val clock = RunClock(elapsed = target - remaining, target = target, remaining = remaining, seed = timer.cycle)
         val v = View.home(game.reg, game.save, game.t, game.pose(), game.particles).copy(poseStart = game.anim.poseStart)
-        val drawn = drawRun(g, g.area, v, clock)
+        val drawn = drawRun(g, g.area, v, clock, track = false)
         if (!clock.arrived) game.anim.bubble?.let { speechBubble(g, drawn, it) }
     }
 }
@@ -70,7 +104,7 @@ private fun FocusTimer(store: GameStore) {
         mmss(secs),
         style = mono(64, if (timer.running) p.accent else p.dim, bold = true),
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
+        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
     )
     // A focus session can be paused (restored from a paused save); without
     // the normal controls it needs a way to carry on.

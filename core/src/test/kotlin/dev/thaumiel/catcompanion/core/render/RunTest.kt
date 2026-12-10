@@ -98,6 +98,14 @@ class RunTest {
         assertNull(runMessage(Messages.EMPTY, clock(0.0), "x"))
     }
 
+    @Test fun theTrackCanBeLeftToTheApp() {
+        val with = Grid(60, 30).also { drawRun(it, it.area, view(), clock(600.0)) }
+        val without = Grid(60, 30).also { drawRun(it, it.area, view(), clock(600.0), track = false) }
+        assertTrue(with.row(29).trim().startsWith("["))
+        assertTrue((0 until 30).none { without.row(it).trim().startsWith("[") })
+        assertTrue(without.row(29).isNotBlank(), "the ground moves down to the bottom row")
+    }
+
     @Test fun trackFillsWithProgress() {
         assertEquals("[>····· o]", runTrack(0.0, 10, 'o'))
         assertEquals("[======= o]", runTrack(1.0, 11, 'o'))
