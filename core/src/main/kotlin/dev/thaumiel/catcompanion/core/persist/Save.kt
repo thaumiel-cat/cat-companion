@@ -9,6 +9,7 @@ import dev.thaumiel.catcompanion.core.economy.addPlayerXp
 import dev.thaumiel.catcompanion.core.economy.recordCatSession
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
@@ -106,7 +107,15 @@ data class Settings(
             unknown[CAT_STYLE_KEY] = JsonPrimitive(if (v) "solid" else "text")
         }
 
+    /** Silence other apps' notifications during focus, with a Do Not Disturb rule (Android only). */
+    var quietFocus: Boolean
+        get() = unknown[QUIET_FOCUS_KEY]?.jsonPrimitive?.booleanOrNull ?: false
+        set(v) {
+            unknown[QUIET_FOCUS_KEY] = JsonPrimitive(v)
+        }
+
     companion object {
+        const val QUIET_FOCUS_KEY = "android_quiet_focus"
         const val CAT_STYLE_KEY = "android_cat_style"
         const val LEAVE_GRACE_KEY = "android_leave_grace_secs"
         const val DEFAULT_LEAVE_GRACE_SECS = 10

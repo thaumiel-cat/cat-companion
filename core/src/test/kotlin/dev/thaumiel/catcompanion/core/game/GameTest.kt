@@ -183,4 +183,29 @@ class GameTest {
         g.adjust(Setting.CatStyle, -1)
         assertFalse(g.save.settings.solidCats)
     }
+
+    @Test fun otherAppsAreSilencedOnlyWhileFocusingWithUs() {
+        val g = game()
+        val t0 = s(100.0)
+        assertFalse(g.quietWanted)
+        g.focusing(t0)
+        assertFalse(g.quietWanted, "off unless the setting is on")
+        g.adjust(Setting.QuietFocus, 1)
+        assertEquals("on", g.settingValue(Setting.QuietFocus))
+        assertTrue(g.quietWanted)
+        g.onBackground(t0 + s(1.0), screenOn = false)
+        assertTrue(g.quietWanted, "locking the phone keeps it quiet")
+        g.onForeground(t0 + s(2.0))
+        g.onBackground(t0 + s(3.0), screenOn = true)
+        assertFalse(g.quietWanted, "the leave warning must get through")
+        g.onForeground(t0 + s(4.0))
+        assertTrue(g.quietWanted)
+        g.toggleTimer(t0 + s(5.0))
+        assertFalse(g.quietWanted, "paused")
+        g.toggleTimer(t0 + s(6.0))
+        g.tick(t0 + min(26.0))
+        assertFalse(g.quietWanted, "breaks are not quiet")
+        val back = dev.thaumiel.catcompanion.core.persist.SaveJson.decode(dev.thaumiel.catcompanion.core.persist.SaveJson.encode(g.save))
+        assertTrue(back.settings.quietFocus)
+    }
 }

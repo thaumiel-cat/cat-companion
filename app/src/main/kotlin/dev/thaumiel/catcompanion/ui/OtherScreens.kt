@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import dev.thaumiel.catcompanion.BuildConfig
 import dev.thaumiel.catcompanion.GameStore
+import dev.thaumiel.catcompanion.QuietMode
 import dev.thaumiel.catcompanion.core.economy.PRESTIGE_LEVEL
 import dev.thaumiel.catcompanion.core.economy.ladder
 import dev.thaumiel.catcompanion.core.economy.pendingStars
@@ -111,6 +112,7 @@ fun SettingsScreen(store: GameStore) {
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
         Panel("Settings", Modifier.fillMaxWidth()) {
             for (setting in Setting.entries) {
+                if (setting == Setting.QuietFocus && !QuietMode.supported) continue
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(setting.label, style = mono(13), modifier = Modifier.weight(1f))
                     Btn("<") {
@@ -123,6 +125,10 @@ fun SettingsScreen(store: GameStore) {
                         store.afterChange()
                     }
                 }
+            }
+            if (game.save.settings.quietFocus && QuietMode.supported && !QuietMode.hasAccess(ctx)) {
+                Line("To silence other apps during focus, allow Do Not Disturb access for Cat Companion. Alarms, media and repeat callers still get through.", dim = true, size = 11)
+                Btn("Allow Do Not Disturb access") { QuietMode.requestAccess(ctx) }
             }
             val am = ctx.getSystemService(android.app.AlarmManager::class.java)
             if (android.os.Build.VERSION.SDK_INT >= 31 && !am.canScheduleExactAlarms()) {

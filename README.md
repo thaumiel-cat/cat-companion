@@ -10,6 +10,10 @@ phone is fine. Switching to another app starts a grace period (10 s by default)
 and shows a "Your cat noticed you left!" notification. If you come back in
 time, the cat reacts. If you don't, the session is abandoned.
 
+Turn on Settings → "Silence other apps" and other apps' notifications stop
+sounding and vibrating while you focus, so a buzz is never mistaken for the
+timer. It needs Do Not Disturb access, which the app asks for.
+
 During a focus session the cat runs side-on through an outdoor strip that
 matches the scene (a park pond for the apartment, a star for the space
 station), with the scenery scrolling behind it. A progress track fills as it
@@ -117,6 +121,7 @@ All paths are under `app/src/main/kotlin/dev/thaumiel/catcompanion/`.
 | `GameStore.kt` | the main loop in `app.rs` + `persist::save` | Owns the one `Game`. Loads content from the APK's assets and `save.json`. After each change it writes `save.json` and `timer.json`, posts notifications and sets alarms. `rev` and `frame` are counters the UI watches so it knows when to redraw. |
 | `FocusMonitor.kt` | none | Leave detection. The app went to the background: if the screen is off it's a lock, otherwise it's an app switch. Also listens for an unlock that lands in another app. |
 | `Notifier.kt` | `notify.rs` | Notifications: "noticed you left" with a countdown, the background timer countdown, and focus done / break over. The `bell` setting becomes vibration. |
+| `QuietMode.kt` | none | "Silence other apps": a Do Not Disturb rule (a mode on Android 15+) switched on while focusing with the app open or the phone locked, and off on breaks, when paused and during the grace countdown. Alarms, media and repeat callers get through. Needs Do Not Disturb access and Android 10+. |
 | `Alarms.kt` | none | `AlarmManager` wake-ups at the phase end and the grace deadline, so these happen while the app is closed. Also re-arms after a reboot or update. |
 | `ui/App.kt` | `ui/mod.rs` | Header, bottom navigation, toasts, popups, and an animation ticker that runs only while visible. |
 | `ui/AsciiGrid.kt` | the ratatui `Terminal` backend | Draws a `core` `Grid` as one monospace `Text`, picking the grid size from the available space, and the cat on top as a second `Text` at half the size. |

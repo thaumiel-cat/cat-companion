@@ -86,6 +86,8 @@ class GameStore(private val ctx: Context) {
     /** Persist, post notices and re-arm alarms after any change. */
     fun afterChange() {
         if (game.dirty) persist()
+        // Before the notices, so "focus complete" isn't silenced by our own rule.
+        QuietMode.set(ctx, game.quietWanted)
         val notices = game.notices.toList()
         game.notices.clear()
         notices.forEach { Notifier.post(ctx, it, game.save.settings) }
@@ -96,9 +98,11 @@ class GameStore(private val ctx: Context) {
     private fun syncIfChanged() {
         val n = now()
         val t = game.timer
-        val key = listOf(t.phase, t.running, game.phaseEndsAt(n)?.div(1_000_000_000L), game.graceDeadline, inForeground, game.save.settings.notifications)
+        val key = listOf(t.phase, t.running, game.phaseEndsAt(n)?.div(1_000_000_000L), game.graceDeadline, inForeground, game.save.settings.notifications, game.quietWanted)
         if (key == lastSync) return
         lastSync = key
+        // Before the "you left" warning, which the rule would otherwise silence.
+        QuietMode.set(ctx, game.quietWanted)
         Alarms.set(ctx, Alarms.PHASE, game.phaseEndsAt(n))
         Alarms.set(ctx, Alarms.GRACE, game.graceDeadline)
         handler.removeCallbacks(wake)

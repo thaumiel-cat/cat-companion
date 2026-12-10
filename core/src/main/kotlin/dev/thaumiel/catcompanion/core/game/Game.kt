@@ -108,7 +108,8 @@ sealed class Leave {
 enum class Setting(val label: String) {
     FocusMin("Focus length"), ShortMin("Short break"), LongMin("Long break"), LongEvery("Long break every"),
     AutoBreaks("Auto-start breaks"), AutoFocus("Auto-start focus"), Bell("Vibrate when done"),
-    Notifications("Notifications"), LeaveGrace("Grace after leaving"), CamoColors("Cat colours"),
+    Notifications("Notifications"), LeaveGrace("Grace after leaving"), QuietFocus("Silence other apps"),
+    CamoColors("Cat colours"),
     CatStyle("Cat style"),
     ArtSize("Cat size"), Theme("Theme"),
 }
@@ -224,6 +225,14 @@ class Game(
     private fun wallAt(now: Long, at: Long): OffsetDateTime = wall().minusNanos((now - at).coerceAtLeast(0))
 
     /** Elapsed-realtime nanos at which the current phase ends, if it is running. */
+    /**
+     * Whether other apps' notifications should be silenced now: the setting is
+     * on and a focus session is running with the user still with us (in the
+     * app or with the phone locked). Off while paused, and off during the
+     * grace countdown after leaving, so the "come back" warning gets through.
+     */
+    val quietWanted: Boolean get() = save.settings.quietFocus && timer.focusing && timer.running && graceDeadline == null
+
     fun phaseEndsAt(now: Long): Long? = if (timer.running && timer.phase != Phase.Idle) now + timer.remainingAt(now) else null
 
     fun animCtx(): AnimCtx {
@@ -591,6 +600,7 @@ class Game(
             Setting.Bell -> onOff(st.bell)
             Setting.Notifications -> onOff(st.notifications)
             Setting.LeaveGrace -> "${st.leaveGraceSecs} s"
+            Setting.QuietFocus -> onOff(st.quietFocus)
             Setting.CamoColors -> onOff(st.camoColors)
             Setting.CatStyle -> if (st.solidCats) "solid" else "text"
             Setting.ArtSize -> st.artSize?.key ?: "auto"
@@ -617,6 +627,7 @@ class Game(
                 val i = GRACE_STEPS.indexOfFirst { it >= st.leaveGraceSecs }.let { if (it < 0) GRACE_STEPS.lastIndex else it }
                 st.leaveGraceSecs = GRACE_STEPS[(i + step).coerceIn(0, GRACE_STEPS.lastIndex)]
             }
+            Setting.QuietFocus -> st.quietFocus = !st.quietFocus
             Setting.CamoColors -> st.camoColors = !st.camoColors
             Setting.CatStyle -> st.solidCats = !st.solidCats
             Setting.ArtSize -> st.artSize = cycle(listOf(null, Size.Small, Size.Medium, Size.Large), st.artSize, step)
