@@ -201,3 +201,8 @@ Export/import uses the system file picker (`CreateDocument` /
   saved: the scene freezes while paused, and the cat reaches its goal in the
   last 4 s. Messages change every 90 s, alternating nudges written for the app
   with quotes from real people, each credited with its source.
+- **No toy romps, no Play button, no camera.** The desktop's romps (and a
+  side-on walk-over-and-swat version with the room zooming out) looked tacky
+  on a phone, so toys are decoration: a cat with a playable toy out sometimes
+  bats at it where it sits (the in-place play pose), and the shop previews a
+  toy the same way. Tap the cat to pet it.

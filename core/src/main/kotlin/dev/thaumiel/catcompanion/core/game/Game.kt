@@ -38,7 +38,6 @@ import dev.thaumiel.catcompanion.core.persist.parseTime
 import dev.thaumiel.catcompanion.core.render.AnimCtx
 import dev.thaumiel.catcompanion.core.render.Animator
 import dev.thaumiel.catcompanion.core.render.ParticleSystem
-import dev.thaumiel.catcompanion.core.render.RompKind
 import dev.thaumiel.catcompanion.core.timer.Chain
 import dev.thaumiel.catcompanion.core.timer.FOCUS_MIN_RANGE
 import dev.thaumiel.catcompanion.core.timer.Phase
@@ -243,7 +242,6 @@ class Game(
             focusPaused = timer.focusing && !timer.running,
             tailUnlocked = save.active().level >= TAIL_LEVEL,
             toyPlay = toy?.play == true,
-            romp = toy?.let { RompKind.of(it) },
             napSpot = save.room.values.any { id -> reg.roomItem(id)?.napSpot == true },
         )
     }
@@ -424,21 +422,7 @@ class Game(
         return lines
     }
 
-    // ----- Play -----
-
-    fun playWithCat() {
-        val ctx = animCtx()
-        if (anim.startRomp(t, ctx)) return
-        val name = reg.catName(save.activeCat)
-        val toy = save.activeToy?.let { reg.toy(it) }
-        notify(
-            when {
-                ctx.onBreak -> "$name is napping. Let them rest!"
-                toy == null -> "No toy out: buy one in the Shop, then equip it"
-                else -> "$name isn't interested in the ${toy.meta.name}. Try a toy that moves"
-            },
-        )
-    }
+    // ----- Pet -----
 
     /** Petting the cat on Home: a little reaction. */
     fun pet() {
