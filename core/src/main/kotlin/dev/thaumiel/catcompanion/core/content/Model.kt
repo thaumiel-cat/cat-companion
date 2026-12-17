@@ -110,12 +110,73 @@ data class Rgb(val r: Int, val g: Int, val b: Int) {
         return toward
     }
 
+    /** Hue (0..360), saturation and value (0..1). */
+    fun hsv(): DoubleArray {
+        val max = maxOf(r, g, b)
+        val d = (max - minOf(r, g, b)).toDouble()
+        if (max == 0) return doubleArrayOf(0.0, 0.0, 0.0)
+        val h = when {
+            d == 0.0 -> 0.0
+            max == r -> 60 * (((g - b) / d).let { if (it < 0) it + 6 else it })
+            max == g -> 60 * ((b - r) / d + 2)
+            else -> 60 * ((r - g) / d + 4)
+        }
+        return doubleArrayOf(h, d / max, max / 255.0)
+    }
+
+    /**
+     * This colour for a light background: more saturated, and darkened (hue
+     * kept) just far enough to reach [min] contrast with [bg], so pale fur
+     * reads as a clear, solid colour instead of washing out. Darkening keeps
+     * the HSV saturation, so a white coat becomes a soft grey, not a tan.
+     */
+    fun vividOn(bg: Rgb, min: Double = LIGHT_CONTRAST, saturate: Double = LIGHT_SATURATION): Rgb {
+        val (h, s, v) = hsv()
+        val s2 = (s * saturate).coerceAtMost(1.0)
+        val c = ofHsv(h, s2, v)
+        if (c.contrast(bg) >= min) return c
+        // Value only falls, so contrast with a light background only rises.
+        var lo = 0.0
+        var hi = v
+        repeat(18) {
+            val mid = (lo + hi) / 2
+            if (ofHsv(h, s2, mid).contrast(bg) >= min) lo = mid else hi = mid
+        }
+        return ofHsv(h, s2, lo)
+    }
+
+    /** Whether this is a light background (the cat's colours darken on it rather than lighten). */
+    val isLight: Boolean get() = luminance > 0.5
+
     companion object {
         val BLACK = Rgb(0, 0, 0)
         val WHITE = Rgb(255, 255, 255)
 
         /** Contrast every cat colour keeps with the background. */
         const val MIN_CONTRAST = 2.4
+
+        /** Contrast cat colours reach on a light background, where pale colours wash out. */
+        const val LIGHT_CONTRAST = 3.6
+
+        /** How much more saturated cat colours are on a light background. */
+        const val LIGHT_SATURATION = 1.35
+
+        fun ofHsv(h: Double, s: Double, v: Double): Rgb {
+            val c = v * s
+            val hp = (((h % 360) + 360) % 360) / 60
+            val x = c * (1 - Math.abs(hp % 2 - 1))
+            val (r1, g1, b1) = when (hp.toInt()) {
+                0 -> Triple(c, x, 0.0)
+                1 -> Triple(x, c, 0.0)
+                2 -> Triple(0.0, c, x)
+                3 -> Triple(0.0, x, c)
+                4 -> Triple(x, 0.0, c)
+                else -> Triple(c, 0.0, x)
+            }
+            val m = v - c
+            fun ch(u: Double) = Math.round((u + m) * 255).toInt().coerceIn(0, 255)
+            return Rgb(ch(r1), ch(g1), ch(b1))
+        }
     }
 }
 
