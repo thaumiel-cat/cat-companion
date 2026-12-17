@@ -14,17 +14,23 @@ class TimerTest {
 
     private fun at(m: Double) = t0 + mins(m)
 
+    /** Reach the session's length and tap Finish right away (sessions run into overtime otherwise). */
+    private fun Timer.done(now: Long): TimerEvent? = when (val e = tick(now)) {
+        TimerEvent.OvertimeStarted -> finish(now)
+        else -> e
+    }
+
     @Test
     fun autoFocusLoopsFocusAndBreaks() {
         val t = Timer(cfg(true).copy(autoFocus = true))
         t.startFocus(t0, 25.0)
         assertFalse(t.onTime, "the first session starts a chain")
-        val e = t.tick(at(25.0))
+        val e = t.done(at(25.0))
         assertTrue(e is TimerEvent.FocusComplete && !e.onTime)
         assertEquals(TimerEvent.BreakComplete(autoFocus = true), t.tick(at(30.0)))
         assertEquals(Phase.Focus, t.phase)
         assertTrue(t.running && t.onTime)
-        assertEquals(TimerEvent.FocusComplete(25.0, paused = false, onTime = true), t.tick(at(55.0)))
+        assertEquals(TimerEvent.FocusComplete(25.0, paused = false, onTime = true), t.done(at(55.0)))
         assertEquals(Phase.LongBreak, t.phase)
     }
 
@@ -32,7 +38,7 @@ class TimerTest {
     fun lateRestartOrPauseIsReported() {
         val t = Timer(cfg(true))
         t.startFocus(t0, 25.0)
-        t.tick(at(25.0))
+        t.done(at(25.0))
         t.tick(at(30.0))
         assertEquals(Phase.Idle, t.phase)
         // Within the 2 minute grace.
@@ -40,7 +46,7 @@ class TimerTest {
         assertTrue(t.onTime)
         t.pause(at(40.0))
         t.resume(at(41.0))
-        val e = t.tick(at(58.0))
+        val e = t.done(at(58.0))
         assertTrue(e is TimerEvent.FocusComplete && e.paused)
         // Skip the break, then come back far too late.
         assertTrue(t.skipBreak(t0))
@@ -53,7 +59,7 @@ class TimerTest {
         // Pausing the break for 3 minutes doesn't use up the grace period.
         var t = Timer(cfg(true).copy(autoFocus = true))
         t.startFocus(t0, 25.0)
-        t.tick(at(25.0))
+        t.done(at(25.0))
         t.pause(at(27.0))
         t.resume(at(30.0))
         assertEquals(TimerEvent.BreakComplete(autoFocus = true), t.tick(at(33.01)))
@@ -62,7 +68,7 @@ class TimerTest {
         // Manual breaks: starting the break 3 minutes late is fine too.
         t = Timer(cfg(false).copy(autoFocus = true))
         t.startFocus(t0, 25.0)
-        t.tick(at(25.0))
+        t.done(at(25.0))
         assertFalse(t.running)
         t.resume(at(28.0))
         t.tick(at(33.01))
@@ -71,7 +77,7 @@ class TimerTest {
         // But starting the next focus long after a paused break still ends it.
         t = Timer(cfg(true))
         t.startFocus(t0, 25.0)
-        t.tick(at(25.0))
+        t.done(at(25.0))
         t.pause(at(26.0))
         t.resume(at(30.0))
         t.tick(at(34.01))
@@ -83,7 +89,7 @@ class TimerTest {
     fun skippingABreakKeepsTheChainOnTime() {
         val t = Timer(cfg(true))
         t.startFocus(t0, 25.0)
-        t.tick(at(25.0))
+        t.done(at(25.0))
         t.skipBreak(t0)
         t.startFocus(at(26.0), 25.0)
         assertTrue(t.onTime)
@@ -110,14 +116,14 @@ class TimerTest {
         val t = Timer(cfg(true))
         t.startFocus(t0, 25.0)
         assertNull(t.tick(at(10.0)))
-        assertEquals(TimerEvent.FocusComplete(25.0, paused = false, onTime = false), t.tick(at(25.0)))
+        assertEquals(TimerEvent.FocusComplete(25.0, paused = false, onTime = false), t.done(at(25.0)))
         assertEquals(Phase.ShortBreak, t.phase)
         assertTrue(t.running)
         val t1 = at(30.0)
         assertEquals(TimerEvent.BreakComplete(autoFocus = false), t.tick(t1))
         assertEquals(Phase.Idle, t.phase)
         t.startFocus(t1, 25.0)
-        t.tick(t1 + mins(25.0))
+        t.done(t1 + mins(25.0))
         assertEquals(Phase.LongBreak, t.phase, "every 2nd cycle is a long break")
         assertEquals(mins(15.0), t.target)
     }
@@ -132,7 +138,7 @@ class TimerTest {
         assertEquals(mins(5.0), t.elapsed)
         t.resume(at(65.0))
         assertNull(t.tick(at(84.0)))
-        assertTrue(t.tick(at(85.0)) is TimerEvent.FocusComplete)
+        assertTrue(t.done(at(85.0)) is TimerEvent.FocusComplete)
     }
 
     @Test
@@ -149,7 +155,7 @@ class TimerTest {
     fun manualBreaksWaitForResume() {
         val t = Timer(cfg(false))
         t.startFocus(t0, 1.0)
-        t.tick(at(1.0))
+        t.done(at(1.0))
         assertEquals(Phase.ShortBreak, t.phase)
         assertFalse(t.running)
         assertNull(t.tick(at(60.0)))
@@ -162,7 +168,7 @@ class TimerTest {
         val t = Timer(cfg(true))
         t.scale = 60.0
         t.startFocus(t0, 25.0)
-        assertTrue(t.tick(t0 + 25_000_000_000L) is TimerEvent.FocusComplete)
+        assertTrue(t.done(t0 + 25_000_000_000L) is TimerEvent.FocusComplete)
     }
 
     // ----- Android additions -----
@@ -171,7 +177,7 @@ class TimerTest {
     fun aSnapshotRestoresTheSameTimer() {
         val t = Timer(cfg(true))
         t.startFocus(t0, 25.0)
-        t.tick(at(25.0))
+        t.done(at(25.0))
         t.pause(at(27.0))
         val back = Timer.restore(t.snapshot(), cfg(true))
         assertEquals(t.snapshot(), back.snapshot())
@@ -184,13 +190,15 @@ class TimerTest {
 
     @Test
     fun timeKeepsCountingWhileTheAppIsGone() {
-        // The phone sleeps through the whole session: the next tick, an hour
-        // later, completes it and credits the moment it really ended.
+        // The phone sleeps through the whole session and its overtime: the
+        // next tick, an hour later, completes it at the cap and credits the
+        // moment it really ended.
         val t = Timer(cfg(false))
         t.startFocus(t0, 25.0)
         val back = Timer.restore(t.snapshot(), cfg(false))
-        assertEquals(TimerEvent.FocusComplete(25.0, paused = false, onTime = false), back.tick(at(60.0)))
-        // The break waits to be started; the 35 extra minutes count as waiting, not as lateness.
+        assertEquals(TimerEvent.FocusComplete(50.0, paused = false, onTime = false, planned = 25.0), back.tick(at(60.0)))
+        assertNull(back.tick(at(60.0)), "no overtime buzzes to catch up on")
+        // The break waits to be started; the 10 extra minutes count as waiting, not as lateness.
         back.resume(at(61.0))
         back.tick(at(66.0))
         back.startFocus(at(66.5), 25.0)
@@ -199,21 +207,22 @@ class TimerTest {
 
     @Test
     fun catchingUpAfterSleepRunsEveryPhaseThatEnded() {
-        // Auto loop, phone asleep for 69 minutes: focus (25) -> break (5) ->
-        // focus (25) -> long break, each starting when the last really ended.
+        // Auto loop, phone asleep for 119 minutes: focus (25 + 25 overtime)
+        // -> break (5) -> focus (50) -> long break, each starting when the
+        // last really ended.
         val t = Timer(cfg(true).copy(autoFocus = true))
         t.startFocus(t0, 25.0)
-        val events = generateSequence { t.tick(at(69.0)) }.toList()
+        val events = generateSequence { t.tick(at(119.0)) }.toList()
         assertEquals(
             listOf(
-                TimerEvent.FocusComplete(25.0, paused = false, onTime = false),
+                TimerEvent.FocusComplete(50.0, paused = false, onTime = false, planned = 25.0),
                 TimerEvent.BreakComplete(autoFocus = true),
-                TimerEvent.FocusComplete(25.0, paused = false, onTime = true),
+                TimerEvent.FocusComplete(50.0, paused = false, onTime = true, planned = 25.0),
             ),
             events,
         )
         assertEquals(Phase.LongBreak, t.phase)
-        assertEquals(mins(1.0), t.remaining(), "the long break began at 55 minutes")
+        assertEquals(mins(1.0), t.remaining(), "the long break began at 105 minutes")
     }
 
     @Test
@@ -222,5 +231,132 @@ class TimerTest {
         t.startFocus(t0, 25.0)
         assertEquals(mins(15.0), t.remainingAt(at(10.0)))
         assertEquals(mins(25.0), t.remaining())
+    }
+
+    // ----- Overtime -----
+
+    @Test
+    fun reachingTheLengthStartsOvertimeInsteadOfCompleting() {
+        val t = Timer(cfg(true))
+        t.startFocus(t0, 25.0)
+        assertEquals(TimerEvent.OvertimeStarted, t.tick(at(25.0)))
+        assertEquals(Phase.Focus, t.phase)
+        assertTrue(t.running && t.overtime)
+        assertEquals(0L, t.remainingAt(at(26.5)))
+        assertEquals(mins(1.5), t.overtimeAt(at(26.5)))
+        assertNull(t.tick(at(25.5)))
+    }
+
+    @Test
+    fun overtimeAnnouncesEachMinuteOnce() {
+        val t = Timer(cfg(true))
+        t.startFocus(t0, 25.0)
+        t.tick(at(25.0))
+        assertNull(t.tick(at(25.9)))
+        assertEquals(TimerEvent.OvertimeMinute(1), t.tick(at(26.0)))
+        assertNull(t.tick(at(26.5)))
+        assertEquals(TimerEvent.OvertimeMinute(2), t.tick(at(27.2)))
+        // Asleep for a few minutes: one buzz, not one per minute missed.
+        assertEquals(TimerEvent.OvertimeMinute(6), t.tick(at(31.0)))
+        assertNull(t.tick(at(31.0)))
+    }
+
+    @Test
+    fun wakingInOvertimeAnnouncesItOnce() {
+        val t = Timer(cfg(true))
+        t.startFocus(t0, 25.0)
+        assertEquals(TimerEvent.OvertimeStarted, t.tick(at(28.5)))
+        assertNull(t.tick(at(28.9)))
+        assertEquals(TimerEvent.OvertimeMinute(4), t.tick(at(29.0)))
+    }
+
+    @Test
+    fun theCapCompletesTheSessionAtTwiceItsLength() {
+        val t = Timer(cfg(true))
+        t.startFocus(t0, 25.0)
+        t.tick(at(25.0))
+        assertEquals(TimerEvent.OvertimeMinute(24), t.tick(at(49.5)))
+        // Noticed a little late: credited at the cap, and the break began then.
+        assertEquals(TimerEvent.FocusComplete(50.0, paused = false, onTime = false, planned = 25.0), t.tick(at(51.0)))
+        assertEquals(Phase.ShortBreak, t.phase)
+        assertFalse(t.overtime)
+        assertEquals(at(50.0), t.lastEndedAt)
+        assertEquals(mins(4.0), t.remainingAt(at(51.0)))
+    }
+
+    @Test
+    fun finishCreditsTheOvertime() {
+        val t = Timer(cfg(true))
+        t.startFocus(t0, 25.0)
+        assertNull(t.finish(at(10.0)), "nothing to finish before the length")
+        t.tick(at(25.0))
+        assertEquals(TimerEvent.FocusComplete(32.0, paused = false, onTime = false, planned = 25.0), t.finish(at(32.0)))
+        assertEquals(Phase.ShortBreak, t.phase)
+        assertEquals(at(32.0), t.lastEndedAt)
+        // The next session is on time if it starts within the break after the finish.
+        t.done(at(37.0))
+        t.startFocus(at(38.0), 25.0)
+        assertTrue(t.onTime)
+    }
+
+    @Test
+    fun pausingInOvertimeStopsItCounting() {
+        val t = Timer(cfg(true))
+        t.startFocus(t0, 25.0)
+        t.tick(at(25.0))
+        t.pause(at(27.0))
+        assertNull(t.tick(at(90.0)), "paused: no buzzes and no cap")
+        assertNull(t.untilNextEvent(at(90.0)))
+        assertEquals(mins(2.0), t.overtimeAt(at(90.0)))
+        t.resume(at(90.0))
+        assertEquals(TimerEvent.OvertimeMinute(3), t.tick(at(91.0)))
+        val e = t.finish(at(92.0))
+        assertEquals(TimerEvent.FocusComplete(29.0, paused = true, onTime = false, planned = 25.0), e)
+    }
+
+    @Test
+    fun overtimeWakesForEachMinuteAndTheCap() {
+        val t = Timer(cfg(true))
+        t.startFocus(t0, 1.0)
+        assertEquals(mins(0.5), t.untilNextEvent(at(0.5)))
+        t.tick(at(1.0))
+        assertEquals(mins(0.75), t.untilNextEvent(at(1.25)), "the cap at 2 minutes")
+        val u = Timer(cfg(true))
+        u.startFocus(t0, 25.0)
+        u.tick(at(25.0))
+        assertEquals(mins(0.75), u.untilNextEvent(at(26.25)), "the next minute")
+        val fast = Timer(cfg(true))
+        fast.scale = 60.0
+        fast.startFocus(t0, 25.0)
+        assertEquals(TimerEvent.OvertimeStarted, fast.tick(t0 + 25_000_000_000L))
+        assertEquals(1_000_000_000L, fast.untilNextEvent(t0 + 25_000_000_000L), "fast mode wakes 60x sooner")
+    }
+
+    @Test
+    fun overtimeSurvivesASnapshot() {
+        val t = Timer(cfg(true))
+        t.startFocus(t0, 25.0)
+        t.tick(at(25.0))
+        t.tick(at(27.0))
+        val back = Timer.restore(t.snapshot(), cfg(true))
+        assertEquals(t.snapshot(), back.snapshot())
+        assertTrue(back.overtime)
+        assertNull(back.tick(at(27.5)), "minute 2 was already announced")
+        assertEquals(TimerEvent.OvertimeMinute(3), back.tick(at(28.0)))
+        // Asleep past the cap after a restore: completes at the cap.
+        val e = back.tick(at(80.0))
+        assertEquals(TimerEvent.FocusComplete(50.0, paused = false, onTime = false, planned = 25.0), e)
+        assertEquals(at(50.0), back.lastEndedAt)
+    }
+
+    @Test
+    fun oldSnapshotsWithoutOvertimeStillLoad() {
+        val t = Timer(cfg(true))
+        t.startFocus(t0, 25.0)
+        t.tick(at(10.0))
+        val old = kotlinx.serialization.json.JsonObject(t.snapshot() - "overtime" - "overtime_buzzed")
+        val back = Timer.restore(old, cfg(true))
+        assertFalse(back.overtime)
+        assertEquals(TimerEvent.OvertimeStarted, back.tick(at(26.0)))
     }
 }

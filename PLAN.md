@@ -69,6 +69,12 @@ exact, through `USE_EXACT_ALARM` (granted at install on Android 13+; on 12
 `SCHEDULE_EXACT_ALARM`, which Settings links to if it was revoked). The alarm also pays the session out, timed
 at the moment it ended, as the Rust timer does after a suspend.
 
+A focus session that reaches its length doesn't end by itself: it runs on in
+overtime, counting up, and buzzes (alarm, one notification replaced in place)
+every minute until Finish. Overtime earns full coins and XP. It stops itself
+at twice the planned length, credited at that moment. Abandoning or leaving
+during overtime finishes the session instead, since its length was earned.
+
 ### Leave detection
 
 `ProcessLifecycleOwner` reports when the whole app goes to the background.
@@ -87,7 +93,7 @@ During a focus session the activity is `setShowWhenLocked(true)`, like a
 navigation app: waking the phone shows the cat and the timer instead of the
 lock screen. Going anywhere else from there still needs the PIN, and then
 counts as switching apps. Back is swallowed during focus, so the only way out
-from inside the app is Abandon.
+from inside the app is Abandon (or Finish, in overtime).
 
 No usage-stats, accessibility or app-blocking permissions are used.
 

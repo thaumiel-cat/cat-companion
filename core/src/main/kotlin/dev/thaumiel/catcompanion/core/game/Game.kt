@@ -88,7 +88,7 @@ sealed class Entry {
 
 /** Something worth a system notification; the app drains these. */
 data class Notice(val kind: Kind, val title: String, val text: String) {
-    enum class Kind { FocusDone, BreakOver, Mastery, Abandoned }
+    enum class Kind { FocusDone, BreakOver, Mastery, Abandoned, Overtime }
 }
 
 /** What leaving the app during focus did. */
@@ -184,9 +184,12 @@ class Game(
         timer.config = timerConfig(save.settings, nextFocusMin)
         graceDeadline?.let { deadline ->
             if (now >= deadline) {
-                // The session may have finished before the grace period ran out.
-                runTimer(deadline)
-                if (timer.focusing) abandonForLeaving(deadline) else clearGrace()
+                // Past its length the session was earned: leaving ends it, with full credit.
+                if (!finishFocus(deadline)) {
+                    // The session may have finished before the grace period ran out.
+                    runTimer(deadline)
+                    if (timer.focusing) abandonForLeaving(deadline) else clearGrace()
+                }
             }
         }
         runTimer(now)
@@ -201,11 +204,9 @@ class Game(
     private fun runTimer(now: Long) {
         repeat(16) {
             when (val e = timer.tick(now) ?: return) {
-                is TimerEvent.FocusComplete -> {
-                    val (c, len) = extendChain(chain, save.activeCat, e.minutes, e.paused, e.onTime)
-                    chain = c
-                    onFocusComplete(e.minutes, len, e.paused, wallAt(now, timer.lastEndedAt))
-                }
+                is TimerEvent.FocusComplete -> focusComplete(e, now)
+                TimerEvent.OvertimeStarted -> overtimeNotice(now)
+                is TimerEvent.OvertimeMinute -> overtimeNotice(now)
                 is TimerEvent.BreakComplete -> {
                     if (e.autoFocus) {
                         focusStarted = wallAt(now, timer.lastEndedAt)
@@ -221,9 +222,23 @@ class Game(
         }
     }
 
+    private fun focusComplete(e: TimerEvent.FocusComplete, now: Long) {
+        val (c, len) = extendChain(chain, save.activeCat, e.minutes, e.paused, e.onTime)
+        chain = c
+        onFocusComplete(e.minutes, e.planned, len, e.paused, wallAt(now, timer.lastEndedAt))
+    }
+
+    /** The session ran past its length: buzz (once now, then each minute) until it is finished. */
+    private fun overtimeNotice(now: Long) {
+        val over = secs(timer.overtimeAt(now)) / 60.0
+        val text = if (over < 1.0) "Still focusing: tap Finish to collect." else "Still focusing, ${hm(over)} over: tap Finish to collect."
+        notices += Notice(Notice.Kind.Overtime, "Time's up", text)
+        notify("Time's up! $text")
+        dirty = true
+    }
+
     private fun wallAt(now: Long, at: Long): OffsetDateTime = wall().minusNanos((now - at).coerceAtLeast(0))
 
-    /** Elapsed-realtime nanos at which the current phase ends, if it is running. */
     /**
      * Whether other apps' notifications should be silenced now: the setting is
      * on and a focus session is running with the user still with us (in the
@@ -232,7 +247,11 @@ class Game(
      */
     val quietWanted: Boolean get() = save.settings.quietFocus && timer.focusing && timer.running && graceDeadline == null
 
-    fun phaseEndsAt(now: Long): Long? = if (timer.running && timer.phase != Phase.Idle) now + timer.remainingAt(now) else null
+    /**
+     * Elapsed-realtime nanos at which the timer next needs a tick, if it is
+     * running: the phase's end, or in overtime the next minute's buzz.
+     */
+    fun phaseEndsAt(now: Long): Long? = timer.untilNextEvent(now)?.let { now + it }
 
     fun animCtx(): AnimCtx {
         val toy = save.activeToy?.let { reg.toy(it) }
@@ -280,8 +299,11 @@ class Game(
         nextFocusMin = m.coerceIn(FOCUS_MIN_RANGE)
     }
 
-    fun askAbandon() {
-        if (timer.focusing) popups += Popup.Ask("Abandon session?", listOf("You'll get half XP and no coins.", "Your chain ends."), Confirm.Abandon)
+    /** [now] defaults to the last tick, which the animation keeps within a frame. */
+    fun askAbandon(now: Long? = null) {
+        // Past its length there's nothing to lose: no need to ask.
+        if (timer.overtime) finishFocus(now ?: lastTick ?: 0)
+        else if (timer.focusing) popups += Popup.Ask("Abandon session?", listOf("You'll get half XP and no coins.", "Your chain ends."), Confirm.Abandon)
     }
 
     fun skipBreak(now: Long) {
@@ -304,7 +326,23 @@ class Game(
         return m to r
     }
 
+    /**
+     * End a session that has run past its length, crediting the overtime too
+     * (up to the cap). False if it hasn't reached its length. Not ticked
+     * first: that could buzz for the minute being finished.
+     */
+    fun finishFocus(now: Long): Boolean {
+        val e = timer.finish(now) ?: return false
+        clearGrace()
+        focusComplete(e, now)
+        // Catch up on the break, which may have begun at the cap long ago.
+        runTimer(now)
+        return true
+    }
+
     fun abandon(now: Long) {
+        // It may have reached its length since the last tick (or while being asked).
+        if (finishFocus(now)) return
         val (m, r) = abandonSession(now) ?: return
         val summary = "Session abandoned after ${m.roundToLong()} min: +${r.xp} XP, no coins"
         anim.react(t, "...", Pose.Sit)
@@ -369,15 +407,16 @@ class Game(
 
     private fun confettiFor(r: Reward) = r.newLevels.isNotEmpty() || r.playerLevels.isNotEmpty() || r.tierUp != null || r.camos.isNotEmpty()
 
-    private fun onFocusComplete(minutes: Double, chainMin: Double, paused: Boolean, at: OffsetDateTime) {
+    private fun onFocusComplete(minutes: Double, planned: Double, chainMin: Double, paused: Boolean, at: OffsetDateTime) {
         val r = completeFocus(save, reg, minutes, chainMin, at, rng)
-        save.noteLastSession(focusStarted, minutes, paused)
+        save.noteLastSession(focusStarted, planned, paused)
         focusStarted = null
         val next = "${(secs(timer.target) / 60.0).roundToLong()} min ${if (timer.phase == Phase.LongBreak) "long break" else "break"}"
         val started = if (timer.running) "started" else "ready: tap Start"
         notices += Notice(Notice.Kind.FocusDone, "Focus complete", "+${r.coins} coins, +${r.xp} XP for ${r.catName}. $next $started.")
+        val over = (minutes - planned).roundToLong()
         val lines = mutableListOf(
-            "${r.minutes.roundToLong()} min of focus with ${r.catName}", "",
+            "${r.minutes.roundToLong()} min of focus with ${r.catName}" + if (over > 0) " ($over overtime)" else "", "",
             "+${r.coins} coins",
             "+${r.xp} cat XP     ${r.catName} Lv ${r.catLevel}",
             "+${r.xp} player XP  Player Lv ${r.playerLevel}",
