@@ -42,7 +42,10 @@ character per cell in each region's flat colour, a solid outline in the
 theme's text colour, and fewer, bolder coat marks. With colour off each region
 and the marks get their own character instead. The app lifts fixed colours
 that would be too dark (or too light) to read on the theme's background,
-except coat marks, which keep their ink.
+except coat marks, which keep their ink. On light themes (since 2026-12-17)
+it instead saturates every fixed colour and darkens it, hue kept, to a solid
+contrast with the background (marks only get the saturation), so pale coats
+don't wash out; dim cells are less see-through there.
 
 `outdoors/` (Android-only, same date) gives every scene a strip for the focus
 run: scrolling sky layers, a ground and a goal. A missing strip is reported as

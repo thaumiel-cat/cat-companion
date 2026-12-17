@@ -23,16 +23,30 @@ data class Palette(val fg: Color, val bg: Color, val dim: Color, val accent: Col
 
     private val fgRgb = rgbOf(fg)
     private val bgRgb = rgbOf(bg)
+    private val light = bgRgb.isLight
     private val readable = HashMap<Rgb, Color>()
+    private val vivid = HashMap<Rgb, Color>()
+    private val vividMarks = HashMap<Rgb, Color>()
 
     /**
-     * Foreground colour of a grid cell. Fixed colours (cat fur, eyes, camo
-     * effects) are nudged toward the text colour when they would vanish into
-     * the background; coat marks keep theirs (see [Style.mark]).
+     * Foreground colour of a grid cell. On dark themes, fixed colours (cat
+     * fur, eyes, camo effects) are nudged toward the text colour when they
+     * would vanish into the background, and coat marks keep theirs (see
+     * [Style.mark]). On light themes every fixed colour, marks included, is
+     * saturated and darkened to a solid contrast instead (see [Rgb.vividOn]),
+     * so pale coats don't wash out; marks only get the saturation, so they
+     * keep standing out from the fur. Dim cells are less see-through there.
      */
     fun color(s: Style): Color {
-        val c = s.rgb?.let { r -> if (s.mark) rgb(r) else readable.getOrPut(r) { rgb(r.readableOn(bgRgb, fgRgb)) } } ?: of(s.role)
-        return if (s.dim) c.copy(alpha = c.alpha * 0.55f) else c
+        val c = s.rgb?.let { r ->
+            when {
+                light && s.mark -> vividMarks.getOrPut(r) { rgb(r.vividOn(bgRgb, min = 1.0)) }
+                light -> vivid.getOrPut(r) { rgb(r.vividOn(bgRgb)) }
+                s.mark -> rgb(r)
+                else -> readable.getOrPut(r) { rgb(r.readableOn(bgRgb, fgRgb)) }
+            }
+        } ?: of(s.role)
+        return if (s.dim) c.copy(alpha = c.alpha * if (light) 0.8f else 0.55f) else c
     }
 
     companion object {
