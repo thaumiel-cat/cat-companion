@@ -98,7 +98,7 @@ class GameStore(private val ctx: Context) {
     private fun syncIfChanged() {
         val n = now()
         val t = game.timer
-        val key = listOf(t.phase, t.running, game.phaseEndsAt(n)?.div(1_000_000_000L), game.graceDeadline, inForeground, game.save.settings.notifications, game.quietWanted)
+        val key = listOf(t.phase, t.running, t.overtime, game.phaseEndsAt(n)?.div(1_000_000_000L), game.graceDeadline, inForeground, game.save.settings.notifications, game.quietWanted)
         if (key == lastSync) return
         lastSync = key
         // Before the "you left" warning, which the rule would otherwise silence.
@@ -113,7 +113,12 @@ class GameStore(private val ctx: Context) {
         fun wallAt(nanos: Long) = wallNow + (nanos - n) / 1_000_000
         game.graceDeadline?.let { Notifier.showLeft(ctx, wallAt(it), game.save.settings.leaveGraceSecs) } ?: Notifier.cancelLeft(ctx)
         val end = game.phaseEndsAt(n)
-        if (!inForeground && end != null && t.phase != Phase.Idle) Notifier.showCountdown(ctx, t.phase, wallAt(end)) else Notifier.cancelCountdown(ctx)
+        when {
+            inForeground || end == null || t.phase == Phase.Idle -> Notifier.cancelCountdown(ctx)
+            // Counting up from when the session reached its length.
+            t.overtime -> Notifier.showOvertime(ctx, wallAt(n - (t.overtimeAt(n) / t.scale).toLong()))
+            else -> Notifier.showCountdown(ctx, t.phase, wallAt(end))
+        }
     }
 
     fun persist() {

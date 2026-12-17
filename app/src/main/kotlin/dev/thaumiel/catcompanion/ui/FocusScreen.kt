@@ -99,9 +99,12 @@ private fun FocusTimer(store: GameStore) {
     val game = store.game
     val timer = game.timer
     val p = LocalPalette.current
-    val secs = ceil(timer.remainingAt(store.now()) / 1e9).toLong()
+    val now = store.now()
+    // Past its length the session runs on, counting up, until finished.
+    val over = timer.overtime
+    val text = if (over) "+" + mmss((timer.overtimeAt(now) / 1_000_000_000L)) else mmss(ceil(timer.remainingAt(now) / 1e9).toLong())
     Text(
-        mmss(secs),
+        text,
         style = mono(64, if (timer.running) p.accent else p.dim, bold = true),
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
@@ -109,15 +112,22 @@ private fun FocusTimer(store: GameStore) {
     // A focus session can be paused (restored from a paused save); without
     // the normal controls it needs a way to carry on.
     if (!timer.running) Line("paused", Modifier.fillMaxWidth(), dim = true, size = 12, center = true)
+    else if (over) Line("time's up: overtime counts too", Modifier.fillMaxWidth(), accent = true, size = 12, center = true)
     Row(Modifier.fillMaxWidth().padding(vertical = 8.dp), horizontalArrangement = Arrangement.SpaceEvenly) {
         if (!timer.running) {
-            Btn("Resume", primary = true) {
+            Btn("Resume", primary = !over) {
                 game.toggleTimer(store.now())
                 store.afterChange()
             }
         }
+        if (over) {
+            Btn("Finish", primary = true) {
+                game.finishFocus(store.now())
+                store.afterChange()
+            }
+        }
         Btn("Abandon") {
-            game.askAbandon()
+            game.askAbandon(store.now())
             store.afterChange()
         }
     }

@@ -45,9 +45,25 @@ val FOCUS_MIN_RANGE: IntRange = 1..240
 /** How late the next focus may start after its break is due to end, and still count as uninterrupted. */
 const val CHAIN_GRACE_MIN: Double = 2.0
 
+/**
+ * How far past its length a focus session may run, as a multiple of the
+ * length: a missed 25 minute session stops itself at 50 minutes.
+ */
+const val OVERTIME_CAP: Double = 2.0
+
 sealed class TimerEvent {
-    /** [paused]: the session was paused at some point. [onTime]: it started within its break (plus grace) of the previous focus ending. */
-    data class FocusComplete(val minutes: Double, val paused: Boolean, val onTime: Boolean) : TimerEvent()
+    /**
+     * [minutes] focused, overtime included; [planned] the session's set length.
+     * [paused]: the session was paused at some point. [onTime]: it started
+     * within its break (plus grace) of the previous focus ending.
+     */
+    data class FocusComplete(val minutes: Double, val paused: Boolean, val onTime: Boolean, val planned: Double = minutes) : TimerEvent()
+
+    /** A focus session reached its length: it keeps running until finished. */
+    data object OvertimeStarted : TimerEvent()
+
+    /** Another full minute of overtime has passed ([minutes] in all). */
+    data class OvertimeMinute(val minutes: Int) : TimerEvent()
 
     /** [autoFocus]: a new focus session started automatically. */
     data class BreakComplete(val autoFocus: Boolean) : TimerEvent()
@@ -86,6 +102,16 @@ class Timer(var config: TimerConfig) {
     var onTime: Boolean = false
 
     /**
+     * The focus session has passed its length and is running on until
+     * [finish]ed, or until it reaches [OVERTIME_CAP] times its length.
+     */
+    var overtime: Boolean = false
+        private set
+
+    /** Overtime minutes already announced, so each is announced once. */
+    private var overtimeBuzzed: Int = 0
+
+    /**
      * When the last focus completed, and how long the gap after it may be.
      * Time the break spends paused, or waiting to be started, moves the
      * completion time forward, so it doesn't eat into the grace period.
@@ -104,6 +130,8 @@ class Timer(var config: TimerConfig) {
         focusEnded = null
         stoppedAt = null
         pausedInFocus = false
+        overtime = false
+        overtimeBuzzed = 0
         phase = Phase.Focus
         target = mins(minutes)
         elapsed = 0
@@ -143,31 +171,30 @@ class Timer(var config: TimerConfig) {
         }
     }
 
-    /** Advance the clock; returns an event when a phase finishes. */
+    private val cap: Long get() = mulF(target, OVERTIME_CAP)
+
+    private fun overtimeMinutes(): Int = (maxOf(0L, elapsed - target) / mins(1.0)).toInt()
+
+    /** Advance the clock; returns an event when a phase finishes or overtime moves on. */
     fun tick(now: Long): TimerEvent? {
         advance(now)
         if (phase == Phase.Idle || !running || elapsed < target) return null
         return when (phase) {
-            Phase.Focus -> {
-                val minutes = secs(target) / 60.0
-                // Credit the moment the target was reached, not when we noticed.
-                val overshoot = divF(maxOf(0L, elapsed - target), maxOf(scale, 1e-9))
-                val ended = now - overshoot
-                lastEndedAt = ended
-                cycle += 1
-                val long = config.longEvery > 0 && cycle % config.longEvery == 0
-                phase = if (long) Phase.LongBreak else Phase.ShortBreak
-                target = mins(if (long) config.longMin else config.shortMin)
-                elapsed = 0
-                running = config.autoBreaks
-                // Android: the next phase starts when this one really ended, not
-                // when the tick noticed. On the desktop the two are milliseconds
-                // apart; on a phone that slept through the end they can be an
-                // hour apart. Callers tick until null to catch up.
-                last = if (running) ended else null
-                stoppedAt = if (!running) ended else null
-                focusEnded = ended to (target + mins(CHAIN_GRACE_MIN))
-                TimerEvent.FocusComplete(minutes, pausedInFocus, onTime)
+            Phase.Focus -> when {
+                // Missed sessions stop themselves eventually; one slept through
+                // entirely goes straight here, with no overtime buzzes to catch up.
+                elapsed >= cap -> completeFocus(now)
+                !overtime -> {
+                    overtime = true
+                    // Woken late: the minutes already gone are announced by this event.
+                    overtimeBuzzed = overtimeMinutes()
+                    TimerEvent.OvertimeStarted
+                }
+                overtimeMinutes() > overtimeBuzzed -> {
+                    overtimeBuzzed = overtimeMinutes()
+                    TimerEvent.OvertimeMinute(overtimeBuzzed)
+                }
+                else -> null
             }
             Phase.ShortBreak, Phase.LongBreak -> {
                 val overshoot = divF(maxOf(0L, elapsed - target), maxOf(scale, 1e-9))
@@ -183,8 +210,43 @@ class Timer(var config: TimerConfig) {
         }
     }
 
+    /** End a focus session in overtime, crediting all of it (up to the cap). */
+    fun finish(now: Long): TimerEvent.FocusComplete? {
+        advance(now)
+        if (phase != Phase.Focus || elapsed < target) return null
+        return completeFocus(now)
+    }
+
+    private fun completeFocus(now: Long): TimerEvent.FocusComplete {
+        val planned = secs(target) / 60.0
+        val credited = minOf(elapsed, cap)
+        val minutes = secs(credited) / 60.0
+        // Credit the moment the cap was reached, not when we noticed.
+        val overshoot = divF(elapsed - credited, maxOf(scale, 1e-9))
+        val ended = now - overshoot
+        lastEndedAt = ended
+        cycle += 1
+        overtime = false
+        overtimeBuzzed = 0
+        val long = config.longEvery > 0 && cycle % config.longEvery == 0
+        phase = if (long) Phase.LongBreak else Phase.ShortBreak
+        target = mins(if (long) config.longMin else config.shortMin)
+        elapsed = 0
+        running = config.autoBreaks
+        // Android: the next phase starts when this one really ended, not
+        // when the tick noticed. On the desktop the two are milliseconds
+        // apart; on a phone that slept through the end they can be an
+        // hour apart. Callers tick until null to catch up.
+        last = if (running) ended else null
+        stoppedAt = if (!running) ended else null
+        focusEnded = ended to (target + mins(CHAIN_GRACE_MIN))
+        return TimerEvent.FocusComplete(minutes, pausedInFocus, onTime, planned)
+    }
+
     private fun resetIdle() {
         stoppedAt = null
+        overtime = false
+        overtimeBuzzed = 0
         phase = Phase.Idle
         target = 0
         elapsed = 0
@@ -219,6 +281,28 @@ class Timer(var config: TimerConfig) {
         return maxOf(0L, target - elapsed - extra)
     }
 
+    /** Time past the session's length as of [now] (0 before it), without changing the timer. */
+    fun overtimeAt(now: Long): Long {
+        if (phase != Phase.Focus) return 0
+        val extra = if (running) last?.let { mulF(sinceSat(now, it), scale) } ?: 0L else 0L
+        return (elapsed + extra - target).coerceIn(0L, cap - target)
+    }
+
+    /**
+     * Clock time from [now] until [tick] next has something to report: the
+     * phase's end, or in overtime the next minute or the cap. Null when stopped.
+     */
+    fun untilNextEvent(now: Long): Long? {
+        if (!running || phase == Phase.Idle) return null
+        val left = if (overtime) {
+            val over = overtimeAt(now)
+            minOf(mins(1.0) * (over / mins(1.0) + 1) - over, cap - target - over)
+        } else {
+            remainingAt(now)
+        }
+        return divF(maxOf(0L, left), maxOf(scale, 1e-9))
+    }
+
     fun progress(): Double = if (target == 0L) 0.0 else (elapsed.toDouble() / target.toDouble()).coerceIn(0.0, 1.0)
 
     val focusing: Boolean get() = phase == Phase.Focus
@@ -240,6 +324,8 @@ class Timer(var config: TimerConfig) {
         put("scale", scale)
         put("paused_in_focus", pausedInFocus)
         put("on_time", onTime)
+        put("overtime", overtime)
+        put("overtime_buzzed", overtimeBuzzed)
         focusEnded?.let { put("focus_ended_at", it.first); put("focus_ended_allowed", it.second) }
         stoppedAt?.let { put("stopped_at", it) }
     }
@@ -261,6 +347,9 @@ class Timer(var config: TimerConfig) {
             t.scale = json["scale"]?.jsonPrimitive?.doubleOrNull ?: 1.0
             t.pausedInFocus = json["paused_in_focus"]?.jsonPrimitive?.booleanOrNull ?: false
             t.onTime = json["on_time"]?.jsonPrimitive?.booleanOrNull ?: false
+            // Older snapshots predate overtime: the next tick finds it if it is due.
+            t.overtime = json["overtime"]?.jsonPrimitive?.booleanOrNull ?: false
+            t.overtimeBuzzed = json["overtime_buzzed"]?.jsonPrimitive?.intOrNull ?: 0
             val fa = long("focus_ended_at")
             val fl = long("focus_ended_allowed")
             t.focusEnded = if (fa != null && fl != null) (fa + shift) to fl else null

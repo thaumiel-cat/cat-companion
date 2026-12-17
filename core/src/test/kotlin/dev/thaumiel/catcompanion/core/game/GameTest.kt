@@ -42,8 +42,11 @@ class GameTest {
         assertEquals(Phase.Focus, g.timer.phase)
         assertTrue(g.timer.running)
         g.tick(t0 + min(25.0) + s(1.0))
+        assertTrue(g.timer.overtime, "a missed end runs on")
+        g.tick(t0 + min(50.0) + s(1.0))
         assertEquals(Phase.ShortBreak, g.timer.phase)
         assertEquals(1L, g.save.stats.sessionsCompleted)
+        assertEquals(50.0, g.save.history.last().minutes, 1e-6)
     }
 
     @Test fun comingBackInTimeOnlyGetsAReaction() {
@@ -143,11 +146,12 @@ class GameTest {
         g.save.settings.autoFocus = true
         val t0 = s(100.0)
         g.focusing(t0)
-        // 25 + 5 + 25 + 5 = 60 min later: two sessions and two breaks.
-        g.tick(t0 + min(61.0))
+        // Missed sessions run to their cap: 50 + 5 + 50 + 5 = 110 min later,
+        // two sessions and two breaks.
+        g.tick(t0 + min(111.0))
         assertEquals(2L, g.save.stats.sessionsCompleted)
         assertEquals(Phase.Focus, g.timer.phase)
-        assertEquals(min(24.0), g.timer.remainingAt(t0 + min(61.0)))
+        assertEquals(min(24.0), g.timer.remainingAt(t0 + min(111.0)))
     }
 
     @Test fun abandonAsksFirst() {
@@ -204,8 +208,91 @@ class GameTest {
         assertFalse(g.quietWanted, "paused")
         g.toggleTimer(t0 + s(6.0))
         g.tick(t0 + min(26.0))
+        assertTrue(g.quietWanted, "overtime is still focus")
+        g.finishFocus(t0 + min(26.5))
         assertFalse(g.quietWanted, "breaks are not quiet")
         val back = dev.thaumiel.catcompanion.core.persist.SaveJson.decode(dev.thaumiel.catcompanion.core.persist.SaveJson.encode(g.save))
         assertTrue(back.settings.quietFocus)
+    }
+
+    // ----- Overtime -----
+
+    @Test fun overtimeBuzzesEachMinuteThenFinishCreditsIt() {
+        val g = game()
+        val t0 = s(100.0)
+        g.focusing(t0)
+        g.tick(t0 + min(25.0))
+        assertTrue(g.timer.overtime)
+        assertEquals(listOf(Notice.Kind.Overtime), g.notices.map { it.kind })
+        assertEquals(t0 + min(26.0), g.phaseEndsAt(t0 + min(25.0)), "wakes for the next buzz")
+        g.notices.clear()
+        g.tick(t0 + min(25.5))
+        assertTrue(g.notices.isEmpty())
+        g.tick(t0 + min(26.0))
+        assertEquals(listOf(Notice.Kind.Overtime), g.notices.map { it.kind })
+        g.notices.clear()
+        g.finishFocus(t0 + min(32.0))
+        assertEquals(Phase.ShortBreak, g.timer.phase)
+        assertTrue(g.timer.running, "the break starts as usual")
+        assertEquals(listOf(Notice.Kind.FocusDone), g.notices.map { it.kind })
+        val rec = g.save.history.last()
+        assertTrue(rec.completed)
+        assertEquals(32.0, rec.minutes, 1e-6)
+        assertEquals(25.0, rec.plannedMin!!, 1e-6)
+        assertEquals(1L, g.save.stats.sessionsCompleted)
+        assertTrue((g.popups.last() as Popup.Info).lines.first().contains("(7 overtime)"))
+    }
+
+    @Test fun abandoningInOvertimeFinishesInstead() {
+        val g = game()
+        val t0 = s(100.0)
+        g.focusing(t0)
+        g.tick(t0 + min(30.0))
+        g.askAbandon(t0 + min(30.0))
+        assertTrue(g.popups.none { it is Popup.Ask }, "nothing to lose, so no question")
+        assertEquals(Phase.ShortBreak, g.timer.phase)
+        assertEquals(1L, g.save.stats.sessionsCompleted)
+        assertEquals(0L, g.save.stats.sessionsAbandoned)
+        assertEquals(30.0, g.save.history.last().minutes, 1e-6)
+    }
+
+    @Test fun confirmingAnAbandonThatReachedItsLengthFinishes() {
+        val g = game()
+        val t0 = s(100.0)
+        g.focusing(t0)
+        g.askAbandon(t0 + min(24.0))
+        g.answer(true, t0 + min(27.0))
+        assertEquals(1L, g.save.stats.sessionsCompleted)
+        assertEquals(0L, g.save.stats.sessionsAbandoned)
+        assertEquals(27.0, g.save.history.last().minutes, 1e-6)
+    }
+
+    @Test fun leavingDuringOvertimeFinishesWithCredit() {
+        val g = game()
+        val t0 = s(100.0)
+        g.focusing(t0)
+        g.tick(t0 + min(26.0))
+        assertIs<Leave.Grace>(g.onBackground(t0 + min(28.0), screenOn = true))
+        g.tick(t0 + min(40.0))
+        assertNull(g.graceDeadline)
+        assertEquals(1L, g.save.stats.sessionsCompleted)
+        assertEquals(0L, g.save.stats.sessionsAbandoned)
+        assertTrue(g.notices.none { it.kind == Notice.Kind.Abandoned })
+        // Credited up to when the grace ran out.
+        assertEquals(28.0 + 10.0 / 60.0, g.save.history.last().minutes, 1e-6)
+    }
+
+    @Test fun overtimeSurvivesProcessDeath() {
+        val g = game()
+        val t0 = s(100.0)
+        g.focusing(t0)
+        g.tick(t0 + min(27.0))
+        val json = Json.parseToJsonElement(g.state().toString()) as JsonObject
+        val h = Game(reg, g.save, { at(2026, 3, 2, 10) }, seed = 2)
+        h.restore(json, 0)
+        assertTrue(h.timer.overtime)
+        h.tick(t0 + min(52.0))
+        assertEquals(Phase.ShortBreak, h.timer.phase)
+        assertEquals(50.0, h.save.history.last().minutes, 1e-6)
     }
 }

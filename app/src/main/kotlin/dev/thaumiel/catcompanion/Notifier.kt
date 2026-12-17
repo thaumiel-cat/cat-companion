@@ -24,6 +24,9 @@ object Notifier {
     private const val EVENTS = "events"
     private const val ID_LEAVE = 1
     private const val ID_TIMER = 2
+
+    /** One overtime notice, replaced each minute rather than stacking. */
+    private const val ID_OVERTIME = 3
     private var nextId = 100
 
     fun createChannels(ctx: Context) {
@@ -96,10 +99,30 @@ object Notifier {
         nm(ctx).notify(ID_TIMER, n)
     }
 
+    /** The ongoing notification in overtime: counts up from [sinceWallMs], when the session reached its length. */
+    fun showOvertime(ctx: Context, sinceWallMs: Long) {
+        if (!allowed(ctx)) return
+        val n = Notification.Builder(ctx, TIMER)
+            .setSmallIcon(R.drawable.ic_launcher_foreground)
+            .setContentTitle("Overtime")
+            .setContentText("Still focusing: open the app and tap Finish")
+            .setWhen(sinceWallMs)
+            .setShowWhen(true)
+            .setUsesChronometer(true)
+            .setOngoing(true)
+            .setOnlyAlertOnce(true)
+            .setCategory(Notification.CATEGORY_PROGRESS)
+            .setContentIntent(openApp(ctx))
+            .build()
+        nm(ctx).notify(ID_TIMER, n)
+    }
+
     fun cancelCountdown(ctx: Context) = nm(ctx).cancel(ID_TIMER)
 
     fun post(ctx: Context, notice: Notice, settings: Settings) {
         if (settings.bell && notice.kind != Notice.Kind.Mastery) vibrate(ctx)
+        // The session is over: its overtime nagging is stale.
+        if (notice.kind == Notice.Kind.FocusDone || notice.kind == Notice.Kind.Abandoned) nm(ctx).cancel(ID_OVERTIME)
         if (!settings.notifications || !allowed(ctx)) return
         val n = Notification.Builder(ctx, EVENTS)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
@@ -109,7 +132,7 @@ object Notifier {
             .setContentIntent(openApp(ctx))
             .setAutoCancel(true)
             .build()
-        nm(ctx).notify(nextId++, n)
+        nm(ctx).notify(if (notice.kind == Notice.Kind.Overtime) ID_OVERTIME else nextId++, n)
     }
 
     /**
