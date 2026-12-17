@@ -16,6 +16,9 @@ import dev.thaumiel.catcompanion.core.persist.Save
 import dev.thaumiel.catcompanion.core.render.cat.PlacedAcc
 import dev.thaumiel.catcompanion.core.render.cat.PoseSpec
 import java.time.LocalTime
+import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.sin
 
 /*
  * Scene composition (src/render/mod.rs): wall, features, particles, room,
@@ -39,8 +42,6 @@ data class View(
     val room: Boolean = true,
     val roomOverride: Pair<RoomSlot, String>? = null,
     val toy: String?,
-    val romp: Romp? = null,
-    val toyRest: Double = DEFAULT_REST,
     val sizePref: Size?,
     /** When [pose] began, so one-off poses (a yawn) play from their first frame. */
     val poseStart: Double = 0.0,
@@ -113,8 +114,7 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
     val cat = v.reg.cat(v.cat) ?: v.reg.cats.firstOrNull() ?: return Drawn()
     val camo = v.camo?.let { v.reg.camo(it) }
     val look = cat.lookFor(v.variant, camo?.id)
-    // Zoomed out, the cat keeps the size it has close up.
-    val size = chooseSize(look, (area.width * grid.zoom).toInt(), (wall.height * grid.zoom).toInt(), v.sizePref)
+    val size = chooseSize(look, area.width, wall.height, v.sizePref)
     val sitC = catCanvas(look, PoseSpec(), size)
     val (sitW, sitH) = cellsOf(sitC)
 
@@ -140,20 +140,13 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
     // The face is the cat's centre: poses keep it in place, and mirroring turns about it.
     val faceX = sitC.anchors["face"]?.first ?: (sitC.w / 2.0)
     val head = (faceX / 2).toInt()
-    val kind = toy?.let { RompKind.of(it) }
-    val romp = v.romp?.takeIf { it.kind == kind }
-    val g = Geometry(
-        left = area.left, right = area.right, top = area.top, floor = floorY,
-        home = catX0 + head, catHw = maxOf(head, sitW - head), catTop = catRect.y,
-        toyW = toyW, toyH = toyH,
-    ).let { if (romp != null) sideOn(it, look, size) else it }
-    val frame = romp?.frameAt(v.t, g) ?: Frame.resting(g, v.pose, v.toyRest)
+    val home = catX0 + head
 
     val placed = placedAccessories(v, look)
-    val spec = frame.spec ?: poseSpec(frame.pose, v.t, v.t - v.poseStart)
-    val c = catCanvas(look, spec, size, frame.facingLeft, placed)
+    val spec = poseSpec(v.pose, v.t, v.t - v.poseStart)
+    val c = catCanvas(look, spec, size, false, placed)
     val floorAt = c.anchors["floor"]?.second ?: c.h.toDouble()
-    val fy = floorY * 2 - rnd(floorAt) - rnd(frame.lift)
+    val fy = floorY * 2 - rnd(floorAt)
     val fx0 = if (spec.sleep) {
         // Napping: centred where it sits, moved to the least-covered spot inside the room.
         val (sleepW, sleepH) = cellsOf(c)
@@ -162,15 +155,13 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
             val r = rectOf(x, napY, sleepW, sleepH)
             occupied.drop(1).sumOf { it.intersection(r).area }
         } * 2
-    } else if (frame.spec != null) {
-        // Side on: the balance point follows the cat's path.
-        rnd(frame.x - (c.anchors["centre"] ?: c.anchors["back"])!!.first)
     } else {
-        rnd(frame.x) + 1 - rnd(c.anchors["face"]?.first ?: (c.w / 2.0))
+        home * 2 + 1 - rnd(c.anchors["face"]?.first ?: (c.w / 2.0))
     }
 
-    val lure = if (toy?.placement == Placement.Dangle) lureAt(v.t, romp, g) else null
-    if (lure != null) drawRodAndString(grid, area, g, lure)
+    val lure = if (toy?.placement == Placement.Dangle) {
+        lureAt(v.t, area, home, maxOf(head, sitW - head), catRect.y, toyW).also { drawRodAndString(grid, area, catRect.y, it) }
+    } else null
     val img = paintLook(c, look, v.t, fx)
     placeFine(grid, area, FineLayer(fx0, fy, img))
 
@@ -178,10 +169,12 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
         val tart = toy.artAt(v.t)
         when (toy.placement) {
             Placement.Beside, Placement.Front -> fixedToy?.let { grid.blit(area, it.x, it.y, tart, Style.BASE) }
-            Placement.Roam -> if (frame.toyShown) {
-                val x = frame.toy - toyW / 2
-                val style = if (kind == RompKind.Laser) Style.ACCENT else Style.BASE
-                grid.blitFlipped(area, x, floorY - tart.height - rnd(frame.toyLift / 2), tart, if (frame.toyRight) frame.toy else null) { _, _, _ -> style }
+            Placement.Roam -> {
+                // Toys on the floor lie a little way off to the right; the laser dot shows in the accent colour.
+                val span = maxOf(area.width - toyW, 0)
+                val x = area.left + rnd(TOY_REST * span)
+                val style = if (toy.meta.id in POINTER_TOYS) Style.ACCENT else Style.BASE
+                grid.blitFlipped(area, x, floorY - tart.height, tart, null) { _, _, _ -> style }
             }
             Placement.Dangle -> lure?.let { grid.blit(area, it.end.first - tart.width / 2, it.end.second, tart, Style.BASE) }
         }
@@ -195,19 +188,47 @@ fun drawView(grid: Grid, area: Rect, v: View, fx: Fx = if (v.save.settings.camoC
     return drawn
 }
 
-/** [g] with the cat's size side on, which a romp plans its leaps and runs by. */
-private fun sideOn(g: Geometry, look: CatLook, size: Size): Geometry {
-    if (look.art.moves.isEmpty()) return g
-    val walk = catCanvas(look, PoseSpec(move = "walk"), size)
-    val rear = catCanvas(look, PoseSpec(move = "rear"), size)
-    val len = (walk.anchors["face"]?.first ?: walk.w.toDouble()) - (walk.anchors["tail"]?.first ?: 0.0)
-    val floorAt = walk.anchors["floor"]?.second ?: walk.h.toDouble()
-    val rearFloor = rear.anchors["floor"]?.second ?: rear.h.toDouble()
-    return g.copy(
-        bodyLen = maxOf(rnd(len), 6),
-        bodyH = maxOf(rnd(floorAt - walk.bounds()[1]), 4),
-        reachH = maxOf(rnd(rearFloor - rear.bounds()[1]), 6),
-    )
+/** How far across the room (0..1) a toy on the floor lies. */
+private const val TOY_REST = 0.8
+
+/** Toys drawn as a light rather than a thing. Toys are synced from the desktop game, so this is by id. */
+private val POINTER_TOYS = setOf("laser")
+
+internal data class Lure(val tip: Pair<Int, Int>, val end: Pair<Int, Int>)
+
+/** A lure on a wand, poking in from above the cat ([home] its head column) and swaying gently. */
+internal fun lureAt(t: Double, area: Rect, home: Int, catHw: Int, catTop: Int, toyW: Int): Lure {
+    val tip = (home + catHw / 2 + 3).coerceIn(area.left + 2, maxOf(area.right - 3, area.left + 2)) to area.top
+    val len = maxOf((catTop - tip.second) * 0.55, 2.0)
+    val angle = 0.18 * sin(2.2 * t)
+    val dx = rnd(2.0 * len * sin(angle))
+    val dy = maxOf(rnd(len * cos(angle)), 1)
+    val x = (tip.first + dx).coerceIn(area.left + toyW / 2, maxOf(area.right - 1 - toyW / 2, area.left))
+    return Lure(tip, x to tip.second + dy)
+}
+
+/** The rod poking in from the top right, and the string down to the lure. */
+private fun drawRodAndString(grid: Grid, area: Rect, catTop: Int, lure: Lure) {
+    val (tx, ty) = lure.tip
+    val rows = (catTop - 2 - ty).coerceIn(1, 4)
+    val step = maxOf(ceil((area.right - tx).toDouble() / rows), 3.0).toInt()
+    for (r in 0 until rows) {
+        val start = if (r == 0) "o" else "`"
+        grid.text(area, tx + r * step, ty + r, "$start${"-".repeat(step - 2)}._", Style.DIM)
+    }
+    val (ex, ey) = lure.end
+    val n = maxOf(ey - ty, 1)
+    var prev = tx
+    for (r in 1 until n) {
+        val cx = tx + rnd((ex - tx).toDouble() * r / n)
+        val ch = when {
+            cx - prev > 0 -> "\\"
+            cx - prev < 0 -> "/"
+            else -> "|"
+        }
+        grid.text(area, cx, ty + r, ch, Style.DIM)
+        prev = cx
+    }
 }
 
 /** The accessories the cat wears in [v] (its breed's extras first), one per slot. */

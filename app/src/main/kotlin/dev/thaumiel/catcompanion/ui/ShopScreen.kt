@@ -44,10 +44,7 @@ import dev.thaumiel.catcompanion.core.economy.slotLevel
 import dev.thaumiel.catcompanion.core.game.Entry
 import dev.thaumiel.catcompanion.core.game.Game
 import dev.thaumiel.catcompanion.core.game.ShopTab
-import dev.thaumiel.catcompanion.core.render.DEFAULT_REST
 import dev.thaumiel.catcompanion.core.render.ParticleSystem
-import dev.thaumiel.catcompanion.core.render.Romp
-import dev.thaumiel.catcompanion.core.render.RompKind
 import dev.thaumiel.catcompanion.core.render.Theme
 import dev.thaumiel.catcompanion.core.render.View
 import dev.thaumiel.catcompanion.core.render.drawView
@@ -215,10 +212,9 @@ fun describe(game: Game, e: Entry): List<String> {
     }
 }
 
-/** State for previews: a looping romp for playable toys, particles for scenes. */
+/** State for previews: particles for scenes. */
 private class PreviewState {
     val particles = ParticleSystem()
-    var romp: Romp? = null
     var lastT = 0.0
 }
 
@@ -261,17 +257,8 @@ private fun previewView(game: Game, e: Entry, st: PreviewState): View? {
             val slot = game.reg.roomItem(item.id)?.slot ?: return null
             v.copy(roomOverride = slot to item.id)
         }
-        Kind.Toy -> {
-            val toy = game.reg.toy(item.id) ?: return null
-            val kind = RompKind.of(toy)
-            if (kind != null) {
-                val r = st.romp
-                if (r == null || r.kind != kind || game.t >= r.end + 1.0) st.romp = Romp.new(kind, game.t, DEFAULT_REST, game.rng)
-                v.copy(toy = item.id, romp = st.romp)
-            } else {
-                v.copy(toy = item.id, pose = if ((game.t * 3).toLong() % 2 == 0L) Pose.Play else Pose.Tail)
-            }
-        }
+        // The toy with the cat batting at it where it sits.
+        Kind.Toy -> game.reg.toy(item.id)?.let { v.copy(toy = item.id, pose = Pose.Play) }
         Kind.Scene -> {
             game.reg.scene(item.id)?.let { st.particles.update(it, dt, game.rng) }
             v.copy(scene = item.id, particles = st.particles)
