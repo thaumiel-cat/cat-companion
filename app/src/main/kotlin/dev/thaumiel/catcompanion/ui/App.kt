@@ -83,6 +83,7 @@ fun CatCompanionApp(store: GameStore) {
                         Screen.Achievements -> AchievementsScreen(store)
                         Screen.Settings -> SettingsScreen(store)
                         Screen.Prestige -> PrestigeScreen(store)
+                        Screen.Stats -> StatsScreen(store)
                     }
                     Toast(store, Modifier.align(Alignment.BottomCenter))
                 }
@@ -130,17 +131,19 @@ private fun Toast(store: GameStore, modifier: Modifier) {
 @Composable
 private fun BottomNav(current: Screen, onSelect: (Screen) -> Unit) {
     val p = LocalPalette.current
-    val tabs = listOf(Screen.Home to "Home", Screen.Collection to "Cats", Screen.Shop to "Shop", Screen.Achievements to "Awards", Screen.Settings to "Settings")
+    val tabs = listOf(Screen.Home to "Home", Screen.Collection to "Cats", Screen.Shop to "Shop", Screen.Stats to "Stats", Screen.Achievements to "Awards", Screen.Settings to "Settings")
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
         for ((s, label) in tabs) {
             val on = s == current
             Text(
                 if (on) "[$label]" else " $label ",
-                style = mono(13, if (on) p.accent else p.dim, bold = on),
+                // Six tabs: 12sp and no side padding so they fit a 360dp-wide phone.
+                style = mono(12, if (on) p.accent else p.dim, bold = on),
                 maxLines = 1,
+                softWrap = false,
                 modifier = Modifier
                     .clickable(role = Role.Tab, onClickLabel = s.title) { onSelect(s) }
-                    .padding(vertical = 12.dp, horizontal = 2.dp),
+                    .padding(vertical = 12.dp),
             )
         }
     }

@@ -69,7 +69,7 @@ import kotlin.math.roundToLong
  * Everything here runs on the main thread.
  */
 
-enum class Screen(val title: String) { Home("Home"), Collection("Collection"), Shop("Shop"), Achievements("Achievements"), Settings("Settings"), Prestige("Prestige") }
+enum class Screen(val title: String) { Home("Home"), Collection("Collection"), Shop("Shop"), Achievements("Achievements"), Settings("Settings"), Prestige("Prestige"), Stats("Stats") }
 
 enum class ShopTab(val title: String) { Cats("Cats"), Accessories("Accessories"), Room("Room"), Toys("Toys"), Scenes("Scenes"), Themes("Themes"), Treats("Treats") }
 
