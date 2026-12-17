@@ -38,13 +38,12 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
-import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.roundToLong
 
-private val DAY_FMT = DateTimeFormatter.ofPattern("EEE d MMM yyyy", Locale.getDefault())
-private val SHORT_DATE = DateTimeFormatter.ofPattern("d MMM yyyy", Locale.getDefault())
-private val TIME_FMT = DateTimeFormatter.ofPattern("HH:mm", Locale.getDefault())
+private val DAY_FMT = DateTimeFormatter.ofPattern("EEE d MMM yyyy")
+private val SHORT_DATE = DateTimeFormatter.ofPattern("d MMM yyyy")
+private val TIME_FMT = DateTimeFormatter.ofPattern("HH:mm")
+private val MONTH_FMT = DateTimeFormatter.ofPattern("MMMM yyyy")
 
 /** Focus statistics: totals, a calendar of focus by day, and milestones. */
 @Composable
@@ -100,7 +99,7 @@ private fun Calendar(history: History, month: YearMonth, today: LocalDate, selec
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Btn("<", enabled = canBack) { onMonth(-1) }
         Text(
-            "${month.month.getDisplayName(TextStyle.FULL, Locale.getDefault())} ${month.year}",
+            month.format(MONTH_FMT),
             style = mono(14, p.accent, bold = true),
             textAlign = TextAlign.Center,
             modifier = Modifier.weight(1f),
